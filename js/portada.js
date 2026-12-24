@@ -1,45 +1,22 @@
 import './biblioteca.js';
 
+const recorrido = document.querySelector('#recorrido');
 const escena = document.querySelector('#escena');
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-const mesa = document.querySelector('#mesa');
-const mundos = document.querySelector('.mundos');
-const piezas = [...document.querySelectorAll('.mundos .pieza')];
+// Puntos del recorrido (0 = arriba del todo, 1 = final de la escena)
+const ABRE = [0.05, 0.32]; // tramo en el que se levanta la solapa
+const REDES = 0.3;         // saltan Pinterest e Instagram
+const FORMATOS = 0.62;     // saltan Notion, GoodNotes y PDF
 
-// Dónde empieza cada flor sobre la carpeta: [x, y, tamaño, giro]. x, y y tamaño son fracciones de la carpeta
-const ANCHA = [[0.16, 0.76, 0.25, -12], [0.2, 0.26, 0.24, 14], [0.76, 0.83, 0.23, 9], [0.885, 0.58, 0.23, -8]];
-const ALTA = [[0.17, 0.86, 0.34, -10], [0.4, 0.89, 0.31, 8], [0.62, 0.89, 0.31, -7], [0.84, 0.86, 0.34, 10]];
-
-const suave = (t) => t * t * (3 - 2 * t); // arranque y final suaves
-// Posición en la página sin contar las transformaciones
-function lugar(e) {
-  const l = { x: e.offsetWidth / 2, y: e.offsetHeight / 2 };
-  for (let n = e; n; n = n.offsetParent) { l.x += n.offsetLeft; l.y += n.offsetTop; }
-  return l;
-}
-
-let viajes = [];
-let llega = 1; // scroll en el que todas están en su sitio
-function medir() {
-  const m = lugar(mesa), w = mesa.offsetWidth, h = mesa.offsetHeight;
-  const alta = matchMedia('(max-width: 64rem) and (orientation: portrait)').matches;
-  viajes = piezas.map((pieza, i) => {
-    const fin = lugar(pieza), [x, y, t, giro] = (alta ? ALTA : ANCHA)[i];
-    return { pieza, giro, dx: m.x + (x - 0.5) * w - fin.x, dy: m.y + (y - 0.5) * h - fin.y, escala: (t * w) / pieza.offsetWidth };
-  });
-  llega = Math.max(240, lugar(piezas[0]).y - innerHeight * 0.55);
-  pintar();
-}
-
-// Al bajar, las flores resbalan de debajo de la ficha hasta su sitio en "mundo creativo"
 function pintar() {
-  if (quieto.matches) { piezas.forEach((e) => { e.style.transform = ''; }); mundos.style.setProperty('--texto', 1); return; }
-  const k = suave(Math.min(1, Math.max(0, scrollY / llega))), r = 1 - k;
-  mundos.style.setProperty('--texto', Math.min(1, Math.max(0, (k - 0.86) / 0.13)).toFixed(3));
-  for (const v of viajes) {
-    v.pieza.style.transform = r ? `translate(${(v.dx * r).toFixed(1)}px, ${(v.dy * r).toFixed(1)}px) rotate(${(v.giro * r).toFixed(2)}deg) scale(${(v.escala + (1 - v.escala) * k).toFixed(4)})` : '';
-  }
-  escena.style.setProperty('--p', Math.min(1, scrollY / innerHeight).toFixed(4));
+  const caja = recorrido.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, -caja.top / (caja.height - escena.offsetHeight)));
+  const lineal = Math.min(1, Math.max(0, (p - ABRE[0]) / (ABRE[1] - ABRE[0])));
+  let apertura = lineal * lineal * (3 - 2 * lineal); // arranque y final suaves
+  if (quieto.matches) apertura = p >= REDES ? 1 : 0;
+  escena.style.setProperty('--a', apertura.toFixed(4));
+  if (!quieto.matches) escena.style.setProperty('--p', p.toFixed(4));
+  escena.dataset.paso = p >= FORMATOS ? 2 : p >= REDES ? 1 : 0;
 }
 
 // Scroll suave; con "reducir movimiento" se usa el scroll normal del navegador
@@ -48,9 +25,8 @@ if (!quieto.matches && window.Lenis) {
 }
 
 addEventListener('scroll', pintar, { passive: true });
-new ResizeObserver(medir).observe(document.body);
-addEventListener('resize', medir);
-quieto.addEventListener('change', pintar);
+addEventListener('resize', pintar);
+pintar();
 
 // Flores y estrellas del césped: [x %, y %, tamaño, flor, profundidad]
 const PRADO = [
@@ -61,10 +37,21 @@ const PRADO = [
   [10, 31, 0.24, '', 0.2], [20, 72, 0.26, '', 0.2], [30, 43, 0.2, '', 0.2], [17, 93, 0.24, '', 0.2], [82, 31, 0.24, '', 0.2],
   [70, 42, 0.2, '', 0.2], [83, 69, 0.26, '', 0.2], [93, 93, 0.22, '', 0.2], [50, 91, 0.22, '', 0.2],
 ];
-document.querySelector('#prado').innerHTML = PRADO.map(([x, y, t, flor, z], i) => {
-  const s = 2.6 + ((i * 7) % 5) * 0.55; // cada una con su ritmo
-  return `<span style="--x:${x};--y:${y};--t:${t};--z:${z};--g:${(i * 47) % 72}deg;--s:${s.toFixed(2)}s;--d:-${((i * 1.37) % 6).toFixed(2)}s">${flor ? `<img src="assets/img/flores/campo-${flor}.webp" width="300" height="300" alt="">` : '<i></i>'}</span>`;
-}).join('');
+// En teléfono dejan libres el título y los iconos, y rodean la carpeta
+const PRADO_ALTO = [
+  [3, 14, 0.95, 'rosa', 0.4], [97, 13.5, 0.95, 'lila', 0.4], [6, 41, 0.9, 'lila', 0.5], [95, 40, 0.85, 'brote', 0.5], [2, 60, 1.1, 'brote', 0.6],
+  [98, 62, 1.15, 'rosa', 0.7], [9, 84, 1.35, 'rosa', 0.9], [92, 85, 1.25, 'lila', 0.9], [27, 95, 0.95, 'brote', 0.5], [73, 96, 1, 'rosa', 0.6],
+  [50, 13, 0.24, '', 0.2], [16, 46, 0.26, '', 0.2], [86, 47, 0.24, '', 0.2], [22, 86, 0.24, '', 0.2], [80, 90, 0.26, '', 0.2], [50, 96, 0.24, '', 0.2],
+];
+const alto = matchMedia('(max-width: 64rem) and (orientation: portrait)');
+function plantar() {
+  document.querySelector('#prado').innerHTML = (alto.matches ? PRADO_ALTO : PRADO).map(([x, y, t, flor, z], i) => {
+    const s = 2.6 + ((i * 7) % 5) * 0.55; // cada una con su ritmo
+    return `<span style="--x:${x};--y:${y};--t:${t};--z:${z};--g:${(i * 47) % 72}deg;--s:${s.toFixed(2)}s;--d:-${((i * 1.37) % 6).toFixed(2)}s">${flor ? `<img src="assets/img/flores/campo-${flor}.webp" width="300" height="300" alt="">` : '<i></i>'}</span>`;
+  }).join('');
+}
+plantar();
+alto.addEventListener('change', plantar);
 
 // Con el ratón, las flores cercanas se mueven más que las lejanas
 if (!quieto.matches && matchMedia('(hover: hover)').matches) {
