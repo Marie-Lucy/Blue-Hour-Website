@@ -1,30 +1,31 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blue Hour Study, propuesta de inicio</title>
-<meta name="claude:search" content="Propuesta de página de inicio para una web de plantillas de estudio. Al bajar, una reja de jardín se abre y aparece una carpeta con apps. Verde pradera y rosa pétalo, flores ilustradas, categorías, biblioteca con filtros y formatos.">
-<style>@font-face{font-family:Elsie;src:url(f/elsie-swash-caps-latin-900-normal.woff2);font-weight:900}@font-face{font-family:"Pinyon Script";src:url(f/pinyon-script-latin-400-normal.woff2)}@font-face{font-family:"Meow Script";src:url(f/meow-script-latin-400-normal.woff2)}
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue Hour Study, propuesta de inicio</title>
+<meta name="claude:search" content="Propuesta de página de inicio para una web de plantillas de estudio, con la paleta final verde y rosa. Unas fresas enmarcan el cielo y se apartan mientras una carpeta se abre.">
+<style>
+@font-face{font-family:Elsie;src:url(f/elsie-swash-caps-latin-900-normal.woff2);font-weight:900}@font-face{font-family:Elsie;src:url(f/elsie-swash-caps-latin-400-normal.woff2)}
+@font-face{font-family:"Pinyon Script";src:url(f/pinyon-script-latin-400-normal.woff2)}@font-face{font-family:"Meow Script";src:url(f/meow-script-latin-400-normal.woff2)}
 @font-face{font-family:Poppins;src:url(f/poppins-latin-400-normal.woff2)}@font-face{font-family:Poppins;font-weight:500;src:url(f/poppins-latin-500-normal.woff2)}@font-face{font-family:Poppins;font-weight:600 700;src:url(f/poppins-latin-600-normal.woff2)}
-:root{color-scheme:light;--petalo:#ffedf8;--rosa:#f6c3d6;--flor:#e7759c;--frambuesa:#ab3f5f;--brote:#ced9a8;--pradera:#9ea767;--hoja:#5f7a35;--bosque:#28401f;--verde:#28401f;--granate:#7c2742;--violeta:#5a3fd6;--muelle:cubic-bezier(.3,1.5,.5,1);--cab:4.25rem}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--petalo);color:var(--bosque);font:400 1rem/1.55 Poppins,sans-serif;overflow-x:clip}h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}img{display:block;max-width:100%;height:auto}a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--frambuesa);outline-offset:3px}[id]{scroll-margin-top:6.5rem}.sprite{position:absolute}
-.dentro{max-width:78rem;margin:auto;padding:0 clamp(1.1rem,4vw,3rem)}h2{font:900 clamp(1.875rem,4.4vw,3.25rem)/1.05 Elsie,serif;text-wrap:balance}h3{font:900 1.375rem/1.2 Elsie,serif}
-.aviso{padding:.5rem 1rem;background:var(--rosa);text-align:center;font-size:.9375rem;font-weight:500}
-header{position:sticky;top:0;z-index:20;background:var(--petalo)}header .dentro{display:flex;align-items:center;gap:1.5rem;height:var(--cab)}
-header::after{content:"";position:absolute;inset:calc(100% - 1px) 0 auto;height:18px;background:radial-gradient(circle at 50% 0,var(--petalo) 17.5px,transparent 18px) 50% 0/36px 18px repeat-x;pointer-events:none}
-header strong{font:900 1.5rem/1 Elsie,serif;white-space:nowrap}nav{display:flex;gap:1.5rem;margin-right:auto}nav a,.guardadas{font-weight:500;text-decoration:none;white-space:nowrap}nav a:hover,.guardadas:hover{text-decoration:underline;text-underline-offset:.3em}
-#buscar{width:14rem;padding:.55rem 1.1rem;border:1.5px solid var(--hoja);border-radius:3rem;background:#fff}#buscar::placeholder{color:#55693f}
-.boton{display:inline-block;padding:.85rem 1.6rem;border-radius:3rem;background:var(--frambuesa);color:#fff;font-weight:600;line-height:1.2;text-decoration:none}.boton:hover{background:#8d2f4c}.boton.dos{background:var(--petalo);color:var(--bosque)}.boton.dos:hover{background:#fff}
+:root{color-scheme:light;--rosa:#f6c3d6;--verde:#28401f;--azul:#ab3f5f;--lavanda:#ced9a8;--granate:#ab3f5f;--crema:#ffedf8;--violeta:#ab3f5f;--muelle:cubic-bezier(.3,1.5,.5,1);--cab:3.75rem}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--rosa);color:#28401f;font:400 1rem/1.55 Poppins,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}img{display:block;max-width:100%;height:auto}a{color:inherit}:focus-visible{outline:3px solid var(--azul);outline-offset:4px;border-radius:4px}[id]{scroll-margin-top:6rem}
+.sprite{position:absolute}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1.75rem;height:var(--cab);padding:0 clamp(1rem,4vw,3rem);background:#f6c3d6}
+header::after{content:"";position:absolute;inset:calc(100% - 1px) 0 auto;height:34px;background:url(img/puntilla.svg) 50% 0 repeat-x;filter:drop-shadow(0 3px 3px rgb(40 64 31/.25));pointer-events:none}
+header b{font:900 1.375rem/1 Elsie,serif;margin-right:auto}header b{white-space:nowrap}nav{display:flex;gap:1.75rem}header a{text-decoration:none}header a:hover{text-decoration:underline;text-underline-offset:.3em}
+.boton{display:inline-block;padding:.8rem 1.6rem;border-radius:3rem;background:var(--azul);color:#fff;font-weight:600;line-height:1.2;text-decoration:none}.boton:hover{background:#8d2f4c}
 
-.recorrido{height:360svh;margin-top:-1px}
-.escena{--a:0;--v:0;--alto:min(84svh - var(--cab),46rem,54vw);--w:calc(var(--alto)*.47);position:sticky;top:var(--cab);height:calc(100svh - var(--cab));overflow:clip;background:#b1bb74 url(img/pradera.webp) 50% 100%/cover}
-.centro{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2rem;height:100%;max-width:80rem;margin:auto;padding:1.5rem clamp(1.1rem,5vw,4rem) 0}
-h1{font:900 clamp(2rem,min(3.9vw,8svh),3.7rem)/1.02 Elsie,serif;text-wrap:balance}h1 span{display:block;font:400 1.9em/.85 "Pinyon Script",cursive;margin-bottom:.12em;}
-.lema{max-width:32ch;margin:1.1rem 0 1.6rem;font-size:1.125rem;font-weight:500;line-height:1.45}.botones{display:flex;flex-wrap:wrap;gap:.75rem}
-/* Reja: el arco queda fijo y las dos hojas giran sobre sus bisagras */
-.puerta{position:relative;align-self:end;height:var(--alto);aspect-ratio:520/660;perspective:calc(var(--alto)*2.4)}
-.puerta>.arco{position:absolute;inset:0;width:100%;height:100%}.dentro-reja{position:absolute;left:11.54%;right:11.54%;top:8.3%;bottom:0;border-radius:50% 50% 0 0/34.5% 34.5% 0 0;background:linear-gradient(#e9efc4,#c3cf86 60%,#7f9a49)}
-.hoja{position:absolute;top:8.3%;width:38.46%;height:90%;z-index:3}.hoja.i{left:11.54%;transform-origin:0 50%;transform:rotateY(calc(var(--v)*-103deg))}.hoja.d{right:11.54%;transform-origin:100% 50%;transform:rotateY(calc(var(--v)*103deg)) scaleX(-1);transform-origin:100% 50%}.hoja.d{transform:translateX(0) rotateY(calc(var(--v)*103deg))}.hoja.d img{transform:scaleX(-1)}.hoja img{width:100%;height:100%}
-.visual{position:absolute;left:50%;bottom:calc(var(--alto)*(.145 + .115*var(--a)));z-index:2;translate:-50%;scale:calc(.8 + var(--v)*.45);transform-origin:50% 100%}
-.cartel{position:absolute;left:50%;bottom:7%;z-index:5;translate:-50%;display:grid;justify-items:center}.cartel p{grid-area:1/1;padding:.4rem 1.1rem;border-radius:2rem;background:var(--petalo);font-weight:600;white-space:nowrap;opacity:0;transition:opacity .25s}[data-paso="0"] [data-t="0"],[data-paso="1"] [data-t="1"],[data-paso="2"] [data-t="2"]{opacity:1}
-.escena>img{position:absolute;pointer-events:none}.con{width:min(8.5rem,11vw)}.jar{height:min(44svh,22rem);width:auto;bottom:-1.5rem}
+/* 1. Las fresas enmarcan el cielo y se apartan al bajar */
+.recorrido{height:340svh;margin-top:calc(var(--cab)*-1)}
+.escena{--a:0;--w:min(33rem,34vw,56svh);position:sticky;top:0;height:100svh;overflow:clip;background:#ced9a8 url(img/cielo.webp) 50% 50%/cover}
+.plano{position:absolute;max-width:none;pointer-events:none;will-change:transform}
+.izq{left:0;top:0;height:112svh;width:auto;transform-origin:0 50%;transform:translate3d(calc(var(--p)*-34%),calc(var(--p)*-3%),0) scale(calc(1 + var(--p)*.22))}
+.der{right:0;top:0;height:112svh;width:auto;transform-origin:100% 50%;transform:translate3d(calc(var(--p)*34%),calc(var(--p)*-3%),0) scale(calc(1 + var(--p)*.22))}
+.flo{inset:auto 0 -2svh;height:21svh;background:url(img/flores-tira.webp) 50% 0/auto 100% repeat-x;transform:translate3d(0,calc(var(--p)*55%),0)}
+.centro{position:absolute;inset:calc(var(--cab) + 2rem) max(13vw,50% - 34rem) 6svh max(17vw,50% - 32rem);display:grid;grid-template-columns:1fr auto;align-items:center;gap:clamp(1rem,3vw,3rem)}
+h1{text-wrap:balance;color:#28401f;font:900 clamp(2rem,min(3.9vw,7svh),3.5rem)/1.02 Elsie,serif}
+h1 span{display:block;font:400 2.1em/.8 "Pinyon Script",cursive;margin:0 0 .12em -.05em}
+.lema{max-width:25ch;margin:1.1rem 0 1.5rem;color:#28401f;font-size:1.125rem;font-weight:500;line-height:1.4}
 .visual { display: grid; justify-items: center; }
 .carpeta { position: relative; width: var(--w); aspect-ratio: 4 / 3; transform: translateY(calc(var(--w) * .19 * var(--a))); }
 .capa { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -71,23 +72,46 @@ h1{font:900 clamp(2rem,min(3.9vw,8svh),3.7rem)/1.02 Elsie,serif;text-wrap:balanc
 [data-paso="0"] [data-texto="0"], [data-paso="1"] [data-texto="1"], [data-paso="2"] [data-texto="2"] { opacity: 1; }
 
 
-.textos{position:relative;z-index:2}.visual{display:block}.rotulo{color:var(--violeta)}.goodnotes{background:var(--bosque)}.pdf{background:var(--granate)}
-section{position:relative;overflow-x:clip}.recorrido{overflow:visible}.app{color:#fff}.app.notion{color:#111}.flor{position:absolute;z-index:2;pointer-events:none;height:auto}
-.mundos{padding:6rem 0 5.5rem}.mundos h2+p,.biblioteca h2+p,.formatos h2+p{margin:.6rem 0 2.5rem;font-size:1.125rem;max-width:46ch}
-.mundos ul{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}.mundos li a{display:block;height:100%;padding:0 1.25rem 1.75rem;border-radius:12rem 12rem 1.25rem 1.25rem;background:var(--rosa);text-align:center;text-decoration:none}.mundos li:nth-child(even) a{background:var(--brote)}
-.mundos span{display:block;height:15rem;overflow:clip;margin-bottom:1.1rem}.mundos span img{width:100%;object-fit:contain;object-position:50% 100%;height:14rem;margin-top:1rem;transition:transform .45s var(--muelle);transform-origin:50% 100%}.mundos a:hover img{transform:rotate(-4deg) scale(1.05)}.mundos a:hover h3{text-decoration:underline;text-underline-offset:.15em}
-.biblioteca{padding:5rem 0 7rem;background:#fff}.chips{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:2rem}.chips button,.guardar{padding:.5rem 1.1rem;border:1.5px solid var(--hoja);border-radius:3rem;background:#fff;font-weight:500}.chips button:hover,.guardar:hover{background:var(--brote)}.chips [aria-pressed=true]{background:var(--bosque);border-color:var(--bosque);color:#fff}.guardar[aria-pressed=true]{background:var(--frambuesa);border-color:var(--frambuesa);color:#fff}
-.lista{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem 1.75rem}.lista li{display:flex;flex-direction:column}.lista li[hidden]{display:none}.lista img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:1rem;margin-bottom:1rem}.dato{margin:.3rem 0 .4rem;color:var(--frambuesa);font-weight:500;font-size:.9375rem}.pie{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:.9rem;font-weight:600;color:var(--hoja)}.pie button{color:var(--bosque)}.nada{font-size:1.125rem}
-.formatos{padding:6rem 0 8rem;background:var(--brote)}.formatos ul{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}.formatos li{padding:1.75rem;border-radius:1.25rem;background:var(--petalo)}.formatos li b{display:block;margin:.25rem 0 .75rem;color:var(--frambuesa);font-weight:600}
-footer{position:relative;padding:4rem 0 3rem;background:var(--bosque);color:var(--petalo)}footer .dentro{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:2rem}footer .lemaf{font:400 clamp(2.25rem,5vw,3.5rem)/1 "Pinyon Script",cursive;color:#f6c3d6;margin-bottom:.75rem}footer b{display:block;margin-bottom:.4rem;font-weight:600}footer a{display:block;width:fit-content;padding:.2rem 0}
-@media(max-width:64rem){nav{display:none}header strong{margin-right:auto}}
-@media(max-width:60rem) and (orientation:portrait),(max-width:44rem){.escena{--alto:min(58svh - var(--cab)*.3,118vw)}.centro{grid-template-columns:1fr;grid-template-rows:auto 1fr;justify-items:center;text-align:center;gap:.5rem;padding-top:min(2.75rem,5svh)}h1{font-size:clamp(1.5rem,min(7.4vw,4.3svh),2.75rem)}.lema{margin:.5rem auto .8rem;font-size:1rem}.botones{justify-content:center}.boton{padding:.6rem 1.2rem}.con{display:none}.jar{height:22svh}
-.mundos ul,.lista{grid-template-columns:1fr 1fr}.mundos ul{gap:1rem .8rem}.mundos li a{padding-inline:.8rem}.mundos span{height:11rem}.mundos span img{height:10.5rem}.formatos ul,footer .dentro{grid-template-columns:1fr}}
-@media(max-width:36rem){#buscar{width:100%;margin-bottom:1rem}header strong{font-size:1.25rem}.lista{grid-template-columns:1fr}.aviso{font-size:.875rem}.mundos h3{font-size:1.1875rem}.dos{display:none}}
-@media(max-height:44rem) and (orientation:portrait){.lema{display:none}.boton{margin-top:.6rem}.escena{--alto:min(54svh - var(--cab)*.3,118vw)}}
-@media(max-height:34rem) and (orientation:landscape){.con{display:none}.lema,.aviso{display:none}h1{margin-bottom:1rem}}
-@media(prefers-reduced-motion:reduce){*,*::before{transition-duration:.01ms!important;transition-delay:0s!important}}</style></head><body>
-<svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+.textos{position:relative;z-index:2}.textos p{font:600 1rem/1.3 Poppins,sans-serif}.textos span{padding:.4rem 1.1rem;background:#fff;color:var(--azul);letter-spacing:0;box-shadow:0 .2rem .6rem rgb(40 64 31/.3)}.goodnotes{background:var(--verde)}
+
+/* Lo que cruza de una escena a la siguiente */
+section{position:relative}.dentro{max-width:76rem;margin:auto;padding:0 clamp(1.1rem,4vw,3rem)}
+.fruta{position:absolute;z-index:3;pointer-events:none;filter:drop-shadow(0 1rem 1rem rgb(20 20 20/.35))}
+.brillo{position:absolute;width:2.6rem;fill:var(--azul)}
+
+/* 2. Mantel de encaje */
+.mundos{padding:5rem 0 9rem;background:url(img/estrellas-rosa.webp) 50% 0/44rem}
+.mantel{position:relative;border:40px solid transparent;border-image:url(img/encaje.svg) 40 fill round;filter:drop-shadow(0 .5rem .8rem rgb(60 10 30/.35));padding:0 clamp(.5rem,2vw,2rem) 1.5rem}
+.rotulo-azul{position:relative;width:fit-content;max-width:100%;margin:-4.6rem auto 2.25rem;padding:1rem clamp(1rem,3vw,2rem) 1.1rem;border-radius:.6rem;background:#ced9a8;color:#28401f;text-align:center;box-shadow:0 .3rem .6rem rgb(60 20 60/.35);text-shadow:none}
+.rotulo-azul h2{display:flex;align-items:center;justify-content:center;gap:.6rem;font:900 clamp(1.625rem,3.6vw,2.625rem)/1.1 Elsie,serif}.rotulo-azul p{font:400 1.125rem/1.3 Elsie,serif;margin-top:.2rem}
+.orn{flex:none;width:clamp(2.6rem,7vw,5rem);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.orn:last-child{transform:scaleX(-1)}
+.polaroids{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}.polaroids a{display:block;padding:.7rem .7rem 1.1rem;background:#ffedf8;text-align:center;text-decoration:none;box-shadow:0 .2rem .6rem rgb(60 10 30/.35);transition:transform .35s var(--muelle)}
+.polaroids li:nth-child(odd) a{transform:rotate(-2deg)}.polaroids li:nth-child(even) a{transform:rotate(1.6deg) translateY(.5rem)}.polaroids a:hover{transform:rotate(0) scale(1.04)}
+.polaroids img{aspect-ratio:1;object-fit:cover;width:100%}.polaroids h3{margin-top:.5rem;font:400 2.5rem/1.1 "Pinyon Script",cursive}.polaroids p{font-size:.9375rem;line-height:1.35}
+
+/* 3. Biblioteca sobre papel arrugado */
+.biblioteca{padding:4rem 0 11rem;background:url(img/papel.webp) 50% -140px/1400px}
+.biblioteca::before{content:"";position:absolute;inset:auto 0 calc(100% - 1px);height:140px;background:url(img/rasgado.webp) 50% 0/1400px 140px;filter:drop-shadow(0 -.3rem .3rem rgb(60 10 30/.22));clip-path:inset(-1rem 0 0)}
+.biblioteca h2{font:900 clamp(2rem,5vw,3.5rem)/1 Elsie,serif;color:var(--verde)}.biblioteca h2+p{max-width:44ch;margin:.75rem 0 2.5rem;font-size:1.125rem}
+.lista{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem 2rem;margin-bottom:2.5rem}.lista a{display:block;text-decoration:none}.lista img{border:.55rem solid #fff;box-shadow:0 .25rem .9rem rgb(20 30 30/.28);transition:transform .35s var(--muelle)}.lista a:hover img{transform:rotate(-1deg) scale(1.02)}
+.lista h3{margin-top:.9rem;font:600 1.1875rem/1.25 Poppins,sans-serif}.lista a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
+
+/* 4. Formatos */
+.formatos{padding:9rem 0 11rem;background:url(img/estrellas-verde.webp) 50% 0/44rem}.formatos::after{content:"";position:absolute;inset:auto 0 0;height:9rem;background:linear-gradient(transparent,var(--verde) 85%);pointer-events:none}.formatos .mantel{max-width:54rem;margin:auto}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:1.75rem 2.5rem;margin:0;text-align:center}dt{width:fit-content;margin:auto;padding-bottom:.55rem;font:900 1.875rem/1.1 Elsie,serif;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8'%3E%3Cpath d='M0 4q5-5 10 0t10 0' fill='none' stroke='%23ab3f5f' stroke-width='2.5'/%3E%3C/svg%3E") 0 100% repeat-x}dd{max-width:28ch;margin:.5rem auto 0;font-size:1.0625rem}
+
+footer{position:relative;padding:3.5rem 0 3rem;background:var(--verde);color:#ffedf8}footer .dentro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem}footer p:first-child{font:400 clamp(2rem,5vw,3.25rem)/1 "Pinyon Script",cursive}
+
+@media(max-width:60rem) and (orientation:portrait),(max-width:44rem){
+header nav{display:none}
+.centro{z-index:2}.visual{margin-top:calc(var(--w)*.12 + var(--w)*.14*var(--a))}.escena{--w:min(56vw,28svh);background-size:auto 130%}.izq,.der{height:104svh}.izq{left:-26vw}.der{right:-14vw}.flo{height:13svh}
+.centro{inset:calc(var(--cab) + 7svh) 12vw 5svh;grid-template-columns:1fr;align-content:center;justify-items:center;gap:.5rem;text-align:center}h1{font-size:clamp(1.5rem,min(7.4vw,4svh),2.5rem)}.lema{margin:.7rem auto .9rem;font-size:1rem}.boton{padding:.65rem 1.3rem}
+.polaroids{grid-template-columns:1fr 1fr;gap:1.25rem .9rem}.lista{grid-template-columns:1fr 1fr;gap:1.75rem 1rem}.lista h3{font-size:1rem}.polaroids h3{font-size:2rem}}
+@media(max-width:34rem){.mantel{border-width:28px;margin-inline:-.6rem;padding-inline:0}.orn{display:none}dl{grid-template-columns:1fr}.lista img{border-width:.35rem}.rotulo-azul{margin-top:-3.6rem}}
+@media(max-height:30rem) and (orientation:landscape){.lema{display:none}h1{margin-bottom:1rem}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition-duration:.01ms!important;transition-delay:0s!important}.plano{transform:none!important}}
+</style></head><body>
+  <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
     <defs>
       <path id="petalo-crema" d="M0-88C2-70 27-66 27-46C27-32 14-24 9-10H-9C-14-24-27-32-27-46C-27-66-2-70 0-88Z"/>
       <path id="gota-rosa" d="M0-61C10-50 9-38 0-20C-9-38-10-50 0-61Z"/>
@@ -145,12 +169,12 @@ footer{position:relative;padding:4rem 0 3rem;background:var(--bosque);color:var(
     <symbol id="logo-notion" viewBox="0 0 24 24"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></symbol>
   </svg>
 
-<p class="aviso">Plantillas gratis y sin registro</p>
-<header><div class="dentro"><strong>Blue Hour Study</strong><nav aria-label="Principal"><a href="#biblioteca">Catálogo</a><a href="#mundos">Categorías</a><a href="#formatos">Formatos</a></nav><input type="search" id="buscar" placeholder="Buscar plantilla" aria-label="Buscar plantilla"><a class="guardadas" href="#biblioteca" id="verg">Guardadas (<span id="n">0</span>)</a></div></header>
-<main><section class="recorrido" id="recorrido" aria-labelledby="titulo"><div class="escena" id="escena" data-paso="0">
-<img class="jar" src="img/jardin.webp" alt="" style="left:-1.5rem"><img class="con" src="img/conejo.webp" alt="" style="left:43%;bottom:4%">
-<div class="centro"><div><h1 id="titulo"><span>Abre la puerta</span>a tus cuadernos, parciales y proyectos</h1><p class="lema">Plantillas ilustradas para imprimir, escribir en la tableta o duplicar en Notion.</p><div class="botones"><a class="boton" href="#biblioteca">Explorar plantillas</a><a class="boton dos" href="#formatos">Ver formatos</a></div></div>
-<div class="puerta"><div class="dentro-reja"></div><div class="visual"><div class="carpeta">
+<header><b>Blue Hour Study</b><nav><a href="#mundos">Explorar</a><a href="#biblioteca">Plantillas</a><a href="#formatos">Formatos</a></nav><a href="https://www.instagram.com/bluehour.study/">Instagram</a></header>
+<main>
+<section class="recorrido" id="recorrido" aria-labelledby="titulo"><div class="escena" id="escena" data-paso="0" style="--p:0">
+<div class="centro"><div><h1 id="titulo"><span>Plantillas</span>para estudiar a tu ritmo</h1><p class="lema">Para imprimir, escribir en la tableta o duplicar en Notion.</p><a class="boton" href="#biblioteca">Ver plantillas</a></div>
+<div class="visual">
+        <div class="carpeta">
           <div class="sombra"></div>
           <img class="capa cerrada" src="img/cerrada-fondo.webp" width="840" height="630" alt="">
           <img class="capa abierta" src="img/abierta-fondo.webp" width="840" height="630" alt="">
@@ -171,25 +195,26 @@ footer{position:relative;padding:4rem 0 3rem;background:var(--bosque);color:var(
           </div>
         </div>
 
-</div><img class="arco" src="img/arco.webp" alt=""><div class="hoja i"><img src="img/hoja.webp" alt=""></div><div class="hoja d"><img src="img/hoja.webp" alt=""></div>
-<div class="cartel"><p data-t="0">Baja para abrir la reja</p><p data-t="1">Ideas en Pinterest e Instagram</p><p data-t="2">Notion, GoodNotes y PDF</p></div></div></div></div></section>
-<section class="mundos" id="mundos" aria-labelledby="t1"><img class="flor" src="img/tulipanes.webp" alt="" style="right:-3rem;top:clamp(-9rem,-12vw,-3.5rem);width:clamp(7rem,20vw,17rem)"><div class="dentro"><h2 id="t1">Explora por mundo creativo</h2><p>Elige tu rincón favorito.</p><ul><li><a href="#biblioteca" data-f="Estudio"><span class="margarita"><img src="img/margarita.webp" alt=""></span><h3>Organización</h3><p>Parciales, horarios de estudio, trabajo y equipos.</p></a></li><li><a href="#biblioteca" data-f="Manualidades"><span class="tulipanes"><img src="img/tulipanes.webp" alt=""></span><h3>Manualidades</h3><p>Patrones de bordado, recortables y proyectos.</p></a></li><li><a href="#biblioteca" data-f="Cuadernos"><span class="peonia"><img src="img/peonia.webp" alt=""></span><h3>Cuadernos</h3><p>Diarios de calma, apuntes Cornell y hojas punteadas.</p></a></li><li><a href="#biblioteca" data-f="Bodas"><span class="ramo"><img src="img/ramo.webp" alt=""></span><h3>Bodas y kits</h3><p>Kits completos, carpetas y paquetes A4 y A5.</p></a></li></ul></div></section>
-<section class="biblioteca" id="biblioteca" aria-labelledby="t2"><div class="dentro"><h2 id="t2">Biblioteca de plantillas</h2><p>Filtra por categoría. Estas seis son de ejemplo.</p><div class="chips" role="group" aria-label="Categorías"><button aria-pressed="true" data-f="">Todas</button><button aria-pressed="false" data-f="Estudio">Estudio</button><button aria-pressed="false" data-f="Trabajo">Trabajo</button><button aria-pressed="false" data-f="Bodas">Bodas</button><button aria-pressed="false" data-f="Cuadernos">Cuadernos</button><button aria-pressed="false" data-f="Manualidades">Manualidades</button><button aria-pressed="false" data-f="Grupos">Grupos</button></div><ul class="lista"><li data-c="Estudio"><img src="img/parciales.webp" width="1080" height="810" alt=""><h3>Planificador de parciales y exámenes</h3><p class="dato">PDF A4 y A5, 18 páginas</p><p>Cronograma por materia, fechas de parciales, control de lecturas y registro de notas.</p><div class="pie"><span>Gratis</span><button class="guardar" aria-pressed="false" aria-label="Guardar Planificador de parciales y exámenes">Guardar</button></div></li><li data-c="Trabajo"><img src="img/trabajo.webp" width="1080" height="810" alt=""><h3>Organizador de trabajo y proyectos</h3><p class="dato">PDF A4 y GoodNotes, 24 páginas</p><p>Matriz semanal de prioridades, minutas de reunión y seguimiento de clientes.</p><div class="pie"><span>Gratis</span><button class="guardar" aria-pressed="false" aria-label="Guardar Organizador de trabajo y proyectos">Guardar</button></div></li><li data-c="Bodas"><img src="img/boda.webp" width="1080" height="810" alt=""><h3>Agenda de boda botánica</h3><p class="dato">PDF A4 y Carta, 32 páginas</p><p>Lista de invitados, distribución de mesas, proveedores y presupuesto ilustrado.</p><div class="pie"><span>Gratis</span><button class="guardar" aria-pressed="false" aria-label="Guardar Agenda de boda botánica">Guardar</button></div></li><li data-c="Cuadernos"><img src="img/cornell.webp" width="1080" height="810" alt=""><h3>Cuaderno Cornell y punteado</h3><p class="dato">PDF A4 y A5, 40 páginas</p><p>Hojas punteadas, cuadrícula suave y método Cornell con 6 portadas botánicas.</p><div class="pie"><span>Gratis</span><button class="guardar" aria-pressed="false" aria-label="Guardar Cuaderno Cornell y punteado">Guardar</button></div></li><li data-c="Manualidades"><img src="img/patrones.webp" width="1080" height="810" alt=""><h3>Cuaderno de manualidades y patrones</h3><p class="dato">PDF A4, 14 páginas</p><p>Cuadrículas para punto cruz, inventario de hilos y fichas de proyectos.</p><div class="pie"><span>Gratis</span><button class="guardar" aria-pressed="false" aria-label="Guardar Cuaderno de manualidades y patrones">Guardar</button></div></li><li data-c="Grupos"><img src="img/grupos.webp" width="1080" height="810" alt=""><h3>Organizador de grupos y entregas</h3><p class="dato">PDF A4 y GoodNotes, 12 páginas</p><p>Reparto de tareas, actas de reunión y fechas límite para trabajos en equipo.</p><div class="pie"><span>Gratis</span><button class="guardar" aria-pressed="false" aria-label="Guardar Organizador de grupos y entregas">Guardar</button></div></li></ul><p class="nada" role="status"></p></div></section>
-<section class="formatos" id="formatos" aria-labelledby="t3"><img class="flor" src="img/margarita.webp" alt="" style="right:4%;top:-6.5rem;width:clamp(8rem,17vw,14.5rem)"><div class="dentro"><h2 id="t3">Elige el tamaño que va con tu escritorio</h2><p>La misma plantilla, en papel o en pantalla.</p><ul><li><h3>Tamaño A4</h3><b>21 × 29,7 cm</b><p>Para apuntes, carpetas con anillas y calendarios de pared.</p></li><li><h3>Tamaño A5</h3><b>14,8 × 21 cm</b><p>Para agendas de mano, cuadernos de bolsillo y diarios.</p></li><li><h3>Tableta y Notion</h3><b>GoodNotes o enlace</b><p>Escribe encima con lápiz digital o duplica la página en tu Notion.</p></li></ul></div></section></main>
-<footer><img class="flor" src="img/conejo.webp" alt="" style="left:8%;bottom:calc(100% - 1.2rem);width:6.5rem"><div class="dentro"><div><p class="lemaf">Para quienes lo intentan</p><p>Plantillas digitales y cuadernos para organizar tu estudio, tu trabajo y tus proyectos.</p></div><div><b>Categorías</b><a href="#biblioteca" data-f="Estudio">Estudio</a><a href="#biblioteca" data-f="Bodas">Bodas</a><a href="#biblioteca" data-f="Manualidades">Manualidades</a></div><div><b>Síguenos</b><a href="https://www.instagram.com/bluehour.study/">@bluehour.study</a></div></div></footer>
+<div class="textos"><p data-texto="0"><span>Baja y abre la carpeta</span></p><p data-texto="1"><span>Ideas en Pinterest e Instagram</span></p><p data-texto="2"><span>Notion, GoodNotes y PDF</span></p></div></div></div>
+<div class="plano flo"></div>
+<img class="plano izq" src="img/izquierda.webp" alt=""><img class="plano der" src="img/derecha.webp" alt="">
+</div></section>
+
+<section class="mundos" id="mundos" aria-labelledby="t1"><img class="fruta" data-v=".12" src="img/fresa-a.webp" alt="" style="right:4%;top:-7.5rem;width:clamp(7rem,15vw,13rem)">
+<div class="dentro"><div class="mantel" style="margin-top:3rem"><div class="rotulo-azul"><h2 id="t1"><svg class="orn" viewBox="0 0 90 24" aria-hidden="true"><path d="M88 14c-14 8-26-8-40-3S26 22 18 16s0-14 6-9-2 10-8 8M12 12c-3 1-6 0-8-2"/></svg><span>¿Qué te apetece hoy?</span><svg class="orn" viewBox="0 0 90 24" aria-hidden="true"><path d="M88 14c-14 8-26-8-40-3S26 22 18 16s0-14 6-9-2 10-8 8M12 12c-3 1-6 0-8-2"/></svg></h2><p>elige por dónde empezar</p></div><ul class="polaroids"><li><a href="#biblioteca"><img src="img/parciales.webp" width="1080" height="810" alt=""><h3>Estudiar</h3><p>Exámenes, horarios y grupos</p></a></li><li><a href="#biblioteca"><img src="img/bullet-journal.webp" width="1080" height="810" alt=""><h3>Escribir</h3><p>Diarios y cuadernos</p></a></li><li><a href="#biblioteca"><img src="img/patrones.webp" width="1080" height="810" alt=""><h3>Crear</h3><p>Bordado, recortes y stickers</p></a></li><li><a href="#biblioteca"><img src="img/kit-papeleria.webp" width="1080" height="810" alt=""><h3>Celebrar</h3><p>Bodas y kits completos</p></a></li></ul></div></div></section>
+
+<section class="biblioteca" id="biblioteca" aria-labelledby="t2"><div class="dentro"><h2 id="t2">La biblioteca</h2><p>Plantillas gratis y sin registro. Estas son de ejemplo.</p><ul class="lista"><li><a href="#biblioteca"><img src="img/parciales.webp" width="1080" height="810" alt=""><h3>Planificador de parciales</h3><p>Estudio, gratis</p></a></li><li><a href="#biblioteca"><img src="img/trabajo.webp" width="1080" height="810" alt=""><h3>Organizador de proyectos</h3><p>Trabajo, gratis</p></a></li><li><a href="#biblioteca"><img src="img/boda.webp" width="1080" height="810" alt=""><h3>Agenda de boda botánica</h3><p>Bodas, gratis</p></a></li><li><a href="#biblioteca"><img src="img/cornell.webp" width="1080" height="810" alt=""><h3>Cuaderno Cornell</h3><p>Cuadernos, gratis</p></a></li><li><a href="#biblioteca"><img src="img/patrones.webp" width="1080" height="810" alt=""><h3>Cuaderno de patrones</h3><p>Manualidades, gratis</p></a></li><li><a href="#biblioteca"><img src="img/grupos.webp" width="1080" height="810" alt=""><h3>Organizador de grupos</h3><p>Grupos, gratis</p></a></li></ul></div>
+<img class="fruta" data-v="-.1" src="img/fresa-d.webp" alt="" style="left:max(-1rem,50% - 43rem);bottom:-6.5rem;width:clamp(7rem,15vw,13.5rem);rotate:-14deg"></section>
+
+<section class="formatos" id="formatos" aria-labelledby="t3"><div class="dentro"><div class="mantel"><div class="rotulo-azul"><h2 id="t3"><svg class="orn" viewBox="0 0 90 24" aria-hidden="true"><path d="M88 14c-14 8-26-8-40-3S26 22 18 16s0-14 6-9-2 10-8 8M12 12c-3 1-6 0-8-2"/></svg><span>Formatos</span><svg class="orn" viewBox="0 0 90 24" aria-hidden="true"><path d="M88 14c-14 8-26-8-40-3S26 22 18 16s0-14 6-9-2 10-8 8M12 12c-3 1-6 0-8-2"/></svg></h2><p>la misma plantilla, como te venga mejor</p></div><svg style="left:6%;top:-3rem" class="brillo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1.5 13 5 18 20 20-15 2-18.5 7-20 20-1.5-13-5-18-20-20 15-2 18.5-7 20-20z"/></svg><svg style="right:8%;top:-4.4rem;width:3.4rem" class="brillo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1.5 13 5 18 20 20-15 2-18.5 7-20 20-1.5-13-5-18-20-20 15-2 18.5-7 20-20z"/></svg><svg style="right:3%;top:-1.8rem;width:1.5rem" class="brillo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1.5 13 5 18 20 20-15 2-18.5 7-20 20-1.5-13-5-18-20-20 15-2 18.5-7 20-20z"/></svg><dl><div><dt>A4</dt><dd>21 × 29,7 cm. Para apuntes y carpetas con anillas.</dd></div><div><dt>A5</dt><dd>14,8 × 21 cm. Para agendas y cuadernos de mano.</dd></div><div><dt>GoodNotes</dt><dd>PDF para escribir encima en tu tableta.</dd></div><div><dt>Notion</dt><dd>Una página que duplicas y cambias a tu gusto.</dd></div></dl></div></div></section>
+<footer><img class="fruta" data-v=".08" src="img/fresa-a.webp" alt="" style="left:calc(50% - 4rem);bottom:calc(100% - 3rem);width:clamp(6rem,12vw,10rem);rotate:12deg"><div class="dentro"><p>Para quienes lo intentan</p><p><a href="https://www.instagram.com/bluehour.study/">@bluehour.study</a></p></div></footer>
+</main>
 <script src="lenis.min.js"></script><script>{
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],r=$('#recorrido'),e=$('#escena'),q=matchMedia('(prefers-reduced-motion: reduce)');
+const r=document.querySelector('#recorrido'),e=document.querySelector('#escena'),q=matchMedia('(prefers-reduced-motion: reduce)'),f=[...document.querySelectorAll('.fruta')];
 const suave=x=>x*x*(3-2*x),tope=x=>Math.min(1,Math.max(0,x));
-function pintar(){const c=r.getBoundingClientRect(),t=parseFloat(getComputedStyle(e).top)||0,p=tope((t-c.top)/(c.height-e.offsetHeight));let v=suave(tope((p-.03)/.34)),a=suave(tope((p-.26)/.24));if(q.matches){v=p>.1?1:0;a=p>.3?1:0}
-e.style.setProperty('--v',v.toFixed(4));e.style.setProperty('--a',a.toFixed(4));e.dataset.paso=p>=.68?2:p>=.44?1:0}
-if(!q.matches&&window.Lenis)new Lenis({autoRaf:true,lerp:.085,anchors:{offset:-100}});
+function pintar(){const c=r.getBoundingClientRect(),p=tope(-c.top/(c.height-e.offsetHeight));let a=suave(tope((p-.08)/.3));if(q.matches)a=p>=.3?1:0;
+e.style.setProperty('--p',q.matches?0:suave(tope(p/.75)).toFixed(4));e.style.setProperty('--a',a.toFixed(4));e.dataset.paso=p>=.62?2:p>=.34?1:0;
+if(!q.matches)for(const x of f){const b=x.parentElement.getBoundingClientRect(),y=x.style.top?b.top:x.parentElement.tagName=='FOOTER'?b.top:b.bottom;x.style.translate=`0 ${((y-innerHeight/2)*x.dataset.v).toFixed(1)}px`}}
+if(!q.matches&&window.Lenis)new Lenis({autoRaf:true,lerp:.085,anchors:true});
 addEventListener('scroll',pintar,{passive:true});addEventListener('resize',pintar);pintar();
-const m=matchMedia('(max-width:36rem)'),mover=()=>m.matches?$('.chips').before($('#buscar')):$('#verg').before($('#buscar'));mover();m.addEventListener('change',mover);
-let f='',solo=false;const llano=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function filtrar(){const b=llano($('#buscar').value.trim());let n=0;for(const l of $$('.lista li')){const ok=(!f||l.dataset.c==f)&&llano(l.textContent).includes(b)&&(!solo||l.querySelector('.guardar').ariaPressed=='true');l.hidden=!ok;n+=ok}
-$('.nada').textContent=n?'':solo?'Aún no has guardado ninguna plantilla. Pulsa Guardar en la que te guste.':'No hay plantillas con esa búsqueda. Prueba con otra palabra o elige Todas.';$$('.chips button').forEach(x=>x.ariaPressed=String(!solo&&x.dataset.f==f))}
-$$('[data-f]').forEach(x=>x.addEventListener('click',()=>{f=x.dataset.f;solo=false;$('#buscar').value='';filtrar()}));
-$('#buscar').addEventListener('input',()=>{solo=false;f='';filtrar()});$('#buscar').addEventListener('keydown',k=>{if(k.key=='Enter')$('#biblioteca').scrollIntoView()});
-$('#verg').addEventListener('click',()=>{solo=true;f='';$('#buscar').value='';filtrar()});
-$$('.guardar').forEach(g=>g.addEventListener('click',()=>{const y=g.ariaPressed!='true';g.ariaPressed=String(y);g.textContent=y?'Guardada':'Guardar';$('#n').textContent=$$('.guardar[aria-pressed=true]').length;if(solo)filtrar()}));
 }</script></body></html>
