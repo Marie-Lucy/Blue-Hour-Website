@@ -47,41 +47,26 @@
   <main id="contenido">
     <!-- La escena se queda fija mientras el scroll abre la carpeta (js/portada.js) -->
     <section class="recorrido fondo-cesped" id="recorrido" aria-labelledby="titulo">
-      <div class="escena fondo-cesped" id="escena" data-paso="0">
+      <div class="escena fondo-cesped" id="escena">
         <div class="prado" id="prado" aria-hidden="true"></div>
-        <div class="carpeta">
-          <div class="sombra"></div>
-          <img class="capa cerrada" src="assets/img/carpeta/cerrada-fondo.webp" width="840" height="630" alt="">
-          <img class="capa abierta" src="assets/img/carpeta/abierta-fondo.webp" width="840" height="630" alt="">
-          <img class="capa cerrada hojas" src="assets/img/carpeta/cerrada-hojas.webp" width="840" height="630" alt="">
-          <img class="capa abierta hojas" src="assets/img/carpeta/abierta-hojas.webp" width="840" height="630" alt="">
-
-          <!-- La hoja sale de la carpeta y el título se escribe en ella -->
-          <div class="bolsillo">
-            <div class="hoja">
-              <h1 id="titulo"><span class="linea">Plantillas <span class="letra">amables</span></span> <span class="linea">para estudiar,</span> <span class="linea">crear y descansar</span></h1>
-              <div class="pie-hoja">
-                <p>Para imprimir o usar en tu tableta, sin exigirte de más.</p>
-                <a class="boton" href="#biblioteca">Ver plantillas</a>
-                <a class="enlace" href="#formatos">Comparar formatos</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="solapa">
-            <img class="capa cerrada" src="assets/img/carpeta/cerrada-solapa.webp" width="840" height="630" alt="">
-            <img class="capa abierta" src="assets/img/carpeta/abierta-solapa.webp" width="840" height="630" alt="">
-            <p class="rotulo" aria-hidden="true">Blue hour</p>
-          </div>
-
-          <!-- Pegatinas. Redes: añade href="https://..." a Pinterest cuando esté la dirección -->
-          <a class="app pinterest" aria-label="Pinterest"><svg aria-hidden="true"><use href="#logo-pinterest"/></svg></a>
-          <a class="app notion" href="#biblioteca" data-formato="notion" aria-label="Plantillas para Notion"><svg aria-hidden="true"><use href="#logo-notion"/></svg></a>
-          <a class="app goodnotes" href="#biblioteca" data-formato="goodnotes" aria-label="Plantillas para GoodNotes"><span>Good<br>Notes</span></a>
-          <a class="app pdf" href="#biblioteca" data-formato="a4" aria-label="Plantillas en PDF"><span>PDF</span></a>
-          <a class="app instagram" href="https://www.instagram.com/bluehour.study/" aria-label="Instagram"><svg aria-hidden="true"><use href="#logo-instagram"/></svg></a>
+        <!-- Carpeta abierta vista desde arriba. Las flores de "mundo creativo" empiezan aquí, debajo de la ficha, y al bajar resbalan hasta su sitio (js/portada.js) -->
+        <div class="mesa" id="mesa">
+          <article class="ficha-portada">
+            <h1 id="titulo"><span class="linea">Plantillas <span class="letra">amables</span></span> <span class="linea">para estudiar,</span> <span class="linea">crear y descansar</span></h1>
+            <dl>
+              <div class="ancha"><dt>Nombre</dt><dd class="firma-carpeta">Blue hour</dd></div>
+              <div class="ancha"><dt>Para</dt><dd>Estudio, trabajo, manualidades y bodas</dd></div>
+              <div><dt>Formatos</dt><dd class="apps"><a class="app notion" href="#biblioteca" data-formato="notion" aria-label="Plantillas para Notion"><svg aria-hidden="true"><use href="#logo-notion"/></svg></a><a class="app goodnotes" href="#biblioteca" data-formato="goodnotes" aria-label="Plantillas para GoodNotes"><span>Good<br>Notes</span></a><a class="app pdf" href="#biblioteca" data-formato="a4" aria-label="Plantillas en PDF"><span>PDF</span></a></dd></div>
+              <!-- Redes: añade href="https://..." a Pinterest cuando esté la dirección -->
+              <div><dt>Redes</dt><dd class="apps"><a class="app pinterest" aria-label="Pinterest"><svg aria-hidden="true"><use href="#logo-pinterest"/></svg></a><a class="app instagram" href="https://www.instagram.com/bluehour.study/" aria-label="Instagram"><svg aria-hidden="true"><use href="#logo-instagram"/></svg></a></dd></div>
+            </dl>
+            <a class="boton" href="#biblioteca">Ver plantillas</a>
+            <span class="sello" aria-hidden="true">Gratis</span>
+          </article>
+          <figure class="polaroid"><img src="assets/img/plantillas/bullet-journal.webp" width="1080" height="810" alt=""><img class="clip" src="assets/img/recortes/clip.svg" alt=""></figure>
+          <img class="recorte broche" src="assets/img/recortes/broche.webp" alt="">
+          <img class="recorte lucero" src="assets/img/recortes/estrella2.webp" width="225" height="289" alt="">
         </div>
-        <button class="pista" type="button">Abre la carpeta</button>
       </div>
     </section>
 
@@ -91,10 +76,10 @@
         <p>Elige uno y la biblioteca te enseña solo lo suyo.</p>
         <!-- Cada pieza: la flor va de fondo y el objeto delante -->
         <ul>
-          <li><a href="#biblioteca" data-cat="estudio,trabajo,grupos"><span class="pieza"><img class="flor" src="assets/img/mundos/flor-organizacion.webp" width="560" height="560" alt="" loading="lazy"><img class="objeto planificador" src="assets/img/mundos/planificador.webp" width="640" height="447" alt="" loading="lazy"></span><h3>Organización</h3><p>Exámenes, horarios, trabajo y equipos.</p></a></li>
-          <li><a href="#biblioteca" data-cat="manualidades"><span class="pieza"><img class="flor" src="assets/img/mundos/flor-manualidades.webp" width="560" height="560" alt="" loading="lazy"><img class="objeto tijeras" src="assets/img/mundos/tijeras.webp" width="281" height="637" alt="" loading="lazy"></span><h3>Manualidades</h3><p>Bordado, recortables y proyectos de papel.</p></a></li>
-          <li><a href="#biblioteca" data-cat="cuadernos,bienestar"><span class="pieza"><img class="flor" src="assets/img/mundos/flor-cuadernos.webp" width="560" height="560" alt="" loading="lazy"><img class="objeto cuaderno" src="assets/img/mundos/cuaderno.webp" width="570" height="634" alt="" loading="lazy"></span><h3>Cuadernos</h3><p>Diarios de calma, apuntes Cornell y hojas punteadas.</p></a></li>
-          <li><a href="#biblioteca" data-cat="bodas,bundles"><span class="pieza"><img class="flor" src="assets/img/mundos/flor-bodas.webp" width="560" height="560" alt="" loading="lazy"><img class="objeto agenda" src="assets/img/mundos/agenda.webp" width="640" height="423" alt="" loading="lazy"></span><h3>Bodas y kits</h3><p>Agendas de boda y kits completos.</p></a></li>
+          <li><a href="#biblioteca" data-cat="estudio,trabajo,grupos"><span class="pieza"><img class="flor" src="assets/img/mundos/flor-organizacion.webp" width="560" height="560" alt=""><img class="objeto planificador" src="assets/img/mundos/planificador.webp" width="640" height="447" alt=""></span><h3>Organización</h3><p>Exámenes, horarios, trabajo y equipos.</p></a></li>
+          <li><a href="#biblioteca" data-cat="manualidades"><span class="pieza"><img class="flor" src="assets/img/mundos/flor-manualidades.webp" width="560" height="560" alt=""><img class="objeto tijeras" src="assets/img/mundos/tijeras.webp" width="281" height="637" alt=""></span><h3>Manualidades</h3><p>Bordado, recortables y proyectos de papel.</p></a></li>
+          <li><a href="#biblioteca" data-cat="cuadernos,bienestar"><span class="pieza"><img class="flor" src="assets/img/mundos/flor-cuadernos.webp" width="560" height="560" alt=""><img class="objeto cuaderno" src="assets/img/mundos/cuaderno.webp" width="570" height="634" alt=""></span><h3>Cuadernos</h3><p>Diarios de calma, apuntes Cornell y hojas punteadas.</p></a></li>
+          <li><a href="#biblioteca" data-cat="bodas,bundles"><span class="pieza"><img class="flor" src="assets/img/mundos/flor-bodas.webp" width="560" height="560" alt=""><img class="objeto agenda" src="assets/img/mundos/agenda.webp" width="640" height="423" alt=""></span><h3>Bodas y kits</h3><p>Agendas de boda y kits completos.</p></a></li>
         </ul>
       </div>
     </section>

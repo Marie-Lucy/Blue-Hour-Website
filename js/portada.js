@@ -1,30 +1,45 @@
 import './biblioteca.js';
 
-const recorrido = document.querySelector('#recorrido');
 const escena = document.querySelector('#escena');
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-// Sin recorrido (movimiento reducido o móvil en horizontal) la carpeta sale ya abierta
-const fija = matchMedia('(prefers-reduced-motion: reduce), (max-height: 30rem)');
+const mesa = document.querySelector('#mesa');
+const mundos = document.querySelector('.mundos');
+const piezas = [...document.querySelectorAll('.mundos .pieza')];
 
-// Tramos del recorrido (0 = arriba del todo, 1 = final de la escena)
-const ABRE = [0.03, 0.34];    // se levanta la solapa
-const SALE = [0.2, 0.56];     // sale la hoja
-const ESCRIBE = [0.4, 0.7];   // se escribe el título
-const BOTONES = 0.68;
-const ICONOS = 0.8;
+// Dónde empieza cada flor sobre la carpeta: [x, y, tamaño, giro]. x, y y tamaño son fracciones de la carpeta
+const ANCHA = [[0.16, 0.76, 0.25, -12], [0.2, 0.26, 0.24, 14], [0.76, 0.83, 0.23, 9], [0.885, 0.58, 0.23, -8]];
+const ALTA = [[0.17, 0.86, 0.34, -10], [0.4, 0.89, 0.31, 8], [0.62, 0.89, 0.31, -7], [0.84, 0.86, 0.34, 10]];
 
-const tramo = (p, [desde, hasta]) => Math.min(1, Math.max(0, (p - desde) / (hasta - desde)));
 const suave = (t) => t * t * (3 - 2 * t); // arranque y final suaves
+// Posición en la página sin contar las transformaciones
+function lugar(e) {
+  const l = { x: e.offsetWidth / 2, y: e.offsetHeight / 2 };
+  for (let n = e; n; n = n.offsetParent) { l.x += n.offsetLeft; l.y += n.offsetTop; }
+  return l;
+}
 
+let viajes = [];
+let llega = 1; // scroll en el que todas están en su sitio
+function medir() {
+  const m = lugar(mesa), w = mesa.offsetWidth, h = mesa.offsetHeight;
+  const alta = matchMedia('(max-width: 64rem) and (orientation: portrait)').matches;
+  viajes = piezas.map((pieza, i) => {
+    const fin = lugar(pieza), [x, y, t, giro] = (alta ? ALTA : ANCHA)[i];
+    return { pieza, giro, dx: m.x + (x - 0.5) * w - fin.x, dy: m.y + (y - 0.5) * h - fin.y, escala: (t * w) / pieza.offsetWidth };
+  });
+  llega = Math.max(240, lugar(piezas[0]).y - innerHeight * 0.55);
+  pintar();
+}
+
+// Al bajar, las flores resbalan de debajo de la ficha hasta su sitio en "mundo creativo"
 function pintar() {
-  const caja = recorrido.getBoundingClientRect();
-  const p = fija.matches ? 1 : Math.min(1, Math.max(0, -caja.top / (caja.height - escena.offsetHeight)));
-  escena.style.setProperty('--a', suave(tramo(p, ABRE)).toFixed(4));
-  escena.style.setProperty('--h', suave(tramo(p, SALE)).toFixed(4));
-  escena.style.setProperty('--e', tramo(p, ESCRIBE).toFixed(4));
-  escena.style.setProperty('--p', fija.matches ? 0 : p.toFixed(4));
-  escena.dataset.paso = p >= ICONOS ? 2 : p >= BOTONES ? 1 : 0;
-  escena.classList.toggle('cerrada-aun', p < 0.08);
+  if (quieto.matches) { piezas.forEach((e) => { e.style.transform = ''; }); mundos.style.setProperty('--texto', 1); return; }
+  const k = suave(Math.min(1, Math.max(0, scrollY / llega))), r = 1 - k;
+  mundos.style.setProperty('--texto', Math.min(1, Math.max(0, (k - 0.86) / 0.13)).toFixed(3));
+  for (const v of viajes) {
+    v.pieza.style.transform = r ? `translate(${(v.dx * r).toFixed(1)}px, ${(v.dy * r).toFixed(1)}px) rotate(${(v.giro * r).toFixed(2)}deg) scale(${(v.escala + (1 - v.escala) * k).toFixed(4)})` : '';
+  }
+  escena.style.setProperty('--p', Math.min(1, scrollY / innerHeight).toFixed(4));
 }
 
 // Scroll suave; con "reducir movimiento" se usa el scroll normal del navegador
@@ -32,14 +47,10 @@ if (!quieto.matches && window.Lenis) {
   window.lenis = new Lenis({ autoRaf: true, lerp: 0.09, anchors: true });
 }
 
-document.querySelector('.pista').addEventListener('click', () => {
-  const fin = recorrido.offsetTop + (recorrido.offsetHeight - escena.offsetHeight) * 0.92;
-  if (window.lenis) window.lenis.scrollTo(fin, { duration: 2.6 }); else scrollTo({ top: fin, behavior: 'smooth' });
-});
-
 addEventListener('scroll', pintar, { passive: true });
-addEventListener('resize', pintar);
-pintar();
+new ResizeObserver(medir).observe(document.body);
+addEventListener('resize', medir);
+quieto.addEventListener('change', pintar);
 
 // Flores y estrellas del césped: [x %, y %, tamaño, flor, profundidad]
 const PRADO = [

@@ -164,15 +164,9 @@ h2.etiqueta { font-size: clamp(1.5rem, 3.4vw, 2.375rem); }
 .guardar.boton { display: inline-flex; align-items: center; gap: .4rem; }
 .guardar.boton svg { width: 1.25rem; height: 1.25rem; }
 
-/* Portada: solo la carpeta. La altura extra es el tramo de scroll en el que se abre,
-   sale la hoja (--h), se escribe el título (--e) y se pegan los iconos (data-paso="2") */
-.recorrido { height: 270svh; margin-top: calc(var(--cab) * -1); }
-.escena {
-  --a: 0; --h: 0; --e: 0; /* de 0 a 1, las escribe portada.js */
-  --w: min(36rem, 86vw, 58svh); --alto: calc(var(--w) * .76); /* ancho de la carpeta y hoja visible */
-  position: sticky; top: 0; height: 100svh; min-height: 30rem; overflow: clip;
-  display: grid; place-items: center; box-sizing: border-box; padding-top: var(--cab);
-}
+/* Portada: una carpeta abierta y plana, con la ficha encima */
+.recorrido { margin-top: calc(var(--cab) * -1); }
+.escena { position: relative; min-height: 100svh; overflow: clip; display: grid; place-items: center; padding: calc(var(--cab) + 2.75rem) 0 2.5rem; }
 /* Flores del césped: laten y se inclinan, cada una a su ritmo; --z es su profundidad */
 .prado { position: absolute; inset: 0; pointer-events: none; perspective: 900px; }
 .prado span { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--t) * clamp(3.6rem, 6.6vw, 6.8rem)); margin: calc(var(--t) * clamp(1.8rem, 3.3vw, 3.4rem) * -1); transform: translate3d(calc(var(--mx, 0) * var(--z) * 26px), calc(var(--my, 0) * var(--z) * 26px - var(--p, 0) * var(--z) * 8svh), 0); }
@@ -181,53 +175,41 @@ h2.etiqueta { font-size: clamp(1.5rem, 3.4vw, 2.375rem); }
 @keyframes abre { from { transform: rotate(var(--g)) rotateX(38deg) rotateY(-30deg) scale(.66); } to { transform: rotate(calc(var(--g) + 26deg)) rotateX(-12deg) rotateY(24deg) scale(1.2); } }
 @keyframes brilla { from { transform: scale(.45) rotate(0); opacity: .55; } to { transform: scale(1) rotate(35deg); opacity: 1; } }
 .en-pausa *, .en-pausa::before { animation-play-state: paused !important; }
-.carpeta { position: relative; z-index: 1; width: var(--w); aspect-ratio: 4 / 3; transform: translateY(calc((var(--alto) - var(--w) * .24) * .5 * var(--h))); }
-.capa { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* Las piezas abiertas aparecen sobre las cerradas, y luego estas se retiran */
-.capa.abierta { opacity: clamp(0, (var(--a) - .84) * 12, 1); }
-.capa.cerrada { opacity: clamp(0, (1 - var(--a)) * 12, 1); }
-.hojas { transform: translateY(calc(var(--a) * -3%)); }
-.bolsillo { position: absolute; inset: calc(var(--alto) * -1.1) -6% 34%; overflow: clip; pointer-events: none; }
-.hoja {
-  position: absolute; left: 11%; width: 78%; bottom: 0; height: calc(var(--alto) + var(--w) * .22); padding: calc(var(--w) * .075) calc(var(--w) * .02) 0;
-  transform: translateY(calc((var(--alto) - var(--w) * .01) * (1 - var(--h)))) rotate(calc(-1.2deg * var(--h)));
-  background: #fff8fc url("../assets/img/fondos/grano.webp") 0 0 / 40rem; background-blend-mode: soft-light;
-  border-radius: .3rem; box-shadow: 0 0 1rem rgb(40 10 15 / .3); text-align: center; pointer-events: auto;
+/* Capas: carpeta, flores que resbalan (.pieza, 2), ficha (3) y polaroid (4) */
+.mesa { --f: 26rem; position: relative; display: grid; justify-items: center; width: min(66rem, 90vw); padding: 2.5rem 0 3.25rem; }
+.mesa::before { content: ""; position: absolute; inset: 0; background: url("../assets/img/carpeta/plana.webp") 0 0 / 100% 100%; filter: drop-shadow(0 .8rem 1rem rgb(15 25 5 / .45)); }
+.ficha-portada {
+  position: relative; z-index: 3; width: var(--f); padding: 2.4rem 1.75rem 1.6rem 2.6rem; rotate: -1.6deg; border-radius: .2rem;
+  background: #fff8fc url("../assets/img/fondos/grano.webp") 0 0 / 40rem; background-blend-mode: soft-light; box-shadow: 0 .1rem .2rem rgb(40 10 15 / .3), 0 .7rem 1.4rem rgb(40 10 15 / .3);
 }
-.hoja h1 { font-size: calc(var(--w) * .085); line-height: 1.14; }
-.linea { --k: clamp(0, var(--e) * 3 - var(--i, 0), 1); display: block; white-space: nowrap; clip-path: inset(-40% calc(104% - 114% * var(--k)) -40% -10%); }
+/* Agujeros de archivador */
+.ficha-portada::before { content: ""; position: absolute; left: .85rem; top: 0; bottom: 0; width: .8rem; background: radial-gradient(circle at 50% 50%, #e3a9ba .34rem, transparent .38rem) 0 0 / 100% 33.33%; }
+.ficha-portada h1 { font-size: calc(var(--f) * .092); line-height: 1.12; }
+.linea { display: block; white-space: nowrap; animation: escribe .8s ease-in-out calc(.25s + var(--i, 0) * .6s) backwards; }
 .linea:nth-child(2) { --i: 1; } .linea:nth-child(3) { --i: 2; }
-.pie-hoja { opacity: 0; visibility: hidden; transform: translateY(.5rem); transition: opacity .5s, transform .5s, visibility 0s .5s; }
-[data-paso="1"] .pie-hoja, [data-paso="2"] .pie-hoja { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.pie-hoja p { width: 86%; max-width: 30ch; margin: calc(var(--w) * .025) auto calc(var(--w) * .035); font-size: clamp(1rem, calc(var(--w) * .033), 1.1875rem); line-height: 1.35; }
-.pie-hoja .enlace { display: block; width: fit-content; margin: .35rem auto 0; padding: .3rem; }
-.sombra { position: absolute; inset: 97% 6% -5%; border-radius: 50%; background: radial-gradient(closest-side, rgb(60 20 25 / .28), transparent); }
+@keyframes escribe { from { clip-path: inset(-40% 104% -40% -10%); } to { clip-path: inset(-40% -10% -40% -10%); } }
+.ficha-portada dl { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); margin: 1.2rem 0; border: 1.5px solid var(--verde); border-width: 1.5px 0 0 1.5px; }
+.ficha-portada dl div { padding: .25rem .6rem .45rem; border: 1.5px solid var(--verde); border-width: 0 1.5px 1.5px 0; }
+.ficha-portada .ancha { grid-column: 1 / -1; }
+.ficha-portada dt { font-size: .8125rem; font-weight: 600; color: var(--granate); }
+.ficha-portada dd { margin: 0; line-height: 1.3; }
+.firma-carpeta { font: 400 calc(var(--f) * .125)/1 "Meow Script", cursive !important; color: var(--granate); animation: escribe 1s ease-in-out 2s backwards; }
+.sello { position: absolute; right: 1.5rem; bottom: .9rem; display: grid; place-items: center; width: 4.9rem; aspect-ratio: 1; border: 2px solid var(--granate); outline: 2px solid var(--granate); outline-offset: -.5rem; border-radius: 50%; font: 400 1.0625rem/1 "Elsie Swash Caps", serif; color: var(--granate); rotate: -14deg; opacity: .85; }
+.polaroid { position: absolute; z-index: 4; right: 3.5%; top: 5%; width: 25%; margin: 0; padding: .7rem .7rem 2.2rem; rotate: 6deg; background: #fffdfb; box-shadow: 0 .6rem 1.2rem rgb(40 10 15 / .32); }
+.polaroid img { width: 100%; height: auto; } .polaroid .clip { position: absolute; right: 1.6rem; top: -1.3rem; width: 1.5rem; }
+.broche { left: 1%; top: 45%; width: 5rem; z-index: 3; } .lucero { right: -1.4rem; top: 72%; width: 5.5rem; z-index: 3; }
 
-.solapa { position: absolute; inset: 0; pointer-events: none; }
-.solapa .cerrada { transform-origin: 50% 97.9%; transform: perspective(calc(var(--w) * 6.5)) rotateX(calc(var(--a) * -34deg)); }
-.rotulo { position: absolute; inset: calc(24% + 10% * var(--a)) 5% 6% 1%; display: grid; place-items: center; font: 400 calc(var(--w) * .235)/1 "Meow Script", cursive; color: var(--violeta); white-space: nowrap; transition: transform .6s var(--muelle); }
-[data-paso="2"] .rotulo { transform: translateY(calc(var(--w) * -.075)) scale(.86); }
-
-/* Apps: se pegan en la solapa, una detrás de otra */
-.app {
-  --n: 0; --giro: 0deg;
-  position: absolute; left: calc(50% + var(--w) * .155 * var(--n)); top: 83%; width: calc(var(--w) * .13); aspect-ratio: 1; margin: calc(var(--w) * -.065);
-  display: grid; place-items: center; border-radius: 23%; text-decoration: none; text-align: center;
-  rotate: var(--giro); scale: .4; opacity: 0; visibility: hidden; transition: scale .3s, opacity .2s, visibility 0s .3s;
-  box-shadow: 0 calc(var(--w) * .006) calc(var(--w) * .018) rgb(60 20 25 / .28);
-}
-[data-paso="2"] .app { scale: 1; opacity: 1; visibility: visible; transition: scale .6s var(--muelle), opacity .2s, visibility 0s; transition-delay: calc((var(--n) + 2) * 70ms); }
-.pinterest { --n: -2; --giro: -7deg; } .notion { --n: -1; --giro: 4deg; } .goodnotes { --giro: -3deg; } .pdf { --n: 1; --giro: 5deg; } .instagram { --n: 2; --giro: -5deg; }
-[data-paso="2"] .app[href]:hover { scale: 1.1; transition-delay: 0s; }
+.apps { display: flex; gap: .4rem; padding-top: .25rem; }
+.app { display: grid; place-items: center; width: min(2.75rem, var(--f) * .122); aspect-ratio: 1; border-radius: 23%; text-decoration: none; text-align: center; box-shadow: 0 .1rem .3rem rgb(60 20 25 / .3); transition: scale .3s ease-out; }
+.app[href]:hover { scale: 1.07; }
 .app svg { width: 58%; height: 58%; fill: currentColor; }
 .pinterest { background: #e60023; color: #fff; }
 .instagram { background: radial-gradient(circle at 28% 105%, #fd5 0 10%, #ff543e 48%, #c837ab 82%, #6a48d8); color: #fff; }
 .notion { background: #fff; color: #000; }
-.goodnotes { background: var(--verde); color: var(--crema); font: 700 calc(var(--w) * .026)/1.05 Poppins, sans-serif; }
-.pdf { background: var(--granate); color: #fff; font: 700 calc(var(--w) * .043)/1 Poppins, sans-serif; }
+.goodnotes { background: var(--verde); color: var(--crema); font: 700 .625rem/1.05 Poppins, sans-serif; }
+.pdf { background: var(--granate); color: #fff; font: 700 .9375rem/1 Poppins, sans-serif; }
 
-.pista { position: absolute; z-index: 1; left: 50%; top: calc(50% + var(--cab) / 2 + var(--w) * .375 + 1.75rem); translate: -50%; padding: .45rem 1.4rem .55rem; border: 0; border-radius: 2rem; background: #fff; color: var(--granate); font: 600 1.0625rem/1.25 Poppins, sans-serif; white-space: nowrap; cursor: pointer; box-shadow: 0 .2rem .6rem rgb(20 40 10 / .4); transition: opacity .3s, visibility 0s .3s; opacity: 0; visibility: hidden; }
-.escena.cerrada-aun .pista { opacity: 1; visibility: visible; transition-delay: 0s; }
+
 
 /* Portada: secciones */
 .seccion { max-width: 82rem; margin: 0 auto; padding: 5rem clamp(1.25rem, 4vw, 3rem); }
@@ -245,12 +227,14 @@ h2.etiqueta { font-size: clamp(1.5rem, 3.4vw, 2.375rem); }
 
 /* Inicio: categorías, cada flor lleva su parte de la biblioteca */
 .mundos { padding-block: 5.5rem 5rem; }
-.franja { background: var(--crema); }
+.franja { background: var(--crema); overflow-x: clip; }
+/* Los textos aparecen cuando las flores ya han pasado */
+.mundos h2, .mundos h2 + p, .mundos h3, .mundos li p { opacity: var(--texto, 1); }
 .mundos h2, .formatos h2 { font-size: clamp(2rem, 4.4vw, 3rem); }
 .mundos h2 + p, .formatos h2 + p { max-width: 50ch; margin: .5rem 0 2.75rem; font-size: 1.125rem; }
 .mundos ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem 1.5rem; }
 .mundos a { display: grid; justify-items: center; text-align: center; text-decoration: none; }
-.pieza { display: grid; place-items: center; width: min(15rem, 100%); aspect-ratio: 1; perspective: 700px; }
+.pieza { display: grid; place-items: center; width: min(15rem, 100%); aspect-ratio: 1; position: relative; z-index: 2; will-change: transform; }
 .pieza > * { grid-area: 1 / 1; }
 .flor { width: 98%; height: auto; aspect-ratio: 1; object-fit: contain; animation: gira 16s ease-in-out infinite alternate; }
 .mundos li:nth-child(even) .flor { animation-direction: alternate-reverse; }
@@ -442,9 +426,15 @@ tbody img { flex: none; width: 4rem; border-radius: .4rem; }
   tbody th, td { padding: .2rem 0; border: 0; }
   td[data-t]::before { content: attr(data-t) ": "; font-weight: 700; }
 }
-@media (max-width: 48rem) and (orientation: portrait) {
-  .escena { --w: min(86vw, 47svh); --alto: calc(var(--w) * .98); }
-  .hoja { padding-top: calc(var(--w) * .1); }
+@media (max-width: 68rem) { .polaroid { display: none; } }
+@media (max-width: 64rem) and (orientation: portrait) {
+  .escena { padding: calc(var(--cab) + 1.9rem) 0 1.75rem; }
+  .mesa { --f: min(80vw, 25rem); width: min(96vw, 36rem); padding: 1.9rem 0 clamp(6.5rem, 30vw, 11rem); }
+  .mesa::before { background-image: url("../assets/img/carpeta/plana-alta.webp"); }
+  .ficha-portada { padding: 1.7rem 1rem 1.1rem 1.9rem; } .ficha-portada::before { left: .5rem; }
+  .ficha-portada dl { margin: .9rem 0; } .apps { gap: .3rem; }
+  .sello { right: .8rem; bottom: .6rem; width: 4.3rem; font-size: .9375rem; }
+  .broche { display: none; } .lucero { width: 4.2rem; right: -.1rem; top: -.4rem; }
   .prado span:nth-child(3n) { display: none; }
 }
 @media (max-width: 34rem) {
@@ -470,12 +460,7 @@ tbody img { flex: none; width: 4rem; border-radius: .4rem; }
   .estudio { height: auto; flex-wrap: wrap; gap: .25rem 1rem; padding-block: .6rem; }
   .estudio nav { flex-wrap: wrap; justify-content: flex-start; flex-basis: 100%; gap: .1rem 1rem; }
 }
-/* Móvil en horizontal: la carpeta sale ya abierta y se recorre con el scroll normal */
-@media (max-height: 30rem) {
-  .escena { --w: min(24rem, 60vw); position: relative; height: calc(var(--w) * 1.45 + var(--cab)); min-height: 0; }
-}
-@media (max-height: 30rem), (prefers-reduced-motion: reduce) { .recorrido { height: auto; } }
-
 @media (prefers-reduced-motion: reduce) {
+  .mesa { padding-bottom: 3rem; }
   *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
 }
