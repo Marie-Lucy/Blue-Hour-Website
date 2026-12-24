@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue Hour Study, propuesta de inicio</title>
+<meta name="claude:search" content="Propuesta de página de inicio para una web de plantillas de estudio. Se recorre con scroll: unas fresas enmarcan el cielo y se apartan mientras una carpeta rosa se abre. Colores rosa, verde profundo y azul, con encaje, papel arrugado y polaroids.">
+<style>
+@font-face{font-family:Elsie;src:url(f/elsie-swash-caps-latin-900-normal.woff2);font-weight:900}@font-face{font-family:Elsie;src:url(f/elsie-swash-caps-latin-400-normal.woff2)}
+@font-face{font-family:"Pinyon Script";src:url(f/pinyon-script-latin-400-normal.woff2)}@font-face{font-family:"Meow Script";src:url(f/meow-script-latin-400-normal.woff2)}
+@font-face{font-family:Poppins;src:url(f/poppins-latin-400-normal.woff2)}@font-face{font-family:Poppins;font-weight:500;src:url(f/poppins-latin-500-normal.woff2)}@font-face{font-family:Poppins;font-weight:600 700;src:url(f/poppins-latin-600-normal.woff2)}
+:root{color-scheme:light;--rosa:#fccbd7;--verde:#044738;--azul:#0b49ad;--lavanda:#aeb0da;--granate:#5c1621;--crema:#fff;--violeta:#5a3fd6;--muelle:cubic-bezier(.3,1.5,.5,1);--cab:3.75rem}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--rosa);color:#111;font:400 1rem/1.55 Poppins,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}img{display:block;max-width:100%;height:auto}a{color:inherit}:focus-visible{outline:3px solid var(--azul);outline-offset:4px;border-radius:4px}[id]{scroll-margin-top:6rem}
+.sprite{position:absolute}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1.75rem;height:var(--cab);padding:0 clamp(1rem,4vw,3rem);background:#fbc4d2}
+header::after{content:"";position:absolute;inset:calc(100% - 1px) 0 auto;height:34px;background:url(img/puntilla.svg) 50% 0 repeat-x;filter:drop-shadow(0 3px 3px rgb(20 40 80/.25));pointer-events:none}
+header b{font:900 1.375rem/1 Elsie,serif;margin-right:auto}header b{white-space:nowrap}nav{display:flex;gap:1.75rem}header a{text-decoration:none}header a:hover{text-decoration:underline;text-underline-offset:.3em}
+.boton{display:inline-block;padding:.8rem 1.6rem;border-radius:3rem;background:var(--azul);color:#fff;font-weight:600;line-height:1.2;text-decoration:none}.boton:hover{background:#083683}
+
+/* 1. Las fresas enmarcan el cielo y se apartan al bajar */
+.recorrido{height:340svh;margin-top:calc(var(--cab)*-1)}
+.escena{--a:0;--w:min(33rem,34vw,56svh);position:sticky;top:0;height:100svh;overflow:clip;background:#4a97ee url(img/cielo.webp) 50% 50%/cover}
+.plano{position:absolute;max-width:none;pointer-events:none;will-change:transform}
+.izq{left:0;top:0;height:112svh;width:auto;transform-origin:0 50%;transform:translate3d(calc(var(--p)*-34%),calc(var(--p)*-3%),0) scale(calc(1 + var(--p)*.22))}
+.der{right:0;top:0;height:112svh;width:auto;transform-origin:100% 50%;transform:translate3d(calc(var(--p)*34%),calc(var(--p)*-3%),0) scale(calc(1 + var(--p)*.22))}
+.flo{inset:auto 0 -2svh;height:21svh;background:url(img/flores-tira.webp) 50% 0/auto 100% repeat-x;transform:translate3d(0,calc(var(--p)*55%),0)}
+.centro{position:absolute;inset:calc(var(--cab) + 2rem) max(13vw,50% - 34rem) 6svh max(17vw,50% - 32rem);display:grid;grid-template-columns:1fr auto;align-items:center;gap:clamp(1rem,3vw,3rem)}
+h1{text-wrap:balance;color:#fff;font:900 clamp(2rem,min(3.9vw,7svh),3.5rem)/1.02 Elsie,serif;text-shadow:0 2px 18px rgb(10 60 140/.55)}
+h1 span{display:block;font:400 2.1em/.8 "Pinyon Script",cursive;margin:0 0 .12em -.05em}
+.lema{max-width:25ch;margin:1.1rem 0 1.5rem;color:#fff;font-size:1.125rem;font-weight:500;line-height:1.4;text-shadow:0 1px 10px rgb(10 60 140/.7)}
+.visual { display: grid; justify-items: center; }
+.carpeta { position: relative; width: var(--w); aspect-ratio: 4 / 3; transform: translateY(calc(var(--w) * .19 * var(--a))); }
+.capa { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Las piezas abiertas aparecen sobre las cerradas, y luego estas se retiran */
+.capa.abierta { opacity: clamp(0, (var(--a) - .84) * 12, 1); }
+.capa.cerrada { opacity: clamp(0, (1 - var(--a)) * 12, 1); }
+.hojas { transform: translateY(calc(var(--a) * -3%)); }
+.sombra { position: absolute; inset: 97% 6% -5%; border-radius: 50%; background: radial-gradient(closest-side, rgb(60 20 25 / .28), transparent); }
+
+.solapa { position: absolute; inset: 0; pointer-events: none; }
+.solapa .cerrada { transform-origin: 50% 97.9%; transform: perspective(calc(var(--w) * 6.5)) rotateX(calc(var(--a) * -34deg)); }
+.rotulo { position: absolute; inset: calc(24% + 10% * var(--a)) 5% 6% 1%; display: grid; place-items: center; font: 400 calc(var(--w) * .235)/1 "Meow Script", cursive; color: var(--violeta); white-space: nowrap; }
+
+/* Apps: esperan dentro de la carpeta y saltan al cambiar data-paso */
+.app {
+  --x: 0; --y: .4; --giro: 0deg; --escala: .4;
+  position: absolute; left: 50%; top: 10%; width: calc(var(--w) * .19); aspect-ratio: 1; margin: calc(var(--w) * -.095);
+  display: grid; place-items: center; border-radius: 23%; text-decoration: none; text-align: center;
+  transform: translate(calc(var(--w) * var(--x)), calc(var(--w) * var(--y))) rotate(var(--giro)) scale(var(--escala));
+  visibility: hidden; transition: transform .35s ease-in, visibility 0s .35s;
+  box-shadow: 0 calc(var(--w) * .008) calc(var(--w) * .025) rgb(60 20 25 / .28);
+}
+.app svg { width: 58%; height: 58%; fill: currentColor; }
+.pinterest { background: #e60023; color: #fff; }
+.instagram { background: radial-gradient(circle at 28% 105%, #fd5 0 10%, #ff543e 48%, #c837ab 82%, #6a48d8); color: #fff; }
+.notion { background: #fff; color: #000; }
+.goodnotes { background: var(--verde); color: var(--crema); font: 700 calc(var(--w) * .04)/1.05 Poppins, sans-serif; }
+.pdf { background: var(--granate); color: #fff; font: 700 calc(var(--w) * .066)/1 Poppins, sans-serif; }
+
+[data-paso="1"] :is(.pinterest, .instagram),
+[data-paso="2"] .app { --escala: 1; visibility: visible; transition: transform .65s var(--muelle), visibility 0s; }
+[data-paso="1"] .pinterest { --x: -.17; --y: -.16; --giro: -9deg; }
+[data-paso="1"] .instagram { --x: .17; --y: -.2; --giro: 8deg; transition-delay: .09s, 0s; }
+[data-paso="2"] .pinterest { --x: -.42; --y: -.08; --giro: -14deg; }
+[data-paso="2"] .instagram { --x: .42; --y: -.08; --giro: 14deg; }
+[data-paso="2"] .notion { --x: -.225; --y: -.23; --giro: -6deg; }
+[data-paso="2"] .goodnotes { --x: 0; --y: -.295; --giro: 2deg; transition-delay: .08s, 0s; }
+[data-paso="2"] .pdf { --x: .225; --y: -.23; --giro: 8deg; transition-delay: .16s, 0s; }
+.app[href]:hover { --escala: 1.1 !important; }
+
+.textos { display: grid; width: 100%; margin-top: calc(var(--w) * (.09 + .19 * var(--a))); text-align: center; }
+.textos p { grid-area: 1 / 1; font: 700 clamp(1.125rem, 1.8vw, 1.5rem)/1.2 Poppins, sans-serif; text-wrap: balance; opacity: 0; transition: opacity .3s; }
+.textos span { display: inline-block; padding: .35rem 1.3rem .45rem; border-radius: 2rem; background: var(--rosa); letter-spacing: -.03em; box-shadow: 0 .2rem .6rem rgb(20 40 10 / .4); }
+[data-paso="0"] [data-texto="0"], [data-paso="1"] [data-texto="1"], [data-paso="2"] [data-texto="2"] { opacity: 1; }
+
+
+.textos{position:relative;z-index:2}.textos p{font:600 1rem/1.3 Poppins,sans-serif}.textos span{padding:.4rem 1.1rem;background:#fff;color:var(--azul);letter-spacing:0;box-shadow:0 .2rem .6rem rgb(10 60 140/.3)}.goodnotes{background:var(--verde)}
+
+/* Lo que cruza de una escena a la siguiente */
+section{position:relative}.dentro{max-width:76rem;margin:auto;padding:0 clamp(1.1rem,4vw,3rem)}
+.fruta{position:absolute;z-index:3;pointer-events:none;filter:drop-shadow(0 1rem 1rem rgb(20 20 20/.35))}
+.brillo{position:absolute;width:2.6rem;fill:var(--azul)}
+
+/* 2. Mantel de encaje */
+.mundos{padding:5rem 0 9rem;background:url(img/estrellas-rosa.webp) 50% 0/44rem}
+.mantel{position:relative;border:40px solid transparent;border-image:url(img/encaje.svg) 40 fill round;filter:drop-shadow(0 .5rem .8rem rgb(60 10 30/.35));padding:0 clamp(.5rem,2vw,2rem) 1.5rem}
+.rotulo-azul{position:relative;width:fit-content;max-width:100%;margin:-4.6rem auto 2.25rem;padding:1rem clamp(1rem,3vw,2rem) 1.1rem;border-radius:.6rem;background:linear-gradient(170deg,#b7b9e0,#a5a7d3);color:#27479c;text-align:center;box-shadow:0 .3rem .6rem rgb(60 20 60/.35);text-shadow:1px 1px 0 #f3cfe0}
+.rotulo-azul h2{display:flex;align-items:center;justify-content:center;gap:.6rem;font:900 clamp(1.625rem,3.6vw,2.625rem)/1.1 Elsie,serif}.rotulo-azul p{font:400 1.125rem/1.3 Elsie,serif;margin-top:.2rem}
+.orn{flex:none;width:clamp(2.6rem,7vw,5rem);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.orn:last-child{transform:scaleX(-1)}
+.polaroids{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}.polaroids a{display:block;padding:.7rem .7rem 1.1rem;background:#fdfcf9;text-align:center;text-decoration:none;box-shadow:0 .2rem .6rem rgb(60 10 30/.35);transition:transform .35s var(--muelle)}
+.polaroids li:nth-child(odd) a{transform:rotate(-2deg)}.polaroids li:nth-child(even) a{transform:rotate(1.6deg) translateY(.5rem)}.polaroids a:hover{transform:rotate(0) scale(1.04)}
+.polaroids img{aspect-ratio:1;object-fit:cover;width:100%}.polaroids h3{margin-top:.5rem;font:400 2.5rem/1.1 "Pinyon Script",cursive}.polaroids p{font-size:.9375rem;line-height:1.35}
+
+/* 3. Biblioteca sobre papel arrugado */
+.biblioteca{padding:4rem 0 11rem;background:url(img/papel.webp) 50% -140px/1400px}
+.biblioteca::before{content:"";position:absolute;inset:auto 0 calc(100% - 1px);height:140px;background:url(img/rasgado.webp) 50% 0/1400px 140px;filter:drop-shadow(0 -.3rem .3rem rgb(60 10 30/.22));clip-path:inset(-1rem 0 0)}
+.biblioteca h2{font:900 clamp(2rem,5vw,3.5rem)/1 Elsie,serif;color:var(--verde)}.biblioteca h2+p{max-width:44ch;margin:.75rem 0 2.5rem;font-size:1.125rem}
+.lista{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem 2rem;margin-bottom:2.5rem}.lista a{display:block;text-decoration:none}.lista img{border:.55rem solid #fff;box-shadow:0 .25rem .9rem rgb(20 30 30/.28);transition:transform .35s var(--muelle)}.lista a:hover img{transform:rotate(-1deg) scale(1.02)}
+.lista h3{margin-top:.9rem;font:600 1.1875rem/1.25 Poppins,sans-serif}.lista a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
+
+/* 4. Formatos */
+.formatos{padding:9rem 0 11rem;background:url(img/estrellas-verde.webp) 50% 0/44rem}.formatos::after{content:"";position:absolute;inset:auto 0 0;height:9rem;background:linear-gradient(transparent,var(--verde) 85%);pointer-events:none}.formatos .mantel{max-width:54rem;margin:auto}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:1.75rem 2.5rem;margin:0;text-align:center}dt{width:fit-content;margin:auto;padding-bottom:.55rem;font:900 1.875rem/1.1 Elsie,serif;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8'%3E%3Cpath d='M0 4q5-5 10 0t10 0' fill='none' stroke='%230b6bd6' stroke-width='2.5'/%3E%3C/svg%3E") 0 100% repeat-x}dd{max-width:28ch;margin:.5rem auto 0;font-size:1.0625rem}
+
+footer{position:relative;padding:3.5rem 0 3rem;background:var(--verde);color:#fff}footer .dentro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem}footer p:first-child{font:400 clamp(2rem,5vw,3.25rem)/1 "Pinyon Script",cursive}
+
+@media(max-width:60rem) and (orientation:portrait),(max-width:44rem){
+header nav{display:none}
+.centro{z-index:2}.visual{margin-top:calc(var(--w)*.12 + var(--w)*.14*var(--a))}.escena{--w:min(56vw,28svh);background-size:auto 130%}.izq,.der{height:104svh}.izq{left:-26vw}.der{right:-14vw}.flo{height:13svh}
+.centro{inset:calc(var(--cab) + 7svh) 12vw 5svh;grid-template-columns:1fr;align-content:center;justify-items:center;gap:.5rem;text-align:center}h1{font-size:clamp(1.5rem,min(7.4vw,4svh),2.5rem)}.lema{margin:.7rem auto .9rem;font-size:1rem}.boton{padding:.65rem 1.3rem}
+.polaroids{grid-template-columns:1fr 1fr;gap:1.25rem .9rem}.lista{grid-template-columns:1fr 1fr;gap:1.75rem 1rem}.lista h3{font-size:1rem}.polaroids h3{font-size:2rem}}
+@media(max-width:34rem){.mantel{border-width:28px;margin-inline:-.6rem;padding-inline:0}.orn{display:none}dl{grid-template-columns:1fr}.lista img{border-width:.35rem}.rotulo-azul{margin-top:-3.6rem}}
+@media(max-height:30rem) and (orientation:landscape){.lema{display:none}h1{margin-bottom:1rem}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition-duration:.01ms!important;transition-delay:0s!important}.plano{transform:none!important}}
+</style></head><body>
+  <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="petalo-crema" d="M0-88C2-70 27-66 27-46C27-32 14-24 9-10H-9C-14-24-27-32-27-46C-27-66-2-70 0-88Z"/>
+      <path id="gota-rosa" d="M0-61C10-50 9-38 0-20C-9-38-10-50 0-61Z"/>
+      <path id="petalo-verde" d="M-9-29C-12-42-17.5-50-17.5-66C-17.5-84-10-94 0-94C10-94 17.5-84 17.5-66C17.5-50 12-42 9-29Q0-32-9-29Z"/>
+      <path id="lagrima" d="M0-32C-5-41-15-47-15-56A15 15 0 0 1 15-56C15-47 5-41 0-32Z"/>
+      <path id="lagrima-chica" d="M0-41C-3-46-8-49-8-54A8 8 0 0 1 8-54C8-49 3-46 0-41Z"/>
+    </defs>
+    <symbol id="flor-circulo" viewBox="-100 -100 200 200">
+      <circle r="93" fill="#1e3b24"/>
+      <g fill="#fef7ed">
+        <use href="#petalo-crema"/><use href="#petalo-crema" transform="rotate(90)"/>
+        <use href="#petalo-crema" transform="rotate(180)"/><use href="#petalo-crema" transform="rotate(270)"/>
+      </g>
+      <g fill="#f29ab2">
+        <use href="#gota-rosa"/><use href="#gota-rosa" transform="rotate(90)"/>
+        <use href="#gota-rosa" transform="rotate(180)"/><use href="#gota-rosa" transform="rotate(270)"/>
+      </g>
+      <circle r="15" fill="#d49051"/>
+    </symbol>
+    <symbol id="flor-margarita" viewBox="-100 -100 200 200">
+      <g fill="#1e3b24">
+        <use href="#petalo-verde"/><use href="#petalo-verde" transform="rotate(45)"/>
+        <use href="#petalo-verde" transform="rotate(90)"/><use href="#petalo-verde" transform="rotate(135)"/>
+        <use href="#petalo-verde" transform="rotate(180)"/><use href="#petalo-verde" transform="rotate(225)"/>
+        <use href="#petalo-verde" transform="rotate(270)"/><use href="#petalo-verde" transform="rotate(315)"/>
+      </g>
+      <g fill="#f29ab2">
+        <ellipse cy="-56" rx="5.3" ry="10"/><ellipse cy="56" rx="5.3" ry="10"/>
+        <ellipse cx="-56" rx="10" ry="5.3"/><ellipse cx="56" rx="10" ry="5.3"/>
+        <circle r="21"/>
+      </g>
+      <g fill="#d49051">
+        <ellipse cy="-56" rx="5.8" ry="10" transform="rotate(45)"/><ellipse cy="-56" rx="5.8" ry="10" transform="rotate(135)"/>
+        <ellipse cy="-56" rx="5.8" ry="10" transform="rotate(225)"/><ellipse cy="-56" rx="5.8" ry="10" transform="rotate(315)"/>
+        <path d="M0-14Q3-3 14 0Q3 3 0 14Q-3 3-14 0Q-3-3 0-14Z"/>
+      </g>
+    </symbol>
+    <symbol id="flor-trebol" viewBox="-100 -100 200 200">
+      <g fill="#1e3b24">
+        <circle cy="-56" r="43"/><circle cx="56" r="43"/><circle cy="56" r="43"/><circle cx="-56" r="43"/>
+        <circle r="36"/>
+      </g>
+      <path fill="#fef7ed" d="M0-25Q5-5 25 0Q5 5 0 25Q-5 5-25 0Q-5-5 0-25Z"/>
+      <g fill="#f29ab2">
+        <use href="#lagrima"/><use href="#lagrima" transform="rotate(90)"/>
+        <use href="#lagrima" transform="rotate(180)"/><use href="#lagrima" transform="rotate(270)"/>
+      </g>
+      <g fill="#d49051">
+        <use href="#lagrima-chica"/><use href="#lagrima-chica" transform="rotate(90)"/>
+        <use href="#lagrima-chica" transform="rotate(180)"/><use href="#lagrima-chica" transform="rotate(270)"/>
+      </g>
+    </symbol>
+    <symbol id="logo-pinterest" viewBox="0 0 24 24"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></symbol>
+    <symbol id="logo-instagram" viewBox="0 0 24 24"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol>
+    <symbol id="logo-notion" viewBox="0 0 24 24"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></symbol>
+  </svg>
+
+<header><b>Blue Hour Study</b><nav><a href="#mundos">Explorar</a><a href="#biblioteca">Plantillas</a><a href="#formatos">Formatos</a></nav><a href="https://www.instagram.com/bluehour.study/">Instagram</a></header>
+<main>
+<section class="recorrido" id="recorrido" aria-labelledby="titulo"><div class="escena" id="escena" data-paso="0" style="--p:0">
+<div class="centro"><div><h1 id="titulo"><span>Plantillas</span>para estudiar a tu ritmo</h1><p class="lema">Para imprimir, escribir en la tableta o duplicar en Notion.</p><a class="boton" href="#biblioteca">Ver plantillas</a></div>
+<div class="visual">
+        <div class="carpeta">
+          <div class="sombra"></div>
+          <img class="capa cerrada" src="img/cerrada-fondo.webp" width="840" height="630" alt="">
+          <img class="capa abierta" src="img/abierta-fondo.webp" width="840" height="630" alt="">
+          <img class="capa cerrada hojas" src="img/cerrada-hojas.webp" width="840" height="630" alt="">
+          <img class="capa abierta hojas" src="img/abierta-hojas.webp" width="840" height="630" alt="">
+
+          <!-- Redes: añade href="https://..." a cada enlace cuando estén las direcciones -->
+          <a class="app pinterest" aria-label="Pinterest"><svg aria-hidden="true"><use href="#logo-pinterest"/></svg></a>
+          <a class="app instagram" href="https://www.instagram.com/bluehour.study/" aria-label="Instagram"><svg aria-hidden="true"><use href="#logo-instagram"/></svg></a>
+          <a class="app notion" href="#biblioteca" aria-label="Plantillas para Notion"><svg aria-hidden="true"><use href="#logo-notion"/></svg></a>
+          <a class="app goodnotes" href="#biblioteca" aria-label="Plantillas para GoodNotes"><span>Good<br>Notes</span></a>
+          <a class="app pdf" href="#biblioteca" aria-label="Plantillas en PDF"><span>PDF</span></a>
+
+          <div class="solapa">
+            <img class="capa cerrada" src="img/cerrada-solapa.webp" width="840" height="630" alt="">
+            <img class="capa abierta" src="img/abierta-solapa.webp" width="840" height="630" alt="">
+            <p class="rotulo" aria-hidden="true">Blue hour</p>
+          </div>
+        </div>
+
+<div class="textos"><p data-texto="0"><span>Baja y abre la carpeta</span></p><p data-texto="1"><span>Ideas en Pinterest e Instagram</span></p><p data-texto="2"><span>Notion, GoodNotes y PDF</span></p></div></div></div>
+<div class="plano flo"></div>
+<img class="plano izq" src="img/izquierda.webp" alt=""><img class="plano der" src="img/derecha.webp" alt="">
+</div></section>
+
+<section class="mundos" id="mundos" aria-labelledby="t1"><img class="fruta" data-v=".12" src="img/fresa-a.webp" alt="" style="right:4%;top:-7.5rem;width:clamp(7rem,15vw,13rem)">
+<div class="dentro"><div class="mantel" style="margin-top:3rem"><div class="rotulo-azul"><h2 id="t1"><svg class="orn" viewBox="0 0 90 24" aria-hidden="true"><path d="M88 14c-14 8-26-8-40-3S26 22 18 16s0-14 6-9-2 10-8 8M12 12c-3 1-6 0-8-2"/></svg><span>¿Qué te apetece hoy?</span><svg class="orn" viewBox="0 0 90 24" aria-hidden="true"><path d="M88 14c-14 8-26-8-40-3S26 22 18 16s0-14 6-9-2 10-8 8M12 12c-3 1-6 0-8-2"/></svg></h2><p>elige por dónde empezar</p></div><ul class="polaroids"><li><a href="#biblioteca"><img src="img/parciales.webp" width="1080" height="810" alt=""><h3>Estudiar</h3><p>Exámenes, horarios y grupos</p></a></li><li><a href="#biblioteca"><img src="img/bullet-journal.webp" width="1080" height="810" alt=""><h3>Escribir</h3><p>Diarios y cuadernos</p></a></li><li><a href="#biblioteca"><img src="img/patrones.webp" width="1080" height="810" alt=""><h3>Crear</h3><p>Bordado, recortes y stickers</p></a></li><li><a href="#biblioteca"><img src="img/kit-papeleria.webp" width="1080" height="810" alt=""><h3>Celebrar</h3><p>Bodas y kits completos</p></a></li></ul></div></div></section>
+
+<section class="biblioteca" id="biblioteca" aria-labelledby="t2"><div class="dentro"><h2 id="t2">La biblioteca</h2><p>Plantillas gratis y sin registro. Estas son de ejemplo.</p><ul class="lista"><li><a href="#biblioteca"><img src="img/parciales.webp" width="1080" height="810" alt=""><h3>Planificador de parciales</h3><p>Estudio, gratis</p></a></li><li><a href="#biblioteca"><img src="img/trabajo.webp" width="1080" height="810" alt=""><h3>Organizador de proyectos</h3><p>Trabajo, gratis</p></a></li><li><a href="#biblioteca"><img src="img/boda.webp" width="1080" height="810" alt=""><h3>Agenda de boda botánica</h3><p>Bodas, gratis</p></a></li><li><a href="#biblioteca"><img src="img/cornell.webp" width="1080" height="810" alt=""><h3>Cuaderno Cornell</h3><p>Cuadernos, gratis</p></a></li><li><a href="#biblioteca"><img src="img/patrones.webp" width="1080" height="810" alt=""><h3>Cuaderno de patrones</h3><p>Manualidades, gratis</p></a></li><li><a href="#biblioteca"><img src="img/grupos.webp" width="1080" height="810" alt=""><h3>Organizador de grupos</h3><p>Grupos, gratis</p></a></li></ul></div>
+<img class="fruta" data-v="-.1" src="img/fresa-d.webp" alt="" style="left:max(-1rem,50% - 43rem);bottom:-6.5rem;width:clamp(7rem,15vw,13.5rem);rotate:-14deg"></section>
+
+<section class="formatos" id="formatos" aria-labelledby="t3"><div class="dentro"><div class="mantel"><div class="rotulo-azul"><h2 id="t3"><svg class="orn" viewBox="0 0 90 24" aria-hidden="true"><path d="M88 14c-14 8-26-8-40-3S26 22 18 16s0-14 6-9-2 10-8 8M12 12c-3 1-6 0-8-2"/></svg><span>Formatos</span><svg class="orn" viewBox="0 0 90 24" aria-hidden="true"><path d="M88 14c-14 8-26-8-40-3S26 22 18 16s0-14 6-9-2 10-8 8M12 12c-3 1-6 0-8-2"/></svg></h2><p>la misma plantilla, como te venga mejor</p></div><svg style="left:6%;top:-3rem" class="brillo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1.5 13 5 18 20 20-15 2-18.5 7-20 20-1.5-13-5-18-20-20 15-2 18.5-7 20-20z"/></svg><svg style="right:8%;top:-4.4rem;width:3.4rem" class="brillo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1.5 13 5 18 20 20-15 2-18.5 7-20 20-1.5-13-5-18-20-20 15-2 18.5-7 20-20z"/></svg><svg style="right:3%;top:-1.8rem;width:1.5rem" class="brillo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1.5 13 5 18 20 20-15 2-18.5 7-20 20-1.5-13-5-18-20-20 15-2 18.5-7 20-20z"/></svg><dl><div><dt>A4</dt><dd>21 × 29,7 cm. Para apuntes y carpetas con anillas.</dd></div><div><dt>A5</dt><dd>14,8 × 21 cm. Para agendas y cuadernos de mano.</dd></div><div><dt>GoodNotes</dt><dd>PDF para escribir encima en tu tableta.</dd></div><div><dt>Notion</dt><dd>Una página que duplicas y cambias a tu gusto.</dd></div></dl></div></div></section>
+<footer><img class="fruta" data-v=".08" src="img/fresa-a.webp" alt="" style="left:calc(50% - 4rem);bottom:calc(100% - 3rem);width:clamp(6rem,12vw,10rem);rotate:12deg"><div class="dentro"><p>Para quienes lo intentan</p><p><a href="https://www.instagram.com/bluehour.study/">@bluehour.study</a></p></div></footer>
+</main>
+<script src="lenis.min.js"></script><script>{
+const r=document.querySelector('#recorrido'),e=document.querySelector('#escena'),q=matchMedia('(prefers-reduced-motion: reduce)'),f=[...document.querySelectorAll('.fruta')];
+const suave=x=>x*x*(3-2*x),tope=x=>Math.min(1,Math.max(0,x));
+function pintar(){const c=r.getBoundingClientRect(),p=tope(-c.top/(c.height-e.offsetHeight));let a=suave(tope((p-.08)/.3));if(q.matches)a=p>=.3?1:0;
+e.style.setProperty('--p',q.matches?0:suave(tope(p/.75)).toFixed(4));e.style.setProperty('--a',a.toFixed(4));e.dataset.paso=p>=.62?2:p>=.34?1:0;
+if(!q.matches)for(const x of f){const b=x.parentElement.getBoundingClientRect(),y=x.style.top?b.top:x.parentElement.tagName=='FOOTER'?b.top:b.bottom;x.style.translate=`0 ${((y-innerHeight/2)*x.dataset.v).toFixed(1)}px`}}
+if(!q.matches&&window.Lenis)new Lenis({autoRaf:true,lerp:.085,anchors:true});
+addEventListener('scroll',pintar,{passive:true});addEventListener('resize',pintar);pintar();
+}</script></body></html>
