@@ -41,4 +41,4 @@ Sale de los posts de @bluehour.study: fondo estampado, un objeto de papelería q
 
 No hay servidor ni cuentas: lo que se sube en el estudio se guarda solo en ese navegador (IndexedDB) y cualquiera puede abrir el panel. Para publicar de verdad hace falta un servidor con acceso privado.
 - Mockups: en `estudio-subir.html` se suben de una a tres imágenes, se elige un modelo y se colocan decoraciones arrastrándolas. Los modelos (`MODELOS`) y la lista de decoraciones (`DECORACIONES`) están en `js/mockup.js`; los recortes, en `assets/img/decoraciones`.
-- Tarjetas de estudio: `disenos/fichas.html` contiene los 12 diseños y sus colores; los PDF listos (A4, carta y GoodNotes) están en `descargas`.
+- Tarjetas de estudio: `disenos/fichas.html` genera dos documentos, las simples (`?set=simples`) y las de Concepto y definición con flores (`?set=concepto`). Los PDF listos (A4, carta y GoodNotes) están en `descargas`.
