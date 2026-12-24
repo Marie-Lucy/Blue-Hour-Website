@@ -2,6 +2,7 @@ import { $, $$, esc, plano, tarjeta } from './comun.js';
 import { FORMATOS } from './datos.js';
 import { todas, guardarPropia } from './almacen.js';
 import { IDEAS } from './ideas-datos.js';
+import { montar, reducir } from './mockup.js';
 
 const form = $('#editor');
 const url = new URLSearchParams(location.search);
@@ -9,6 +10,8 @@ const existentes = await todas({ borradores: true });
 const original = existentes.find((p) => p.slug === url.get('p'));
 const idea = IDEAS.find((i) => i.id === Number(url.get('idea')));
 let foto = original?.foto || '';
+let guia = null; // mockup vacío que solo se enseña en la vista previa
+const hojas = [...(original?.hojas || [])];
 const archivos = { ...(original?.archivos || {}) };
 
 if (url.get('p') && !original) $('#aviso').textContent = 'No encontramos esa plantilla, así que empiezas una nueva.';
@@ -19,6 +22,8 @@ if (original) {
   form.paginas.value = original.paginas;
   form.desc.value = original.desc;
   form.hoja.value = original.hoja || 'tablas';
+  if (original.mockup) form.mockup.value = original.mockup;
+  if (original.fondo) form.fondo.value = original.fondo;
   if (original.marco) form.marco.value = original.marco;
   if (original.pestana) form.pestana.value = original.pestana;
 } else if (idea) {
@@ -51,34 +56,83 @@ function datos() {
   return {
     ...(original || {}), slug, titulo: form.titulo.value.trim(), categoria: form.categoria.value,
     paginas: Number(form.paginas.value) || 1, desc: form.desc.value.trim(), hoja: form.hoja.value,
-    formatos, archivos: finales, foto, marco: form.marco.value, pestana: form.pestana.value,
+    formatos, archivos: finales, foto, hojas, mockup: form.mockup.value, fondo: form.fondo.value, marco: form.marco.value, pestana: form.pestana.value,
   };
 }
 function previa() {
   const p = datos();
   $('#previa').innerHTML = tarjeta({ ...p, titulo: p.titulo || 'Título de la plantilla', desc: p.desc || 'Descripción breve' });
   $('#previa').inert = true;
+  $('#mockup').src = $('#previa img').src;
+  $('#mockup').hidden = false;
 }
 
-// Reduce la portada para que ocupe poco y tenga la proporción de las tarjetas
-async function reducir(archivo) {
-  const img = await createImageBitmap(archivo);
-  const c = Object.assign(document.createElement('canvas'), { width: 1080, height: 810 });
-  const e = Math.max(1080 / img.width, 810 / img.height);
-  c.getContext('2d').drawImage(img, (1080 - img.width * e) / 2, (810 - img.height * e) / 2, img.width * e, img.height * e);
-  return new Promise((ok) => { c.toBlob(ok, 'image/jpeg', 0.85); });
+// Vuelve a montar la portada cuando cambian las imágenes, el mockup, el fondo o la categoría
+let turno = 0;
+let montaje = Promise.resolve();
+let enlaceBajar = '';
+function componer() {
+  turno += 1;
+  const mio = turno;
+  const opciones = { estilo: form.mockup.value, fondo: form.fondo.value, categoria: form.categoria.value };
+  montaje = (async () => {
+    if (hojas.length) {
+      const b = await montar(hojas, opciones);
+      if (mio !== turno) return;
+      foto = b;
+    } else if (!foto || foto === guia) {
+      const b = await montar([], { ...opciones, estilo: opciones.estilo === 'sola' ? 'hojas' : opciones.estilo, guia: true });
+      if (mio !== turno) return;
+      guia = b;
+      foto = b;
+    }
+    const bajar = $('#bajar-portada');
+    bajar.hidden = !hojas.length;
+    if (hojas.length) {
+      URL.revokeObjectURL(enlaceBajar);
+      enlaceBajar = URL.createObjectURL(foto);
+      bajar.href = enlaceBajar;
+      bajar.download = `${slugDe(form.titulo.value)}-mockup.jpg`;
+    }
+    previa();
+  })().catch(() => { $('#aviso').textContent = 'No pudimos armar el mockup. Prueba con otra imagen.'; });
+  return montaje;
 }
+
+let minis = [];
+function pintarMiniaturas() {
+  minis.forEach((u) => URL.revokeObjectURL(u));
+  minis = hojas.map((b) => URL.createObjectURL(b));
+  $('#miniaturas').innerHTML = minis.map((u, i) => `<li><img src="${u}" alt="Imagen ${i + 1}"><button type="button" data-quitar="${i}" aria-label="Quitar la imagen ${i + 1}">Quitar</button></li>`).join('');
+}
+$('#miniaturas').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-quitar]');
+  if (!b) return;
+  hojas.splice(Number(b.dataset.quitar), 1);
+  if (!hojas.length) foto = '';
+  $('#aviso').textContent = '';
+  pintarMiniaturas();
+  componer();
+  ($('#miniaturas button') || $('#portada')).focus();
+});
 
 form.addEventListener('change', async (e) => {
   const i = e.target;
+  if (['mockup', 'fondo', 'categoria'].includes(i.name)) { componer(); return; }
   if (i.type !== 'file' || !i.files[0]) return;
   if (i.id === 'portada') {
-    try { foto = await reducir(i.files[0]); $('#aviso').textContent = ''; } catch { $('#aviso').textContent = 'No pudimos abrir esa imagen. Usa un archivo JPG, PNG o WebP.'; }
-  } else {
-    [archivos[i.dataset.formato]] = i.files;
-    $(`[data-nombre="${i.dataset.formato}"]`).textContent = i.files[0].name;
-    form.querySelector(`[name=formatos][value="${i.dataset.formato}"]`).checked = true;
+    const nuevas = [...i.files];
+    i.value = '';
+    const libres = 3 - hojas.length;
+    $('#aviso').textContent = nuevas.length > libres ? 'Caben tres imágenes. Quita una si quieres cambiarla.' : '';
+    try { hojas.push(...await Promise.all(nuevas.slice(0, libres).map(reducir))); } catch { $('#aviso').textContent = 'No pudimos abrir esa imagen. Usa un archivo JPG, PNG o WebP.'; }
+    pintarMiniaturas();
+    await componer();
+    return;
   }
+  [archivos[i.dataset.formato]] = i.files;
+  $(`[data-nombre="${i.dataset.formato}"]`).textContent = i.files[0].name;
+  form.querySelector(`[name=formatos][value="${i.dataset.formato}"]`).checked = true;
   previa();
 });
 form.addEventListener('input', previa);
@@ -86,7 +140,9 @@ form.addEventListener('input', previa);
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const estado = e.submitter?.value === 'borrador' ? 'borrador' : 'publicada';
+  await montaje;
   const p = { ...datos(), estado };
+  if (p.foto === guia) p.foto = '';
   if (!p.formatos.length) { $('#aviso').textContent = 'Marca al menos un formato de descarga.'; return; }
   try {
     await guardarPropia(p);
@@ -96,3 +152,5 @@ form.addEventListener('submit', async (e) => {
   }
 });
 previa();
+pintarMiniaturas();
+componer();

@@ -263,14 +263,7 @@ h2.etiqueta { font-size: clamp(1.5rem, 3.4vw, 2.375rem); }
 /* Inicio: categorías, cada flor lleva su parte de la biblioteca */
 .mundos { padding-block: 5.5rem 5rem; }
 .franja { background: var(--crema); }
-/* Estrellas dibujadas a mano: la vino detrás y las dos rosas encima */
-.mundos { position: relative; }
-.estrellas { position: absolute; top: 3.2rem; right: clamp(1rem, 4vw, 3.5rem); width: clamp(6.5rem, 15vw, 12rem); aspect-ratio: 1; pointer-events: none; }
-.estrellas img { position: absolute; height: auto; animation: titila 4.5s ease-in-out infinite alternate; }
-.estrellas img:nth-child(1) { left: 14%; top: 8%; width: 74%; animation: none; }
-.estrellas img:nth-child(2) { left: 0; top: 0; width: 48%; }
-.estrellas img:nth-child(3) { right: 0; bottom: 8%; width: 38%; animation-delay: -2.2s; }
-@keyframes titila { from { transform: rotate(-5deg) scale(.94); } to { transform: rotate(6deg) scale(1.04); } }
+/* Cinta con las categorías y las estrellas dibujadas a mano */
 .cinta-estrellas { display: flex; overflow: hidden; background: var(--verde); color: var(--crema); }
 .cinta-estrellas div { display: flex; flex: none; align-items: center; justify-content: space-around; gap: 1.5rem; min-width: 60rem; padding: .7rem 1.5rem .7rem 0; font: 900 1.25rem/1.2 "Elsie Swash Caps", serif; animation: pasa 48s linear infinite; }
 .cinta-estrellas img { width: 1.7rem; height: auto; }
@@ -286,7 +279,7 @@ h2.etiqueta { font-size: clamp(1.5rem, 3.4vw, 2.375rem); }
 .mundos li:nth-child(even) .flor { animation-direction: alternate-reverse; }
 .objeto { position: relative; width: 80%; height: auto; filter: drop-shadow(0 .7rem .6rem rgb(40 64 31 / .38)); animation: flota 8s ease-in-out infinite alternate; transition: scale .5s ease-out; }
 .mundos li:nth-child(even) .objeto { animation-delay: -3s; }
-.tijeras { width: 36%; } .cuaderno { width: 47%; } .agenda { width: 70%; top: 12%; } .planificador { width: 60%; top: 21%; }
+.tijeras { width: 36%; } .cuaderno { width: 47%; } .agenda { width: 70%; top: 12%; } .planificador { width: 78%; top: 3%; }
 .mundos a:hover .objeto { scale: 1.04; }
 @keyframes gira { from { rotate: -7deg; scale: .985; } to { rotate: 7deg; scale: 1.015; } }
 @keyframes flota { from { transform: translateY(.12rem) rotate(-.6deg); } to { transform: translateY(-.18rem) rotate(.6deg); } }
@@ -419,6 +412,13 @@ tbody img { flex: none; width: 4rem; border-radius: .4rem; }
 .taller .panel::before { margin: 0 calc(clamp(1.25rem, 3vw, 2.25rem) * -1) 1.5rem; }
 .taller .ideas .panel { border: 0; border-radius: .2rem; padding-top: 1.25rem; background: var(--crema); } .taller .ideas .panel::before { content: none; }
 .editor h2 { font-size: 1.5rem; }
+.miniaturas { display: flex; flex-wrap: wrap; gap: .9rem; margin: 0; padding: 0; list-style: none; }
+.miniaturas:empty { display: none; }
+.miniaturas li { display: grid; justify-items: center; gap: .35rem; }
+.miniaturas img { width: auto; height: 7rem; max-width: 9rem; border-radius: .3rem; object-fit: cover; box-shadow: 0 .15rem .5rem rgb(40 32 24 / .3); }
+.miniaturas button { min-height: 2.75rem; padding: 0 .75rem; border: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.mockup { display: block; width: 100%; max-width: 34rem; height: auto; border-radius: .6rem; box-shadow: 0 .15rem .5rem rgb(40 32 24 / .25); }
+.mockup[hidden] { display: none; }
 .editor .panel > * + * { margin-top: 1.1rem; }
 .trio { display: grid; grid-template-columns: 1fr 6rem 1fr; gap: 1rem; }
 .subir { position: relative; cursor: pointer; }

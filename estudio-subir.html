@@ -36,7 +36,13 @@
           <label class="campo"><span>Descripción breve</span><textarea name="desc" rows="3" maxlength="180" required></textarea></label>
         </section>
         <section class="panel"><h2>2. Portada</h2>
-          <label class="boton claro subir"><input type="file" id="portada" accept="image/png,image/jpeg,image/webp"><span>Subir imagen</span></label>
+          <p>Sube de una a tres imágenes de tu plantilla y el mockup se arma solo. La primera es la que más se ve.</p>
+          <label class="boton claro subir"><input type="file" id="portada" accept="image/png,image/jpeg,image/webp" multiple><span>Subir imágenes</span></label>
+          <ul class="miniaturas" id="miniaturas"></ul>
+          <img class="mockup" id="mockup" width="1600" height="1200" alt="Vista previa de la portada" hidden>
+          <a class="boton claro" id="bajar-portada" hidden>Descargar mockup</a>
+          <fieldset class="opciones"><legend>Mockup</legend><label><input type="radio" name="mockup" value="hojas" checked><span>Hojas</span></label><label><input type="radio" name="mockup" value="tableta"><span>Tableta</span></label><label><input type="radio" name="mockup" value="sola"><span>Solo la imagen</span></label></fieldset>
+          <fieldset class="opciones muestras"><legend>Color del fondo</legend><label><input type="radio" name="fondo" value="lila" checked><span class="lila">Pétalo</span></label><label><input type="radio" name="fondo" value="rosa"><span class="rosa">Rosa</span></label><label><input type="radio" name="fondo" value="lima"><span class="lima">Brote</span></label><label><input type="radio" name="fondo" value="ocre"><span class="ocre">Pradera</span></label></fieldset>
           <fieldset class="opciones muestras"><legend>Color del marco</legend><label><input type="radio" name="marco" value="blanco" checked><span class="blanco">Blanco</span></label><label><input type="radio" name="marco" value="rosa"><span class="rosa">Rosa</span></label><label><input type="radio" name="marco" value="lila"><span class="lila">Pétalo</span></label><label><input type="radio" name="marco" value="lima"><span class="lima">Brote</span></label><label><input type="radio" name="marco" value="ocre"><span class="ocre">Pradera</span></label></fieldset>
           <fieldset class="opciones muestras"><legend>Color de la pestaña</legend><label><input type="radio" name="pestana" value="rosa" checked><span class="rosa">Rosa</span></label><label><input type="radio" name="pestana" value="lila"><span class="lila">Pétalo</span></label><label><input type="radio" name="pestana" value="lima"><span class="lima">Brote</span></label><label><input type="radio" name="pestana" value="ocre"><span class="ocre">Pradera</span></label></fieldset>
         </section>

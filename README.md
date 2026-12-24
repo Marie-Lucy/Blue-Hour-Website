@@ -40,3 +40,4 @@ Sale de los posts de @bluehour.study: fondo estampado, un objeto de papelería q
 ## Límites del panel
 
 No hay servidor ni cuentas: lo que se sube en el estudio se guarda solo en ese navegador (IndexedDB) y cualquiera puede abrir el panel. Para publicar de verdad hace falta un servidor con acceso privado.
+- Mockups: en `estudio-subir.html` se suben de una a tres imágenes y `js/mockup.js` arma la portada (hojas, tableta o solo la imagen) con la flor de la categoría.
