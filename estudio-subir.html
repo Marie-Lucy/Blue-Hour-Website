@@ -39,9 +39,17 @@
           <p>Sube de una a tres imágenes de tu plantilla y el mockup se arma solo. La primera es la que más se ve.</p>
           <label class="boton claro subir"><input type="file" id="portada" accept="image/png,image/jpeg,image/webp" multiple><span>Subir imágenes</span></label>
           <ul class="miniaturas" id="miniaturas"></ul>
-          <img class="mockup" id="mockup" width="1600" height="1200" alt="Vista previa de la portada" hidden>
+          <fieldset class="modelos" id="modelos"><legend>Elige un mockup</legend></fieldset>
+          <div class="mesa"><img class="mockup" id="mockup" width="1600" height="1200" alt="Vista previa de la portada"><div class="capa-deco" id="capa-deco"></div></div>
+          <div id="decorar">
+            <div class="herramientas" id="herramientas" role="group" aria-labelledby="nombre-deco" hidden><strong id="nombre-deco"></strong><button type="button" data-hacer="chica">Más chica</button><button type="button" data-hacer="grande">Más grande</button><button type="button" data-hacer="girar">Girar</button><button type="button" data-hacer="quitar">Quitar</button></div>
+            <h3>Decoraciones</h3>
+            <p>Toca una para añadirla y arrástrala en la imagen para acomodarla.</p>
+            <ul class="paleta" id="paleta"></ul>
+            <p id="aviso-deco" role="status"></p>
+            <div class="acciones"><button type="button" class="boton claro" id="sugeridas">Usar las sugeridas</button><button type="button" class="boton claro" id="sin-deco">Quitar todas</button></div>
+          </div>
           <a class="boton claro" id="bajar-portada" hidden>Descargar mockup</a>
-          <fieldset class="opciones"><legend>Mockup</legend><label><input type="radio" name="mockup" value="hojas" checked><span>Hojas</span></label><label><input type="radio" name="mockup" value="tableta"><span>Tableta</span></label><label><input type="radio" name="mockup" value="sola"><span>Solo la imagen</span></label></fieldset>
           <fieldset class="opciones muestras"><legend>Color del fondo</legend><label><input type="radio" name="fondo" value="lila" checked><span class="lila">Pétalo</span></label><label><input type="radio" name="fondo" value="rosa"><span class="rosa">Rosa</span></label><label><input type="radio" name="fondo" value="lima"><span class="lima">Brote</span></label><label><input type="radio" name="fondo" value="ocre"><span class="ocre">Pradera</span></label></fieldset>
           <fieldset class="opciones muestras"><legend>Color del marco</legend><label><input type="radio" name="marco" value="blanco" checked><span class="blanco">Blanco</span></label><label><input type="radio" name="marco" value="rosa"><span class="rosa">Rosa</span></label><label><input type="radio" name="marco" value="lila"><span class="lila">Pétalo</span></label><label><input type="radio" name="marco" value="lima"><span class="lima">Brote</span></label><label><input type="radio" name="marco" value="ocre"><span class="ocre">Pradera</span></label></fieldset>
           <fieldset class="opciones muestras"><legend>Color de la pestaña</legend><label><input type="radio" name="pestana" value="rosa" checked><span class="rosa">Rosa</span></label><label><input type="radio" name="pestana" value="lila"><span class="lila">Pétalo</span></label><label><input type="radio" name="pestana" value="lima"><span class="lima">Brote</span></label><label><input type="radio" name="pestana" value="ocre"><span class="ocre">Pradera</span></label></fieldset>
