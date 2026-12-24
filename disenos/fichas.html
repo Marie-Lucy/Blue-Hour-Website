@@ -39,11 +39,6 @@ const FLORES = {
   orquidea: ['fichas/orquidea', 80, 31, 56, 48.500, -14],
   lirio: ['fichas/lirio', 82, 29, 50, 52, 8],
   'orquidea-azul': ['fichas/orquidea-azul', 80, 32, 56, 47, -14],
-  calas: ['fichas/calas', 86, 26, 34.500, 56, 6],
-  tulipanes: ['flores/tulipanes', 80, 26, 45, 54.500, 0],
-  margarita: ['flores/margarita', 82, 27, 48, 56, 0],
-  peonia: ['flores/peonia', 78, 27, 52, 57, 0],
-  ramo: ['flores/ramo', 80, 26, 47, 54, 0],
 };
 const concepto = (f) => [byn ? ['gris'] : ['petalo', 'rosa', 'brote', 'pradera'], (t) => papel(9, -3, 133, 83, 0, t.s) + `<path d="M9-3v83" stroke="${t.d}" stroke-width=".4" stroke-dasharray=".1 1.600" stroke-linecap="round"/>`
   + im(`${byn ? `fichas/byn/${f}` : FLORES[f][0]}.webp`, ...FLORES[f].slice(1)) + txt(17, 15, 'Concepto', 6, t.d) + ren(17, 23, 100, 1, t) + txt(17, 34, 'Definición', 5, t.d) + ren(17, 42, 62, 5, t, 6.200) + brillo(116, 11, 3, t.b === '#ced9a8' ? '#9ea767' : t.a)];
@@ -74,7 +69,7 @@ if (q === 'suelta') {
   const [w, h] = q === 'carta' ? [279.4, 215.9] : [297, 210];
   est.textContent = `@page { size: ${w}mm ${h}mm; margin: 0 } .hoja { width: ${w}mm; height: ${h - 0.1}mm }`;
   const g = 6, s = 2, x0 = (w - W * 2 - g) / 2, y0 = (h - H * 2 - g) / 2 - 2;
-  const todas = Object.keys(D).flatMap((d) => D[d][0].map((c) => [d, c]));
+  const todas = Object.keys(D).flatMap((d) => (byn && conjunto === 'concepto' ? Array(4).fill('gris') : D[d][0]).map((c) => [d, c])); // en blanco y negro, una hoja por flor
   for (let k = 0; k < todas.length; k += 4) {
     let m = '';
     o += '<div class="hoja">' + todas.slice(k, k + 4).map(([d, c], i) => { const x = x0 + (i % 2) * (W + g), y = y0 + (i > 1) * (H + g);
