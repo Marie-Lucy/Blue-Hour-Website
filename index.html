@@ -93,6 +93,7 @@
     <!-- La escena se queda fija mientras el scroll abre la carpeta (js/portada.js) -->
     <section class="recorrido fondo-cesped" id="recorrido" aria-labelledby="titulo">
       <div class="escena fondo-cesped" id="escena" data-paso="0">
+        <div class="campo" id="campo" aria-hidden="true"></div>
         <div class="mensaje tablilla">
           <img class="recorte pinza" src="assets/img/recortes/pinza.webp" width="295" height="256" alt="">
           <div class="papel">
@@ -130,19 +131,19 @@
           <p data-texto="2"><span>Notion, GoodNotes y PDF</span></p>
         </div>
         </div>
-        <img class="recorte gato-portada" src="assets/img/recortes/gato-sentado.webp" width="265" height="594" alt="">
       </div>
     </section>
 
     <section class="franja" id="categorias" aria-labelledby="t-mundos">
       <div class="seccion mundos">
         <h2 id="t-mundos">Explora por mundo creativo</h2>
-        <p>Toca una flor y la biblioteca te enseña solo lo suyo.</p>
+        <p>Elige uno y la biblioteca te enseña solo lo suyo.</p>
+        <!-- Cada pieza: la flor va de fondo y el objeto delante. Para cambiar una flor, sustituye su <svg class="flor"> por <img class="flor" src="..." alt=""> -->
         <ul>
-          <li><a href="#biblioteca" data-cat="estudio,trabajo,grupos"><svg class="flor" aria-hidden="true"><use href="#flor-circulo"/></svg><h3>Organización</h3><p>Exámenes, horarios, trabajo y equipos.</p></a></li>
-          <li><a href="#biblioteca" data-cat="manualidades"><svg class="flor" aria-hidden="true"><use href="#flor-margarita"/></svg><h3>Manualidades</h3><p>Bordado, recortables y proyectos de papel.</p></a></li>
-          <li><a href="#biblioteca" data-cat="cuadernos,bienestar"><svg class="flor" style="--f1:#ab3f5f;--f3:#f6c3d6;--f4:#ffedf8" aria-hidden="true"><use href="#flor-margarita"/></svg><h3>Cuadernos</h3><p>Diarios de calma, apuntes Cornell y hojas punteadas.</p></a></li>
-          <li><a href="#biblioteca" data-cat="bodas,bundles"><svg class="flor" style="--f3:#f6c3d6" aria-hidden="true"><use href="#flor-trebol"/></svg><h3>Bodas y kits</h3><p>Agendas de boda y kits completos.</p></a></li>
+          <li><a href="#biblioteca" data-cat="estudio,trabajo,grupos"><span class="pieza"><svg class="flor" aria-hidden="true"><use href="#flor-circulo"/></svg><img class="objeto planificador" src="assets/img/mundos/planificador.webp" width="640" height="447" alt="" loading="lazy"></span><h3>Organización</h3><p>Exámenes, horarios, trabajo y equipos.</p></a></li>
+          <li><a href="#biblioteca" data-cat="manualidades"><span class="pieza"><svg class="flor" aria-hidden="true"><use href="#flor-margarita"/></svg><img class="objeto tijeras" src="assets/img/mundos/tijeras.webp" width="281" height="637" alt="" loading="lazy"></span><h3>Manualidades</h3><p>Bordado, recortables y proyectos de papel.</p></a></li>
+          <li><a href="#biblioteca" data-cat="cuadernos,bienestar"><span class="pieza"><svg class="flor" style="--f1:#ab3f5f;--f3:#f6c3d6;--f4:#ffedf8" aria-hidden="true"><use href="#flor-margarita"/></svg><img class="objeto cuaderno" src="assets/img/mundos/cuaderno.webp" width="570" height="634" alt="" loading="lazy"></span><h3>Cuadernos</h3><p>Diarios de calma, apuntes Cornell y hojas punteadas.</p></a></li>
+          <li><a href="#biblioteca" data-cat="bodas,bundles"><span class="pieza"><svg class="flor" style="--f3:#f6c3d6" aria-hidden="true"><use href="#flor-trebol"/></svg><img class="objeto agenda" src="assets/img/mundos/agenda.webp" width="640" height="423" alt="" loading="lazy"></span><h3>Bodas y kits</h3><p>Agendas de boda y kits completos.</p></a></li>
         </ul>
       </div>
     </section>
