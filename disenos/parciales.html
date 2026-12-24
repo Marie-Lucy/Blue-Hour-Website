@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Planificador de parciales</title>
-<!-- ?hoja=a4, carta, a5 o goodnotes (con pestañas que llevan a cada página). &color=byn para blanco y negro -->
+<!-- ?hoja=a4, carta, a5 o goodnotes (con pestañas que llevan a cada página). &color=byn para blanco y negro
+     o &color=chocolate para chocolates y azules, con los títulos manuscritos y borde blanco -->
 <style>
 @font-face { font-family: Elsie; font-weight: 900; src: url(../assets/fonts/elsie-swash-caps-latin-900-normal.woff2); }
 @font-face { font-family: Poppins; font-weight: 400; src: url(../assets/fonts/poppins-latin-400-normal.woff2); }
 @font-face { font-family: Poppins; font-weight: 600; src: url(../assets/fonts/poppins-latin-600-normal.woff2); }
+@font-face { font-family: League; src: url(../assets/fonts/league-script-latin-400-normal.woff2); }
 * { box-sizing: border-box; margin: 0; min-width: 0; min-height: 0; }
 body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .hoja { position: relative; overflow: hidden; break-after: page; background: #fff; }
@@ -44,6 +46,14 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .placa h1 { font-size: 16.5mm; line-height: 1.05; margin-bottom: 11mm; }
 .placa .datos { margin: 0 8mm 4mm; font-size: 3.8mm; }
 .firma { position: absolute; left: 50%; bottom: 14mm; translate: -50%; padding: 1.4mm 5mm 1.6mm; border-radius: 5mm; background: #fff; font-size: 3.2mm; font-weight: 600; }
+/* Títulos manuscritos con borde blanco (versión chocolate) */
+.letra { display: block; overflow: visible; font-family: League; word-spacing: .03em; }
+.letra text { stroke-linejoin: round; stroke-linecap: round; }
+.chocolate .cabeza h1 { padding: 0; background: none; box-shadow: none; }
+.chocolate .portada > h1 { position: absolute; left: 0; top: 0; }
+.chocolate .placa { top: 66%; width: 128mm; padding: 11mm 10mm 9mm; }
+.chocolate .placa svg { width: 24mm; margin-bottom: 4mm; }
+.chocolate .cuenta b { font: 400 10.5mm League; -webkit-text-stroke: .32mm var(--d); padding-right: .8mm; }
 /* Cuenta atrás */
 .cuenta { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); place-items: center; }
 .cuenta b { display: grid; place-items: center; width: 23.5mm; height: 23.5mm; border: .5mm solid var(--d); border-radius: 50%; font: 900 7.5mm Elsie; }
@@ -65,6 +75,7 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 const q = new URLSearchParams(location.search);
 const hoja = q.get('hoja') || 'a4';
 const byn = q.get('color') === 'byn';
+const choco = q.get('color') === 'chocolate';
 // ancho, alto y escala: todo se dibuja a tamaño A4 o carta y luego se ajusta
 const [W, H, E] = { a4: [210, 297, 1], carta: [215.9, 279.4, 1], a5: [148, 210, 0.7048], goodnotes: [180, 240, 0.87] }[hoja];
 const [w, h] = [W / E, H / E];
@@ -74,15 +85,21 @@ const T = {
   rosa: { b: '#f6c3d6', p: '#fff3f9', s: '#ffedf8', d: '#ab3f5f', a: '#e7759c', l: '#eaa5bf' },
   petalo: { b: '#ffedf8', p: '#f2a9c4', s: '#ffedf8', d: '#ab3f5f', a: '#e7759c', l: '#eaa5bf' },
   brote: { b: '#ced9a8', p: '#fbfcf3', s: '#f1f5e2', d: '#28401f', a: '#9ea767', l: '#b3c088' },
+  // Chocolates y azules; t es el color del título
+  cacao: { b: '#5b3826', p: '#b9d5e9', s: '#f6ede5', d: '#4a2c20', a: '#a87a5b', l: '#ccac94', t: '#2c648f' },
+  celeste: { b: '#c5ddee', p: '#ffffff', s: '#e9f3fa', d: '#4a2c20', a: '#7fa9ca', l: '#a3c2d9', t: '#4a2c20' },
+  leche: { b: '#e6d2c0', p: '#8d5f43', s: '#f6ede5', d: '#4a2c20', a: '#a87a5b', l: '#ccac94', t: '#234766' },
+  azul: { b: '#7fa9ca', p: '#fdf6ef', s: '#e9f3fa', d: '#4a2c20', a: '#7fa9ca', l: '#a3c2d9', t: '#4a2c20' },
   frambuesa: { b: '#ab3f5f', p: '#f6c3d6', s: '#ffedf8', d: '#ab3f5f', a: '#e7759c', l: '#eaa5bf' },
 };
-const estilo = (t) => Object.entries(byn ? NEGRO : T[t]).map(([k, v]) => `--${k}:${v}`).join(';');
+const tema = (t) => (choco ? { rosa: 'celeste', brote: 'leche', petalo: 'cacao' }[t] || t : t);
+const estilo = (t) => Object.entries(byn ? NEGRO : T[tema(t)]).map(([k, v]) => `--${k}:${v}`).join(';');
 const rep = (n, f) => Array.from({ length: n }, (_, i) => (typeof f === 'function' ? f(i) : f)).join('');
 
 // Lunares al tresbolillo, centrados para que los bordes queden iguales. paso y radio en mm
 let nl = 0;
 function lunares(t, alto, paso, radio, chico = 0) {
-  const c = byn ? NEGRO : T[t];
+  const c = byn ? NEGRO : T[tema(t)];
   const id = `l${nl += 1}`;
   const r = byn ? radio * 0.62 : radio;
   let o = '';
@@ -91,6 +108,12 @@ function lunares(t, alto, paso, radio, chico = 0) {
   }
   return `<svg class="lunares" viewBox="0 0 ${w} ${alto}" style="height:${alto}mm"><defs><circle id="${id}" r="${r}" fill="${c.p}"/><circle id="${id}b" r="${byn ? chico * 0.62 : chico}" fill="${c.p}"/></defs><rect width="${w}" height="${alto}" fill="${c.b}"/>${o}</svg>`;
 }
+// Título manuscrito: tinta, borde blanco y un aire del color de la banda para separarlo de los lunares
+const letra = (texto, k, c, x = 0, y = 0, medio = '') => {
+  const t = `x="${x}" y="${y}" font-size="${k}" ${medio}`;
+  return `<text ${t} fill="${c.b}" stroke="${c.b}" stroke-width="${k * 0.36}">${texto}</text><text ${t} fill="#fff" stroke="#fff" stroke-width="${k * 0.24}">${texto}</text><text ${t} fill="${c.t}" stroke="${c.t}" stroke-width="${k * 0.042}">${texto}</text>`;
+};
+const titulo = (p) => (choco ? `<svg class="letra" viewBox="0 0 10 10" style="width:10mm;height:10mm">${letra(p.alterno || p.titulo, 15, T[tema(p.t)], 3, 9)}</svg>` : p.titulo);
 const LAZO = '<svg viewBox="-10 -5.500 20 12.500" fill="none" stroke="var(--d)" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0C-3-3.800-8.500-4.200-8.500-.8S-3 2.600 0 0C3-3.800 8.500-4.200 8.500-.8S3 2.600 0 0ZM-.4.600C-1.500 3-3 4.600-5 5.600M.4.600C1.500 3 3 4.600 5 5.600"/></svg>';
 
 const datos = (...x) => `<div class="datos">${x.map((t) => `<span>${t}</span>`).join('')}</div>`;
@@ -101,24 +124,23 @@ const caja = (t, cont, extra = '') => `<section class="caja" style="${extra}"><h
 const marcas = (lista) => `<div class="lineas">${lista.map((t) => `<div class="marca">${t}</div>`).join('')}</div>`;
 
 const portada = (t, paso, radio, chico) => ({ t, portada: true, html: lunares(t, h, paso, radio, chico)
-  + `<div class="placa">${LAZO}<h1>Planificador de parciales</h1>${datos('Nombre')}${datos('Carrera')}${datos('Año', 'Cuatrimestre')}</div><p class="firma">@bluehour.study</p>` });
+  + (choco ? `<h1><svg class="letra" viewBox="0 0 ${w} ${h}" style="width:${w}mm;height:${h}mm">${[['Planificador', 0.27], ['de parciales', 0.385]].map(([x, y]) => letra(x, 30, T[tema(t)], w / 2, h * y, 'text-anchor="middle"')).join('')}</svg></h1>` : '')
+  + `<div class="placa">${LAZO}${choco ? '' : '<h1>Planificador de parciales</h1>'}${datos('Nombre')}${datos('Carrera')}${datos('Año', 'Cuatrimestre')}</div><p class="firma">@bluehour.study</p>` });
 
 const PAGINAS = [
-  portada('rosa', 24, 5),
-  portada('brote', 16, 2.4),
-  portada('petalo', 30, 7.500, 2.6),
-  portada('frambuesa', 12, 1.700),
+  ...(choco ? [portada('cacao', 24, 4.600), portada('celeste', 16, 2.4), portada('leche', 30, 7, 2.4), portada('azul', 12, 1.700)]
+    : [portada('rosa', 24, 5), portada('brote', 16, 2.4), portada('petalo', 30, 7.500, 2.6), portada('frambuesa', 12, 1.700)]),
   { id: 'parciales', t: 'rosa', titulo: 'Mis parciales', html: tabla([['Materia', 3.4], ['Fecha', 1.5], ['Hora', 1.2], ['Aula', 1.2], ['Nota', 1.1], ['Rendido', 1.3, 'o']], 14) },
   { id: 'cuenta', t: 'rosa', titulo: 'Cuenta atrás', html: `${datos('Materia', 'Fecha del parcial')}<p style="margin-bottom:5mm">Colorea un lunar por cada día que pasa.</p><div class="cuenta">${rep(30, (i) => `<b>${30 - i}</b>`)}</div>` },
   { id: 'mes', t: 'rosa', titulo: 'Mes de parciales', html: `${datos('Mes')}<div class="mes">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((d) => `<b>${d}</b>`).join('')}${rep(42, '<i></i>')}</div><div class="crece" style="display:flex;flex-direction:column;padding-top:6mm"><h2>Fechas clave</h2>${lineas(4)}</div>` },
   { id: 'temario', t: 'brote', titulo: 'Temario', html: `${datos('Materia', 'Fecha del parcial')}${tabla([['Tema', 4.4], ['Leído', 1.05, 'o'], ['Resumido', 1.3, 'o'], ['Repaso 1', 1.1, 'o'], ['Repaso 2', 1.1, 'o'], ['Repaso 3', 1.1, 'o']], 18)}` },
   { id: 'lecturas', t: 'brote', titulo: 'Control de lecturas', html: tabla([['Texto o capítulo', 4], ['Materia', 2], ['Páginas', 1.2], ['Leído', 1, 'o'], ['Resumen', 1.200, 'o']], 18) },
   { id: 'semana', t: 'brote', titulo: 'Semana de estudio', html: `${datos('Semana del', 'Parcial que se acerca')}<div class="rejilla crece" style="grid-template:repeat(4,1fr)/1fr 1fr">${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo', 'Para no olvidar'].map((d) => caja(d, lineas(4))).join('')}</div>` },
-  { id: 'dia', t: 'brote', titulo: 'Día de estudio', html: `${datos('Fecha', 'Materia')}<div class="rejilla crece" style="grid-template-columns:1fr 1fr;gap:9mm"><div class="horas">${rep(16, (i) => `<div>${i + 7}:00</div>`)}</div><div style="display:flex;flex-direction:column;gap:5mm">${caja('Tres prioridades', marcas(['', '', '']), 'flex:1')}${caja('Temas de hoy', lineas(6), 'flex:1.700')}${caja('Bloques de estudio', `<div class="puntos">${rep(8, '<i></i>')}</div>`)}${caja('Mañana sigo con', lineas(3), 'flex:1')}</div></div>` },
+  { id: 'dia', t: 'brote', titulo: 'Día de estudio', alterno: 'Mi día de estudio', html: `${datos('Fecha', 'Materia')}<div class="rejilla crece" style="grid-template-columns:1fr 1fr;gap:9mm"><div class="horas">${rep(16, (i) => `<div>${i + 7}:00</div>`)}</div><div style="display:flex;flex-direction:column;gap:5mm">${caja('Tres prioridades', marcas(['', '', '']), 'flex:1')}${caja('Temas de hoy', lineas(6), 'flex:1.700')}${caja('Bloques de estudio', `<div class="puntos">${rep(8, '<i></i>')}</div>`)}${caja('Mañana sigo con', lineas(3), 'flex:1')}</div></div>` },
   { id: 'entregas', t: 'petalo', titulo: 'Trabajos y entregas', html: tabla([['Trabajo práctico', 3.6], ['Materia', 2.2], ['Entrega', 1.4], ['Nota', 1], ['Entregado', 1.4, 'o']], 16) },
   { id: 'notas', t: 'petalo', titulo: 'Registro de notas', html: tabla([['Materia', 2.700], ['Parcial 1', 1.1], ['Parcial 2', 1.1], ['Trabajos', 1.2], ['Recuperatorio', 1.650], ['Final', .9], ['Promedio', 1.25]], 14) },
   { id: 'vispera', t: 'rosa', titulo: 'El día antes', html: `${datos('Materia', 'Hora y aula')}<div class="rejilla crece" style="grid-template:1.150fr 1fr/1fr 1fr">${caja('Preparo mis cosas', marcas(['Documento o libreta', 'Lapiceras y lápiz', 'Calculadora', 'Agua y algo para comer', 'Cómo llego y a qué hora', '', '']))}${caja('Último repaso', marcas(['', '', '', '', '', '', '']))}${caja('Lo que más me cuesta', lineas(6))}${caja('Preguntas que pueden caer', lineas(6))}</div>` },
-  { id: 'despues', t: 'rosa', titulo: 'Después del parcial', html: `${datos('Materia', 'Fecha', 'Nota')}<div class="rejilla crece" style="grid-template-rows:repeat(4,1fr)">${['Qué me salió bien', 'Qué me faltó estudiar', 'Qué cambio para el próximo', 'Cómo lo voy a celebrar'].map((t) => caja(t, lineas(4))).join('')}</div>` },
+  { id: 'despues', t: 'rosa', titulo: 'Después del parcial', alterno: 'Cómo me fue', html: `${datos('Materia', 'Fecha', 'Nota')}<div class="rejilla crece" style="grid-template-rows:repeat(4,1fr)">${['Qué me salió bien', 'Qué me faltó estudiar', 'Qué cambio para el próximo', 'Cómo lo voy a celebrar'].map((t) => caja(t, lineas(4))).join('')}</div>` },
   { id: 'apuntes', t: 'brote', titulo: 'Apuntes', puntos: true },
 ];
 const PESTANAS = [['parciales', 'Parciales'], ['mes', 'Mes'], ['temario', 'Temario'], ['semana', 'Semana'], ['dia', 'Día'], ['notas', 'Notas']];
@@ -133,7 +155,7 @@ function punteado() {
 const css = document.createElement('style');
 css.textContent = `@page { size: ${W}mm ${H}mm; margin: 0 } .hoja { width: ${W}mm; height: ${H - 0.05}mm } .dentro { width: ${w}mm; height: ${h}mm; zoom: ${E} }`;
 document.head.append(css);
-document.body.className = `${byn ? 'byn' : ''} ${hoja === 'goodnotes' ? 'tableta' : ''}`;
-document.body.innerHTML = PAGINAS.map((p) => `<section class="hoja" ${p.id ? `id="${p.id}"` : ''} style="${estilo(p.t)}"><div class="dentro">${p.portada ? p.html
-  : `${lunares(p.t, 32, 10.667, 1.900)}<header class="cabeza"><h1>${p.titulo}</h1></header>${p.puntos ? punteado() : p.html}<p class="pie">@bluehour.study</p>${nav(p.id)}`}</div></section>`).join('');
+document.body.className = `${byn ? 'byn' : ''} ${choco ? 'chocolate' : ''} ${hoja === 'goodnotes' ? 'tableta' : ''}`;
+document.body.innerHTML = PAGINAS.map((p) => `<section class="hoja" ${p.id ? `id="${p.id}"` : ''} style="${estilo(p.t)}"><div class="dentro${p.portada ? ' portada' : ''}">${p.portada ? p.html
+  : `${lunares(p.t, 32, 10.667, 1.900)}<header class="cabeza"><h1>${titulo(p)}</h1></header>${p.puntos ? punteado() : p.html}<p class="pie">@bluehour.study</p>${nav(p.id)}`}</div></section>`).join('');
 </script></body></html>
