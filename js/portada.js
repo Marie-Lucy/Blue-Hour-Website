@@ -15,7 +15,6 @@ function pintar() {
   let apertura = lineal * lineal * (3 - 2 * lineal); // arranque y final suaves
   if (quieto.matches) apertura = p >= REDES ? 1 : 0;
   escena.style.setProperty('--a', apertura.toFixed(4));
-  if (!quieto.matches) escena.style.setProperty('--p', p.toFixed(4));
   escena.dataset.paso = p >= FORMATOS ? 2 : p >= REDES ? 1 : 0;
 }
 
@@ -28,38 +27,24 @@ addEventListener('scroll', pintar, { passive: true });
 addEventListener('resize', pintar);
 pintar();
 
-// Flores y estrellas del césped: [x %, y %, tamaño, flor, profundidad]
-const PRADO = [
-  [5, 22, 1.2, 'rosa', 0.9], [16, 17, 0.8, 'lila', 0.4], [26, 27, 0.75, 'brote', 0.4], [12, 42, 0.95, 'lila', 0.6], [3, 58, 0.85, 'brote', 0.5],
-  [23, 58, 0.8, 'rosa', 0.4], [8, 78, 1.35, 'rosa', 1], [27, 85, 1, 'brote', 0.6], [40, 95, 0.85, 'lila', 0.5], [38, 15, 0.75, 'rosa', 0.3],
-  [62, 16, 0.8, 'lila', 0.4], [74, 24, 0.95, 'rosa', 0.6], [94, 20, 1.2, 'lila', 0.9], [86, 40, 0.85, 'brote', 0.4], [97, 55, 1.1, 'rosa', 0.8],
-  [77, 56, 0.75, 'lila', 0.4], [90, 80, 1.2, 'lila', 1], [73, 84, 1, 'rosa', 0.7], [60, 95, 0.8, 'brote', 0.4],
-  [10, 31, 0.24, '', 0.2], [20, 72, 0.26, '', 0.2], [30, 43, 0.2, '', 0.2], [17, 93, 0.24, '', 0.2], [82, 31, 0.24, '', 0.2],
-  [70, 42, 0.2, '', 0.2], [83, 69, 0.26, '', 0.2], [93, 93, 0.22, '', 0.2], [50, 91, 0.22, '', 0.2],
+// Brillos del fondo: [x %, y %, tamaño]. Quedan alrededor del texto y de la carpeta
+const BRILLOS = [
+  [4, 24, 1], [9, 47, 0.55], [5, 71, 0.8], [13, 90, 0.5], [25, 17, 0.5], [36, 93, 0.7], [49, 21, 0.8], [50, 51, 0.5], [49.5, 81, 0.65],
+  [62, 14, 0.55], [66, 91, 0.5], [77, 17, 0.5], [84, 93, 0.8], [89, 25, 0.9], [94, 44, 0.6], [92, 66, 1.1], [97, 82, 0.5], [97.5, 15, 0.5], [2, 95, 0.6],
 ];
-// En teléfono dejan libres el título y los iconos, y rodean la carpeta
-const PRADO_ALTO = [
-  [5, 39, 0.8, 'lila', 0], [95.5, 38.5, 0.8, 'rosa', 0], [0, 69, 1, 'brote', 0.2], [100, 70, 1.05, 'rosa', 0.2],
-  [8, 88, 1.2, 'rosa', 0.1], [92, 88.5, 1.15, 'lila', 0.1], [14, 97.5, 0.85, 'brote', 0.2], [86, 98, 0.9, 'rosa', 0.2],
-  [6, 14.5, 0.24, '', 0], [94, 14, 0.26, '', 0], [18, 43, 0.24, '', 0.1], [84, 43, 0.22, '', 0.1], [23, 84.5, 0.24, '', 0.1], [77, 85, 0.24, '', 0.1], [50, 97, 0.26, '', 0.1],
+const BRILLOS_ALTO = [
+  [3.5, 16, 0.5], [97, 20, 0.6], [3, 34, 0.45], [96.5, 37, 0.5], [4, 49, 0.65], [96, 47, 0.75], [3.5, 59, 0.45], [97, 60, 0.5],
+  [4.5, 71, 0.7], [95.5, 73, 0.65], [12, 82, 0.5], [88, 81, 0.6], [3, 89, 0.55], [97, 90, 0.45], [22, 96.5, 0.4], [78, 97, 0.5],
 ];
 const alto = matchMedia('(max-width: 64rem) and (orientation: portrait)');
-function plantar() {
-  document.querySelector('#prado').innerHTML = (alto.matches ? PRADO_ALTO : PRADO).map(([x, y, t, flor, z], i) => {
-    const s = 2.6 + ((i * 7) % 5) * 0.55; // cada una con su ritmo
-    return `<span style="--x:${x};--y:${y};--t:${t};--z:${z};--g:${(i * 47) % 72}deg;--s:${s.toFixed(2)}s;--d:-${((i * 1.37) % 6).toFixed(2)}s">${flor ? `<img src="assets/img/flores/campo-${flor}.webp" width="300" height="300" alt="">` : '<i></i>'}</span>`;
+function encender() {
+  document.querySelector('#cielo').innerHTML = (alto.matches ? BRILLOS_ALTO : BRILLOS).map(([x, y, t], i) => {
+    const s = 3.2 + ((i * 7) % 5) * 0.6; // cada uno con su ritmo
+    return `<svg style="--x:${x};--y:${y};--t:${t};--s:${s.toFixed(2)}s;--d:-${((i * 1.37) % 6).toFixed(2)}s"><use href="#brillo"/></svg>`;
   }).join('');
 }
-plantar();
-alto.addEventListener('change', plantar);
-
-// Con el ratón, las flores cercanas se mueven más que las lejanas
-if (!quieto.matches && matchMedia('(hover: hover)').matches) {
-  escena.addEventListener('pointermove', (e) => {
-    escena.style.setProperty('--mx', (0.5 - e.clientX / innerWidth).toFixed(3));
-    escena.style.setProperty('--my', (0.5 - e.clientY / innerHeight).toFixed(3));
-  }, { passive: true });
-}
+encender();
+alto.addEventListener('change', encender);
 
 // Lo que no se ve no se anima
 const vista = new IntersectionObserver((lista) => lista.forEach((e) => e.target.classList.toggle('en-pausa', !e.isIntersecting)));
