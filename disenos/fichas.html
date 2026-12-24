@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Tarjetas de estudio</title>
 <!-- ?set=simples (para estudiar, sin adornos que distraigan) o ?set=concepto (Concepto y definición, con flores)
-     ?hoja=a4 o ?hoja=carta (4 por hoja, con marcas de corte) o ?hoja=suelta (una por página) -->
+     ?hoja=a4 o ?hoja=carta (4 por hoja, con marcas de corte) o ?hoja=suelta (una por página)
+     &color=byn para la versión en blanco y negro -->
 <style>
 @font-face { font-family: Elsie; font-weight: 900; src: url(../assets/fonts/elsie-swash-caps-latin-900-normal.woff2); }
 @font-face { font-family: Poppins; font-weight: 500; src: url(../assets/fonts/poppins-latin-500-normal.woff2); }
@@ -18,6 +19,8 @@ const T = {
   petalo: { b: '#ffedf8', s: '#ffffff', d: '#ab3f5f', a: '#e7759c', l: '#f0b9ce' },
   brote: { b: '#ced9a8', s: '#fbfcf3', d: '#28401f', a: '#5f7a35', l: '#a5b577' },
   pradera: { b: '#9ea767', s: '#fafbef', d: '#28401f', a: '#ced9a8', l: '#bcc78e' },
+  negro: { b: '#ffffff', s: '#ffffff', d: '#111111', a: '#4a4a4a', l: '#a6a6a6' },
+  gris: { b: '#dadada', s: '#ffffff', d: '#111111', a: '#4a4a4a', l: '#a6a6a6' },
   blanco: { b: '#fffdfe', s: '#ffffff', d: '#ab3f5f', a: '#e7759c', l: '#efc3d3' },
 };
 const r1 = (n) => Math.round(n * 100) / 100;
@@ -29,6 +32,8 @@ const brillo = (x, y, k, c) => `<path transform="translate(${x} ${y}) scale(${k}
 const flor = (x, y, k, c, o, g = 0) => `<g transform="translate(${x} ${y}) rotate(${g}) scale(${k})">${[0, 72, 144, 216, 288].map((a) => `<circle r=".56" cx="0" cy="-.68" transform="rotate(${a})" fill="${c}"/>`).join('')}<circle r=".36" fill="${o}"/></g>`;
 const garabato = (x, y, k, c, g = 0) => `<path transform="translate(${x} ${y}) rotate(${g}) scale(${k})" d="M-.38-.95-.02-.38.72-.82.36-.12 1.05.28.28.2.5 1-.02.34-.72.78-.3.14-1.05-.02-.32-.2Z" fill="none" stroke="${c}" stroke-width=".13" stroke-linejoin="round"/>`;
 const papel = (x, y, w, h, r, c, m = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${m}/>`;
+const parametros = new URLSearchParams(location.search);
+const byn = parametros.get('color') === 'byn';
 // Concepto y definición: la misma tarjeta, cada vez con una flor. [archivo, x, y, ancho, alto, giro]
 const FLORES = {
   orquidea: ['fichas/orquidea', 80, 31, 56, 48.500, -14],
@@ -40,27 +45,27 @@ const FLORES = {
   peonia: ['flores/peonia', 78, 27, 52, 57, 0],
   ramo: ['flores/ramo', 80, 26, 47, 54, 0],
 };
-const concepto = (f) => [['petalo', 'rosa', 'brote', 'pradera'], (t) => papel(9, -3, 133, 83, 0, t.s) + `<path d="M9-3v83" stroke="${t.d}" stroke-width=".4" stroke-dasharray=".1 1.600" stroke-linecap="round"/>`
-  + im(`${FLORES[f][0]}.webp`, ...FLORES[f].slice(1)) + txt(17, 15, 'Concepto', 6, t.d) + ren(17, 23, 100, 1, t) + txt(17, 34, 'Definición', 5, t.d) + ren(17, 42, 62, 5, t, 6.200) + brillo(116, 11, 3, t.b === '#ced9a8' ? '#9ea767' : t.a)];
+const concepto = (f) => [byn ? ['gris'] : ['petalo', 'rosa', 'brote', 'pradera'], (t) => papel(9, -3, 133, 83, 0, t.s) + `<path d="M9-3v83" stroke="${t.d}" stroke-width=".4" stroke-dasharray=".1 1.600" stroke-linecap="round"/>`
+  + im(`${byn ? `fichas/byn/${f}` : FLORES[f][0]}.webp`, ...FLORES[f].slice(1)) + txt(17, 15, 'Concepto', 6, t.d) + ren(17, 23, 100, 1, t) + txt(17, 34, 'Definición', 5, t.d) + ren(17, 42, 62, 5, t, 6.200) + brillo(116, 11, 3, t.b === '#ced9a8' ? '#9ea767' : t.a)];
 
 // Simples: color liso, renglones y un solo detalle pequeño, lejos de donde se escribe
-const TONOS = ['rosa', 'petalo', 'brote', 'blanco'];
+const TONOS = byn ? ['negro'] : ['rosa', 'petalo', 'brote', 'blanco'];
 const titulo = (t, y = 15, x = 10, w = 107) => `<path d="M${x} ${y}h${w}" stroke="${t.d}" stroke-width=".45"/>`;
 const SIMPLES = {
   corazon: [TONOS, (t) => corazon(113.500, 11, 2.300, t.a) + titulo(t, 15, 10, 97) + ren(10, 23.500, 107, 7, t, 7)],
   lazo: [TONOS, (t) => `<g transform="translate(63.500 8.500)" fill="none" stroke="${t.a}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0C-3-3.800-8.500-4.200-8.500-.8S-3 2.600 0 0C3-3.800 8.500-4.200 8.500-.8S3 2.600 0 0ZM-.4.600C-1.500 3-3 4.600-5 5.600M.4.600C1.500 3 3 4.600 5 5.600"/></g>` + ren(10, 24, 107, 7, t, 7)],
-  ondas: [TONOS, (t) => `<path d="M-3-3H130V11${Array.from({ length: 19 }, () => 'q-3.500 4.400-7 0').join('')}Z" fill="${t.a}" fill-opacity="${t.a === '#5f7a35' ? 0.75 : 0.6}"/>` + ren(10, 25, 107, 7, t, 7)],
+  ondas: [TONOS, (t) => `<path d="M-3-3H130V11${Array.from({ length: 19 }, () => 'q-3.500 4.400-7 0').join('')}Z" fill="${t.a}" fill-opacity="${byn ? 0.28 : t.a === '#5f7a35' ? 0.75 : 0.6}"/>` + ren(10, 25, 107, 7, t, 7)],
   vichy: [TONOS, (t) => `<g stroke="${t.a}" stroke-opacity=".38" stroke-width="3">${Array.from({ length: 23 }, (_, i) => `<path d="M${-1.500 + i * 6}-3v13.500"/>`).join('')}<path d="M-3 0h133M-3 6h133"/></g><path d="M-3 10.500h133" stroke="${t.d}" stroke-width=".35"/>` + ren(10, 24, 107, 7, t, 7)],
   margen: [TONOS, (t) => `<path d="M20-3v83" stroke="${t.a}" stroke-width=".45"/>` + flor(10, 11, 3, t.a, t.b) + titulo(t, 15, 25, 92) + ren(25, 23.500, 92, 7, t, 7)],
   puntos: [TONOS, (t) => { let o = ''; for (let y = 0; y < 12; y++) for (let x = 0; x < 22; x++) if (y < 10 || x < 19) o += `<circle cx="${11 + x * 5}" cy="${10.600 + y * 5}" r=".38" fill="${t.a}" fill-opacity=".75"/>`; return o + flor(115, 64, 3.400, t.a, t.b, 12); }],
   estrella: [TONOS, (t) => `<rect x="5" y="5" width="117" height="66.200" rx="4" fill="none" stroke="${t.a}" stroke-width=".45"/>` + garabato(112.500, 13.500, 3.200, t.a, 8) + titulo(t, 17, 12, 93) + ren(12, 25, 103, 6, t, 7)],
   cuadricula: [TONOS, (t) => { let d = ''; for (let x = 11; x <= 116; x += 5) d += `M${x} 18v50`; for (let y = 18; y <= 68; y += 5) d += `M11 ${y}h105`; return `<path d="${d}" stroke="${t.l}" stroke-width=".22" fill="none"/>` + titulo(t, 13, 11, 98) + corazon(114, 11, 1.700, t.a); }],
 };
-const conjunto = new URLSearchParams(location.search).get('set') || 'simples';
+const conjunto = parametros.get('set') || 'simples';
 const D = conjunto === 'concepto' ? Object.fromEntries(Object.keys(FLORES).map((f) => [f, concepto(f)])) : SIMPLES;
 const ficha = (d, c, sangre = 0) => { const t = T[c]; const [, f] = D[d];
   return `viewBox="${-sangre} ${-sangre} ${W + sangre * 2} ${H + sangre * 2}"><rect x="-3" y="-3" width="133" height="83" fill="${t.b}"/>${f(t)}`; };
-const q = new URLSearchParams(location.search).get('hoja') || 'suelta';
+const q = parametros.get('hoja') || 'suelta';
 const est = document.createElement('style'); let o = '';
 if (q === 'suelta') {
   est.textContent = `@page { size: ${W}mm ${H}mm; margin: 0 } .hoja { width: ${W}mm; height: ${H}mm }`;
@@ -69,13 +74,14 @@ if (q === 'suelta') {
   const [w, h] = q === 'carta' ? [279.4, 215.9] : [297, 210];
   est.textContent = `@page { size: ${w}mm ${h}mm; margin: 0 } .hoja { width: ${w}mm; height: ${h - 0.1}mm }`;
   const g = 6, s = 2, x0 = (w - W * 2 - g) / 2, y0 = (h - H * 2 - g) / 2 - 2;
-  for (const d in D) {
+  const todas = Object.keys(D).flatMap((d) => D[d][0].map((c) => [d, c]));
+  for (let k = 0; k < todas.length; k += 4) {
     let m = '';
-    o += '<div class="hoja">' + D[d][0].map((c, i) => { const x = x0 + (i % 2) * (W + g), y = y0 + (i > 1) * (H + g);
+    o += '<div class="hoja">' + todas.slice(k, k + 4).map(([d, c], i) => { const x = x0 + (i % 2) * (W + g), y = y0 + (i > 1) * (H + g);
       return `<svg style="left:${x - s}mm;top:${y - s}mm" width="${W + s * 2}mm" height="${H + s * 2}mm" ${ficha(d, c, s)}</svg>`; }).join('');
     for (const x of [x0, x0 + W, x0 + W + g, x0 + W * 2 + g]) for (const y of [y0 - 6.5, y0 + H * 2 + g + 2.5]) m += `M${x} ${y}v4`;
     for (const y of [y0, y0 + H, y0 + H + g, y0 + H * 2 + g]) for (const x of [x0 - 6.5, x0 + W * 2 + g + 2.5]) m += `M${x} ${y}h4`;
-    o += `<svg style="inset:0" width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}"><path d="${m}" stroke="#28401f" stroke-width=".2"/></svg><p class="pie">Imprime al 100 % y corta por las marcas · @bluehour.study</p></div>`;
+    o += `<svg style="inset:0" width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}"><path d="${m}" stroke="${byn ? '#111' : '#28401f'}" stroke-width=".2"/></svg><p class="pie"${byn ? ' style="color:#111"' : ''}>Imprime al 100 % y corta por las marcas · @bluehour.study</p></div>`;
   }
 }
 document.head.append(est); document.body.innerHTML = o;
