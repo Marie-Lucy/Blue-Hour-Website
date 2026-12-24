@@ -1,6 +1,7 @@
 // Catálogo de Blue Hour Study.
 // Para activar una descarga, pon el archivo en /descargas y escribe su ruta en
 // "archivos", por ejemplo: archivos: { a4: 'descargas/parciales-a4.pdf' }.
+// Si hay una versión en blanco y negro, sus rutas van en "archivosNegro".
 // Notion no usa archivo, sino el enlace para duplicar la página.
 
 export const CATEGORIAS = {
@@ -26,7 +27,28 @@ export const HOJAS = { punteado: 'Punteada', cuadricula: 'Cuadrícula', recortab
 
 const foto = (n) => `assets/img/plantillas/${n}.webp`;
 
+const pdf = (n) => Object.fromEntries(['a4', 'carta', 'goodnotes'].map((f) => [f, `descargas/${n}-${f}.pdf`]));
+const USOS_TARJETAS = {
+  a4: 'Cuatro tarjetas por hoja, con marcas de corte. Imprime al 100 %.',
+  carta: 'Cuatro tarjetas por hoja, con marcas de corte. Imprime al 100 %.',
+  goodnotes: 'Una tarjeta por página, para escribir encima en GoodNotes o Notability.',
+};
+
 export const PLANTILLAS = [
+  {
+    slug: 'tarjetas-de-estudio', titulo: 'Tarjetas de estudio', categoria: 'estudio', paginas: 10, tarjetas: 40,
+    formatos: ['a4', 'carta', 'goodnotes'], hoja: 'recortable', foto: foto('tarjetas-simples'), usos: USOS_TARJETAS,
+    archivos: pdf('tarjetas-simples'), archivosNegro: pdf('tarjetas-simples-blanco-y-negro'),
+    desc: 'Index cards sencillas en varios colores, con espacio para escribir y sin adornos que distraigan.',
+    incluye: ['8 diseños en rosa, pétalo, verde y blanco', 'Los 8 diseños con fondo blanco y líneas negras', 'Con renglones, con puntos y con cuadrícula', 'Miden 12,7 × 7,6 cm'],
+  },
+  {
+    slug: 'tarjetas-concepto-y-definicion', titulo: 'Tarjetas de concepto y definición', categoria: 'estudio', paginas: 3, tarjetas: 12, pestana: 'lima',
+    formatos: ['a4', 'carta', 'goodnotes'], hoja: 'recortable', foto: foto('tarjetas-concepto'), usos: USOS_TARJETAS,
+    archivos: pdf('tarjetas-concepto-definicion'), archivosNegro: pdf('tarjetas-concepto-definicion-blanco-y-negro'),
+    desc: 'Un concepto por tarjeta, con su definición y una flor en la esquina.',
+    incluye: ['Orquídea rosa, lirio y orquídea azul', 'Cada flor en 4 colores', 'Versión en blanco y negro para gastar menos tinta', 'Miden 12,7 × 7,6 cm'],
+  },
   {
     slug: 'planificador-de-parciales', titulo: 'Planificador de parciales y exámenes', categoria: 'estudio', paginas: 18,
     formatos: ['a4', 'a5', 'goodnotes', 'notion'], hoja: 'tablas', foto: foto('parciales'), archivos: {},

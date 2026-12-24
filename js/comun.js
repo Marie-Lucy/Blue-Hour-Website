@@ -7,6 +7,8 @@ export const $$ = (s, raiz = document) => [...raiz.querySelectorAll(s)];
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const plano = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 export const cuenta = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+// Cuánto trae: tarjetas, si la plantilla son fichas recortables, o páginas
+export const tamano = (p) => (p.tarjetas ? cuenta(p.tarjetas, 'tarjeta', 'tarjetas') : cuenta(p.paginas, 'página', 'páginas'));
 export const formatosDe = (p) => p.formatos.map((f) => FORMATOS[f].nombre).join(', ');
 
 const COLORES = ['rosa', 'lila', 'lima', 'ocre', 'blanco'];
@@ -27,6 +29,20 @@ export function descarga(p, formato, clase = 'boton') {
   return `<a class="${clase}" href="${esc(href)}" download="${esc(a.name || String(a).split('/').pop())}">Descargar ${FORMATOS[formato].nombre}</a>`;
 }
 
+// Formato y, si la plantilla la tiene, versión en blanco y negro. Pinta el detalle y el botón de descarga
+export const opciones = (p, elegido = p.formatos[0]) => `<fieldset class="opciones"><legend>Elige el formato</legend>${p.formatos.map((f) => `<label><input type="radio" name="formato-ficha" value="${f}" ${f === elegido ? 'checked' : ''}><span>${FORMATOS[f].nombre}</span></label>`).join('')}</fieldset>
+  ${p.archivosNegro ? '<fieldset class="opciones"><legend>Elige la versión</legend><label><input type="radio" name="version-ficha" value="color" checked><span>A color</span></label><label><input type="radio" name="version-ficha" value="negro"><span>Blanco y negro</span></label></fieldset>' : ''}`;
+export function activarOpciones(p, raiz, detalle, boton) {
+  const pintar = () => {
+    const f = $('[name=formato-ficha]:checked', raiz).value;
+    const negro = $('[name=version-ficha]:checked', raiz)?.value === 'negro';
+    detalle.innerHTML = `<strong>${FORMATOS[f].medida}.</strong> ${esc(p.usos?.[f] || FORMATOS[f].uso)}`;
+    boton.innerHTML = descarga(negro ? { ...p, archivos: p.archivosNegro } : p, f);
+  };
+  $$('.opciones', raiz).forEach((o) => o.addEventListener('change', pintar));
+  pintar();
+}
+
 const MARCADOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h12v17l-6-4.500-6 4.500z"/></svg>';
 export const botonGuardar = (p, texto = false) => {
   const si = guardadas().includes(p.slug);
@@ -43,7 +59,7 @@ export function tarjeta(p) {
     <div class="cuerpo">
       <img class="marco-${color(p.marco || 'blanco')}" src="${esc(fotoDe(p))}" width="1080" height="810" alt="" loading="lazy">
       <h3><a href="${enlace}">${esc(p.titulo)}</a></h3>
-      <p class="dato">${cuenta(p.paginas, 'página', 'páginas')} en ${formatosDe(p)}</p>
+      <p class="dato">${tamano(p)} en ${formatosDe(p)}</p>
       <p>${esc(p.desc)}</p>
       <div class="pie"><span class="gratis">Gratis</span>${listo ? descarga(p, listo) : '<span class="ver" aria-hidden="true">Ver</span>'}${botonGuardar(p)}</div>
     </div>

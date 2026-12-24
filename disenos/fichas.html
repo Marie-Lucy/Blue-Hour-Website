@@ -19,7 +19,7 @@ const T = {
   petalo: { b: '#ffedf8', s: '#ffffff', d: '#ab3f5f', a: '#e7759c', l: '#f0b9ce' },
   brote: { b: '#ced9a8', s: '#fbfcf3', d: '#28401f', a: '#5f7a35', l: '#a5b577' },
   pradera: { b: '#9ea767', s: '#fafbef', d: '#28401f', a: '#ced9a8', l: '#bcc78e' },
-  negro: { b: '#ffffff', s: '#ffffff', d: '#111111', a: '#4a4a4a', l: '#a6a6a6' },
+  negro: { b: '#ffffff', s: '#ffffff', d: '#111111', a: '#111111', l: '#111111' },
   gris: { b: '#dadada', s: '#ffffff', d: '#111111', a: '#4a4a4a', l: '#a6a6a6' },
   blanco: { b: '#fffdfe', s: '#ffffff', d: '#ab3f5f', a: '#e7759c', l: '#efc3d3' },
 };
@@ -44,17 +44,17 @@ const concepto = (f) => [byn ? ['gris'] : ['petalo', 'rosa', 'brote', 'pradera']
   + im(`${byn ? `fichas/byn/${f}` : FLORES[f][0]}.webp`, ...FLORES[f].slice(1)) + txt(17, 15, 'Concepto', 6, t.d) + ren(17, 23, 100, 1, t) + txt(17, 34, 'Definición', 5, t.d) + ren(17, 42, 62, 5, t, 6.200) + brillo(116, 11, 3, t.b === '#ced9a8' ? '#9ea767' : t.a)];
 
 // Simples: color liso, renglones y un solo detalle pequeño, lejos de donde se escribe
-const TONOS = byn ? ['negro'] : ['rosa', 'petalo', 'brote', 'blanco'];
+const TONOS = byn ? ['negro'] : ['rosa', 'petalo', 'brote', 'blanco', 'negro'];
 const titulo = (t, y = 15, x = 10, w = 107) => `<path d="M${x} ${y}h${w}" stroke="${t.d}" stroke-width=".45"/>`;
 const SIMPLES = {
   corazon: [TONOS, (t) => corazon(113.500, 11, 2.300, t.a) + titulo(t, 15, 10, 97) + ren(10, 23.500, 107, 7, t, 7)],
   lazo: [TONOS, (t) => `<g transform="translate(63.500 8.500)" fill="none" stroke="${t.a}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0C-3-3.800-8.500-4.200-8.500-.8S-3 2.600 0 0C3-3.800 8.500-4.200 8.500-.8S3 2.600 0 0ZM-.4.600C-1.500 3-3 4.600-5 5.600M.4.600C1.500 3 3 4.600 5 5.600"/></g>` + ren(10, 24, 107, 7, t, 7)],
-  ondas: [TONOS, (t) => `<path d="M-3-3H130V11${Array.from({ length: 19 }, () => 'q-3.500 4.400-7 0').join('')}Z" fill="${t.a}" fill-opacity="${byn ? 0.28 : t.a === '#5f7a35' ? 0.75 : 0.6}"/>` + ren(10, 25, 107, 7, t, 7)],
+  ondas: [TONOS, (t) => `<path d="M-3-3H130V11${Array.from({ length: 19 }, () => 'q-3.500 4.400-7 0').join('')}Z" ${t.d === '#111111' ? 'fill="none" stroke="#111111" stroke-width=".45"' : `fill="${t.a}" fill-opacity="${t.a === '#5f7a35' ? 0.75 : 0.6}"`}/>` + ren(10, 25, 107, 7, t, 7)],
   vichy: [TONOS, (t) => `<g stroke="${t.a}" stroke-opacity=".38" stroke-width="3">${Array.from({ length: 23 }, (_, i) => `<path d="M${-1.500 + i * 6}-3v13.500"/>`).join('')}<path d="M-3 0h133M-3 6h133"/></g><path d="M-3 10.500h133" stroke="${t.d}" stroke-width=".35"/>` + ren(10, 24, 107, 7, t, 7)],
   margen: [TONOS, (t) => `<path d="M20-3v83" stroke="${t.a}" stroke-width=".45"/>` + flor(10, 11, 3, t.a, t.b) + titulo(t, 15, 25, 92) + ren(25, 23.500, 92, 7, t, 7)],
   puntos: [TONOS, (t) => { let o = ''; for (let y = 0; y < 12; y++) for (let x = 0; x < 22; x++) if (y < 10 || x < 19) o += `<circle cx="${11 + x * 5}" cy="${10.600 + y * 5}" r=".38" fill="${t.a}" fill-opacity=".75"/>`; return o + flor(115, 64, 3.400, t.a, t.b, 12); }],
   estrella: [TONOS, (t) => `<rect x="5" y="5" width="117" height="66.200" rx="4" fill="none" stroke="${t.a}" stroke-width=".45"/>` + garabato(112.500, 13.500, 3.200, t.a, 8) + titulo(t, 17, 12, 93) + ren(12, 25, 103, 6, t, 7)],
-  cuadricula: [TONOS, (t) => { let d = ''; for (let x = 11; x <= 116; x += 5) d += `M${x} 18v50`; for (let y = 18; y <= 68; y += 5) d += `M11 ${y}h105`; return `<path d="${d}" stroke="${t.l}" stroke-width=".22" fill="none"/>` + titulo(t, 13, 11, 98) + corazon(114, 11, 1.700, t.a); }],
+  cuadricula: [TONOS, (t) => { let d = ''; for (let x = 11; x <= 116; x += 5) d += `M${x} 18v50`; for (let y = 18; y <= 68; y += 5) d += `M11 ${y}h105`; return `<path d="${d}" stroke="${t.l}" stroke-width="${t.d === '#111111' ? 0.12 : 0.22}" fill="none"/>` + titulo(t, 13, 11, 98) + corazon(114, 11, 1.700, t.a); }],
 };
 const conjunto = parametros.get('set') || 'simples';
 const D = conjunto === 'concepto' ? Object.fromEntries(Object.keys(FLORES).map((f) => [f, concepto(f)])) : SIMPLES;
@@ -69,7 +69,8 @@ if (q === 'suelta') {
   const [w, h] = q === 'carta' ? [279.4, 215.9] : [297, 210];
   est.textContent = `@page { size: ${w}mm ${h}mm; margin: 0 } .hoja { width: ${w}mm; height: ${h - 0.1}mm }`;
   const g = 6, s = 2, x0 = (w - W * 2 - g) / 2, y0 = (h - H * 2 - g) / 2 - 2;
-  const todas = Object.keys(D).flatMap((d) => (byn && conjunto === 'concepto' ? Array(4).fill('gris') : D[d][0]).map((c) => [d, c])); // en blanco y negro, una hoja por flor
+  const todas = Object.keys(D).flatMap((d) => (byn && conjunto === 'concepto' ? Array(4).fill('gris') : D[d][0]).map((c) => [d, c])) // en blanco y negro, una hoja por flor
+    .sort((a, b) => (a[1] === 'negro') - (b[1] === 'negro')); // las de líneas negras, en sus propias hojas
   for (let k = 0; k < todas.length; k += 4) {
     let m = '';
     o += '<div class="hoja">' + todas.slice(k, k + 4).map(([d, c], i) => { const x = x0 + (i % 2) * (W + g), y = y0 + (i > 1) * (H + g);

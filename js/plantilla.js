@@ -1,5 +1,5 @@
-import { $, esc, tarjeta, descarga, botonGuardar, fotoDe, cuenta, color } from './comun.js';
-import { CATEGORIAS, FORMATOS } from './datos.js';
+import { $, esc, tarjeta, opciones, activarOpciones, botonGuardar, fotoDe, tamano, color } from './comun.js';
+import { CATEGORIAS } from './datos.js';
 import { todas } from './almacen.js';
 
 const plantillas = await todas();
@@ -21,23 +21,15 @@ if (!p) {
           <span class="estado ${color(p.pestana || cat.color)}">${cat.nombre}</span>
           <h1>${esc(p.titulo)}</h1>
           <p>${esc(p.desc)}</p>
-          <p class="dato">${cuenta(p.paginas, 'página', 'páginas')}, gratis</p>
-          <fieldset class="opciones"><legend>Elige el formato</legend>
-            ${p.formatos.map((f, i) => `<label><input type="radio" name="formato" value="${f}" ${i ? '' : 'checked'}><span>${FORMATOS[f].nombre}</span></label>`).join('')}
-          </fieldset>
+          <p class="dato">${tamano(p)}, gratis</p>
+          ${opciones(p)}
           <p id="detalle-formato" aria-live="polite"></p>
           <div class="acciones"><span id="descarga"></span>${botonGuardar(p, true)}</div>
           ${p.incluye?.length ? `<h2>Qué incluye</h2><ul class="incluye">${p.incluye.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
         </div>
       </div>
     </div>`;
-  const pintar = () => {
-    const f = $('[name=formato]:checked').value;
-    $('#detalle-formato').innerHTML = `<strong>${FORMATOS[f].medida}.</strong> ${FORMATOS[f].uso}`;
-    $('#descarga').innerHTML = descarga(p, f);
-  };
-  $('.opciones').addEventListener('change', pintar);
-  pintar();
+  activarOpciones(p, $('#ficha'), $('#detalle-formato'), $('#descarga'));
   const otras = plantillas.filter((x) => x !== p).sort((a, b) => (b.categoria === p.categoria) - (a.categoria === p.categoria));
   $('#lista').innerHTML = otras.slice(0, 3).map(tarjeta).join('');
 }

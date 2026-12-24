@@ -1,5 +1,5 @@
 // Biblioteca del inicio: busca, filtra, ordena, guarda y abre cada ficha sin salir de la página
-import { $, $$, esc, plano, cuenta, color, tarjeta, descarga, botonGuardar, fotoDe } from './comun.js';
+import { $, $$, esc, plano, cuenta, color, tamano, tarjeta, opciones, activarOpciones, botonGuardar, fotoDe } from './comun.js';
 import { CATEGORIAS, FORMATOS } from './datos.js';
 import { todas, guardadas } from './almacen.js';
 
@@ -116,22 +116,16 @@ function abrir(p) {
     <div class="dentro-rapida t-${color(p.pestana || cat.color)}">
       <div class="lado"><img src="${esc(fotoDe(p))}" width="1080" height="810" alt="Portada de ${esc(p.titulo)}"></div>
       <div>
-        <p class="dato">${cat.nombre}, ${cuenta(p.paginas, 'página', 'páginas')}, gratis</p>
+        <p class="dato">${cat.nombre}, ${tamano(p)}, gratis</p>
         <h2 id="t-rapida">${esc(p.titulo)}</h2>
         <p>${esc(p.desc)}</p>
         ${p.incluye?.length ? `<h3>Qué incluye</h3><ul class="incluye">${p.incluye.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
-        <fieldset class="opciones"><legend>Elige el formato</legend>${p.formatos.map((f) => `<label><input type="radio" name="f-rapida" value="${f}" ${f === elegido ? 'checked' : ''}><span>${FORMATOS[f].nombre}</span></label>`).join('')}</fieldset>
+        ${opciones(p, elegido)}
         <p data-detalle aria-live="polite"></p>
         <div class="acciones"><span data-descarga></span>${botonGuardar(p, true)}</div>
       </div>
     </div>`;
-  const formato = () => {
-    const f = $('[name=f-rapida]:checked', ficha).value;
-    $('[data-detalle]', ficha).innerHTML = `<strong>${FORMATOS[f].medida}.</strong> ${FORMATOS[f].uso}`;
-    $('[data-descarga]', ficha).innerHTML = descarga(p, f);
-  };
-  $('.opciones', ficha).addEventListener('change', formato);
-  formato();
+  activarOpciones(p, ficha, $('[data-detalle]', ficha), $('[data-descarga]', ficha));
   window.lenis?.stop();
   document.documentElement.style.overflow = 'hidden';
   ficha.showModal();

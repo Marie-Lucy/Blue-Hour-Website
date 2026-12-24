@@ -1,4 +1,4 @@
-import { $, $$, esc, descarga, fotoDe, cuenta } from './comun.js';
+import { $, $$, esc, descarga, fotoDe, cuenta, tamano } from './comun.js';
 import { CATEGORIAS, FORMATOS } from './datos.js';
 import { todas, guardadas } from './almacen.js';
 
@@ -12,7 +12,7 @@ function pintar() {
   $('#lista').innerHTML = lista.map((p) => `<li data-slug="${esc(p.slug)}">
     <img src="${esc(fotoDe(p))}" width="1080" height="810" alt="">
     <div><h2><a href="plantilla.html?p=${encodeURIComponent(p.slug)}">${esc(p.titulo)}</a></h2>
-      <p class="dato">${CATEGORIAS[p.categoria].nombre}, ${cuenta(p.paginas, 'página', 'páginas')}</p></div>
+      <p class="dato">${CATEGORIAS[p.categoria].nombre}, ${tamano(p)}</p></div>
     <select aria-label="Formato de ${esc(p.titulo)}">${p.formatos.map((f) => `<option value="${f}">${FORMATOS[f].nombre}</option>`).join('')}</select>
     <span class="hueco">${descarga(p, p.formatos[0])}</span>
     <button type="button" class="enlace" data-guardar="${esc(p.slug)}" aria-label="Quitar ${esc(p.titulo)}">Quitar</button>
