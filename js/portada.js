@@ -1,5 +1,4 @@
-import { $, tarjeta } from './comun.js';
-import { todas } from './almacen.js';
+import './biblioteca.js';
 
 const recorrido = document.querySelector('#recorrido');
 const escena = document.querySelector('#escena');
@@ -22,17 +21,9 @@ function pintar() {
 
 // Scroll suave; con "reducir movimiento" se usa el scroll normal del navegador
 if (!quieto.matches && window.Lenis) {
-  new Lenis({ autoRaf: true, lerp: 0.09, anchors: true });
+  window.lenis = new Lenis({ autoRaf: true, lerp: 0.09, anchors: true });
 }
 
 addEventListener('scroll', pintar, { passive: true });
 addEventListener('resize', pintar);
 pintar();
-
-// Biblioteca de la portada: 6 plantillas con filtro por categoría
-const plantillas = await todas();
-$('#chips').addEventListener('change', (e) => {
-  const cats = e.target.value ? e.target.value.split(',') : null;
-  $('#lista').innerHTML = plantillas.filter((p) => !cats || cats.includes(p.categoria)).slice(0, 6).map(tarjeta).join('');
-});
-$('#lista').innerHTML = plantillas.slice(0, 6).map(tarjeta).join('');

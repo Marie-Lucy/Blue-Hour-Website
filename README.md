@@ -12,7 +12,7 @@ y abre http://localhost:8000.
 
 ## Páginas
 
-- `index.html`: portada con la carpeta que se abre con el scroll, mundos, biblioteca y formatos.
+- `index.html`: portada con la carpeta que se abre con el scroll, categorías, biblioteca (`js/biblioteca.js`: buscar, filtrar, ordenar, guardar y ficha rápida), formatos y consejos.
 - `catalogo.html`: todas las plantillas con buscador y filtros.
 - `plantilla.html?p=...`: ficha y descarga.
 - `guardadas.html` y `guia.html`.
@@ -22,16 +22,19 @@ y abre http://localhost:8000.
 
 Sale de los posts de @bluehour.study: fondo estampado, un objeto de papelería que sostiene el texto y pocos recortes con sombra.
 
-- Letra: Rethink Sans y una palabra en Pinyon Script (`<span class="letra">`). "Blue hour" en la carpeta va en Meow Script.
+- Colores: bosque `#28401F` (títulos y texto), hoja `#5F7A35`, pradera `#9EA767`, brote `#CED9A8`, pétalo `#FFEDF8`, rosa `#F6C3D6`, flor `#E7759C` y frambuesa `#AB3F5F` (botones y datos).
+- Letra: Elsie Swash Caps en títulos, Poppins en texto y una palabra en Pinyon Script (`<span class="letra">`). "Blue hour" en la carpeta va en Meow Script.
 - Fondos (`assets/img/fondos`): `fondo-cesped`, `fondo-terciopelo`, `fondo-vichy`, `fondo-estrellas`.
 - Objetos: `tablilla`, `rasgado`, `libro`, `etiqueta`, `festoneado`, `ventana` y las carpetas de `tarjeta`.
 - Recortes (`assets/img/recortes`): gato, estrellas, llave, pinza y demás, sacados de los propios posts.
+
+`propuesta/` guarda la versión 6 y la imagen con la evolución de todas.
 
 ## Contenido
 
 - `js/datos.js`: catálogo. Las plantillas son de ejemplo y sus descargas dicen "Muy pronto" hasta que se añade el archivo.
 - `js/ideas-datos.js`: las 80 ideas.
-- Pinterest está sin `href` en `index.html` y en el pie de cada página hasta tener la cuenta.
+- Pinterest está sin `href` en `index.html` hasta tener la cuenta.
 
 ## Límites del panel
 

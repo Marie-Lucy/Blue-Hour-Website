@@ -38,14 +38,14 @@ export function tarjeta(p) {
   const tono = color(p.pestana || cat.color);
   const listo = p.formatos.find((f) => p.archivos?.[f]);
   const enlace = `plantilla.html?p=${encodeURIComponent(p.slug)}`;
-  return `<li class="tarjeta t-${tono}">
+  return `<li class="tarjeta t-${tono}" data-slug="${esc(p.slug)}">
     <span class="pestana">${cat.nombre}</span>
     <div class="cuerpo">
       <img class="marco-${color(p.marco || 'blanco')}" src="${esc(fotoDe(p))}" width="1080" height="810" alt="" loading="lazy">
       <h3><a href="${enlace}">${esc(p.titulo)}</a></h3>
       <p class="dato">${cuenta(p.paginas, 'página', 'páginas')} en ${formatosDe(p)}</p>
       <p>${esc(p.desc)}</p>
-      <div class="pie"><span class="gratis">Gratis</span>${listo ? descarga(p, listo) : ''}${botonGuardar(p)}</div>
+      <div class="pie"><span class="gratis">Gratis</span>${listo ? descarga(p, listo) : '<span class="ver" aria-hidden="true">Ver</span>'}${botonGuardar(p)}</div>
     </div>
   </li>`;
 }
