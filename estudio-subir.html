@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subir plantilla | Estudio de creador</title>
+  <meta name="description" content="Crear o editar una plantilla.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#d2df9f">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/bellota-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera estudio">
+    <a class="marca" href="estudio.html">Estudio de creador</a>
+    <nav aria-label="Estudio">
+      <a href="estudio.html">Mis plantillas</a>
+      <a href="estudio-ideas.html">Banco de ideas</a>
+      <a href="estudio-subir.html" aria-current="page">Subir plantilla</a>
+      <a href="index.html">Ver la web</a>
+    </nav>
+  </header>
+
+  <main class="pagina" id="contenido">
+    <p class="nota">Modo de prueba: lo que subas y publiques se guarda solo en este navegador. Todavía no lo ve nadie más.</p>
+    <h1>Nueva plantilla</h1>
+    <form id="editor" class="editor">
+      <div>
+        <section class="panel"><h2>1. Información</h2>
+          <label class="campo"><span>Título</span><input name="titulo" required maxlength="80"></label>
+          <div class="trio"><label class="campo"><span>Categoría</span><select name="categoria"><option value="estudio">Estudio</option><option value="trabajo">Trabajo</option><option value="grupos">Grupos</option><option value="cuadernos">Cuadernos</option><option value="bienestar">Bienestar</option><option value="manualidades">Manualidades</option><option value="bodas">Bodas</option><option value="bundles">Bundles</option></select></label>
+          <label class="campo"><span>Páginas</span><input name="paginas" type="number" min="1" max="999" value="1" required></label>
+          <label class="campo"><span>Tipo de hoja</span><select name="hoja"><option value="tablas">Tablas y listas</option><option value="punteado">Punteada</option><option value="cuadricula">Cuadrícula</option><option value="recortable">Recortable</option></select></label></div>
+          <label class="campo"><span>Descripción breve</span><textarea name="desc" rows="3" maxlength="180" required></textarea></label>
+        </section>
+        <section class="panel"><h2>2. Portada</h2>
+          <label class="boton claro subir"><input type="file" id="portada" accept="image/png,image/jpeg,image/webp"><span>Subir imagen</span></label>
+          <fieldset class="opciones muestras"><legend>Color del marco</legend><label><input type="radio" name="marco" value="blanco" checked><span class="blanco">Blanco</span></label><label><input type="radio" name="marco" value="rosa"><span class="rosa">Rosa</span></label><label><input type="radio" name="marco" value="lila"><span class="lila">Lila</span></label><label><input type="radio" name="marco" value="lima"><span class="lima">Lima</span></label><label><input type="radio" name="marco" value="ocre"><span class="ocre">Ocre</span></label></fieldset>
+          <fieldset class="opciones muestras"><legend>Color de la pestaña</legend><label><input type="radio" name="pestana" value="rosa" checked><span class="rosa">Rosa</span></label><label><input type="radio" name="pestana" value="lila"><span class="lila">Lila</span></label><label><input type="radio" name="pestana" value="lima"><span class="lima">Lima</span></label><label><input type="radio" name="pestana" value="ocre"><span class="ocre">Ocre</span></label></fieldset>
+        </section>
+        <section class="panel"><h2>3. Descargas</h2><ul class="lista-formatos" id="formatos"></ul></section>
+      </div>
+      <aside aria-label="Vista previa"><h2>Así se verá en el catálogo</h2><ul id="previa"></ul>
+        <p id="aviso" role="alert"></p>
+        <button class="boton" value="publicada">Publicar plantilla</button><button class="boton claro" value="borrador">Guardar borrador</button></aside>
+    </form>
+  </main>
+
+  <script type="module" src="js/subir.js"></script>
+</body>
+</html>

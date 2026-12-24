@@ -1,3 +1,6 @@
+import { $, tarjeta } from './comun.js';
+import { todas } from './almacen.js';
+
 const recorrido = document.querySelector('#recorrido');
 const escena = document.querySelector('#escena');
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -25,3 +28,11 @@ if (!quieto.matches && window.Lenis) {
 addEventListener('scroll', pintar, { passive: true });
 addEventListener('resize', pintar);
 pintar();
+
+// Biblioteca de la portada: 6 plantillas con filtro por categoría
+const plantillas = await todas();
+$('#chips').addEventListener('change', (e) => {
+  const cats = e.target.value ? e.target.value.split(',') : null;
+  $('#lista').innerHTML = plantillas.filter((p) => !cats || cats.includes(p.categoria)).slice(0, 6).map(tarjeta).join('');
+});
+$('#lista').innerHTML = plantillas.slice(0, 6).map(tarjeta).join('');

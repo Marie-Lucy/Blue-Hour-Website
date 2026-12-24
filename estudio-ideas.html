@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banco de ideas | Estudio de creador</title>
+  <meta name="description" content="80 ideas de plantillas.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#d2df9f">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/bellota-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera estudio">
+    <a class="marca" href="estudio.html">Estudio de creador</a>
+    <nav aria-label="Estudio">
+      <a href="estudio.html">Mis plantillas</a>
+      <a href="estudio-ideas.html" aria-current="page">Banco de ideas</a>
+      <a href="estudio-subir.html">Subir plantilla</a>
+      <a href="index.html">Ver la web</a>
+    </nav>
+  </header>
+
+  <main class="pagina" id="contenido">
+    <h1>80 ideas para tu catálogo</h1>
+    <p class="entrada">Pon en cola las que quieras diseñar. Con «Crear» se abre el formulario ya relleno.</p>
+    <div class="panel"><label class="campo corto"><span>Buscar idea o formato</span><input type="search" id="buscar-idea"></label>
+      <fieldset class="opciones" id="chips"><legend class="oculto">Categoría</legend></fieldset></div>
+    <p id="total" class="entrada" role="status"></p>
+    <ul class="ideas" id="lista"></ul>
+    <div class="vacio" id="vacio" hidden><h2>No hay ideas aquí</h2><p>Prueba con otra palabra u otra categoría.</p></div>
+  </main>
+
+  <script type="module" src="js/ideas.js"></script>
+</body>
+</html>

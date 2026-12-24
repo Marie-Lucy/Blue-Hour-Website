@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de plantillas | Blue Hour Study</title>
+  <meta name="description" content="Busca y filtra plantillas por categoría, formato y tipo de hoja.">
+  <meta name="theme-color" content="#d2df9f">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/bellota-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <p class="anuncio">Plantillas gratis para Notion, GoodNotes y PDF, sin registro</p>
+  <header class="cabecera">
+    <a class="marca" href="index.html">Blue Hour Study</a>
+    <button type="button" id="abrir-menu" aria-expanded="false" aria-controls="menu">Menú</button>
+    <div class="menu" id="menu">
+      <nav aria-label="Principal">
+      <a href="catalogo.html" aria-current="page">Catálogo</a>
+      <a href="catalogo.html?cat=estudio">Estudio</a>
+      <a href="catalogo.html?cat=trabajo,grupos">Trabajo y grupos</a>
+      <a href="catalogo.html?cat=cuadernos,bienestar">Cuadernos</a>
+      <a href="catalogo.html?cat=manualidades">Manualidades</a>
+      <a href="guia.html">Guía</a>
+      </nav>
+      <form class="buscador" action="catalogo.html" role="search">
+        <input type="search" name="q" aria-label="Buscar plantillas" placeholder="Buscar plantillas">
+        <button aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button>
+      </form>
+      <a class="ver-guardadas" href="guardadas.html">Guardadas <span data-contador>0</span></a>
+    </div>
+  </header>
+
+  <main class="pagina" id="contenido">
+    <div class="con-pestana"><span class="pestana ocre">Catálogo</span>
+      <div class="panel intro"><h1>Todas las plantillas</h1><p>Cuadernos, planificadores, stickers y moldes. Filtra por lo que necesitas hoy.</p></div></div>
+    <div class="catalogo">
+      <form id="filtros" aria-label="Filtros"><details class="panel" id="panel-filtros" open><summary>Filtros</summary>
+        <label class="campo"><span>Buscar</span><input type="search" id="buscar-catalogo" placeholder="Stickers, origami, punteado"></label>
+        <fieldset class="casillas"><legend>Categoría</legend>
+          <label><input type="checkbox" name="cat" value="estudio"> Estudio</label>
+          <label><input type="checkbox" name="cat" value="trabajo"> Trabajo</label>
+          <label><input type="checkbox" name="cat" value="grupos"> Grupos</label>
+          <label><input type="checkbox" name="cat" value="cuadernos"> Cuadernos</label>
+          <label><input type="checkbox" name="cat" value="bienestar"> Bienestar</label>
+          <label><input type="checkbox" name="cat" value="manualidades"> Manualidades</label>
+          <label><input type="checkbox" name="cat" value="bodas"> Bodas</label>
+          <label><input type="checkbox" name="cat" value="bundles"> Bundles</label>
+        </fieldset>
+        <fieldset class="opciones"><legend>Formato</legend>
+            <label><input type="radio" name="formato" value="" checked><span>Todos</span></label>
+            <label><input type="radio" name="formato" value="a4"><span>A4</span></label>
+            <label><input type="radio" name="formato" value="a5"><span>A5</span></label>
+            <label><input type="radio" name="formato" value="carta"><span>Carta</span></label>
+            <label><input type="radio" name="formato" value="goodnotes"><span>GoodNotes</span></label>
+            <label><input type="radio" name="formato" value="notion"><span>Notion</span></label>
+        </fieldset>
+        <fieldset class="opciones"><legend>Tipo de hoja</legend>
+            <label><input type="radio" name="hoja" value="" checked><span>Todas</span></label>
+            <label><input type="radio" name="hoja" value="punteado"><span>Punteada</span></label>
+            <label><input type="radio" name="hoja" value="cuadricula"><span>Cuadrícula</span></label>
+            <label><input type="radio" name="hoja" value="recortable"><span>Recortable</span></label>
+            <label><input type="radio" name="hoja" value="tablas"><span>Tablas y listas</span></label>
+        </fieldset>
+        <button type="button" class="enlace" data-limpiar>Limpiar filtros</button>
+      </details></form>
+      <section aria-label="Resultados">
+        <div class="barra"><p id="total" role="status"></p><label>Ordenar por <select id="orden"><option value="">Destacadas</option><option value="nombre">Nombre</option><option value="paginas">Más páginas</option></select></label></div>
+        <ul class="rejilla" id="lista"></ul>
+        <div class="vacio" id="vacio" hidden><h2>Ninguna plantilla coincide</h2><p>Quita algún filtro o prueba con otra palabra.</p><button type="button" class="boton" data-limpiar>Limpiar filtros</button></div>
+      </section>
+    </div>
+  </main>
+  <footer class="pie-web" id="redes">
+    <div><p class="marca">Blue Hour Study</p><p>Plantillas y cuadernos para organizar tu estudio, tu trabajo y tus proyectos creativos.</p></div>
+    <div><h2>Categorías</h2><ul>
+      <li><a href="catalogo.html?cat=estudio">Estudio</a></li>
+      <li><a href="catalogo.html?cat=trabajo,grupos">Trabajo y grupos</a></li>
+      <li><a href="catalogo.html?cat=bodas,manualidades">Bodas y manualidades</a></li>
+    </ul></div>
+    <div><h2>Ayuda</h2><ul>
+      <li><a href="guia.html">Guía de impresión y tableta</a></li>
+      <li><a href="guardadas.html">Mis guardadas</a></li>
+      <li><a href="estudio.html">Estudio de creador</a></li>
+    </ul></div>
+    <!-- Añade href="https://..." cuando estén las cuentas -->
+    <div><h2>Redes</h2><ul><li><a>Pinterest</a></li><li><a>Instagram</a></li></ul></div>
+  </footer>
+
+  <script type="module" src="js/catalogo.js"></script>
+</body>
+</html>
