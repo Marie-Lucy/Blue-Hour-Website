@@ -64,7 +64,10 @@ function filtrar({ cats = [], formato = '', q = '', guardadas: g = false } = {})
 }
 
 function irABiblioteca() {
-  if (window.lenis) window.lenis.scrollTo('#biblioteca'); else $('#biblioteca').scrollIntoView();
+  // Se mide con la posición real: la de Lenis puede ir un instante por detrás
+  const b = $('#biblioteca');
+  const y = b.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(b).scrollMarginTop);
+  if (window.lenis) window.lenis.scrollTo(y); else scrollTo(0, y);
   $('#t-biblioteca').focus({ preventScroll: true });
 }
 
