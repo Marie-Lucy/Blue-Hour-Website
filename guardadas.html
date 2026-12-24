@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mis guardadas | Blue Hour Study</title>
   <meta name="description" content="Las plantillas que has guardado en este navegador.">
-  <meta name="theme-color" content="#d2df9f">
+  <meta name="theme-color" content="#d9e2a3">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/bellota-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/rethink-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body class="con-gato">
   <a class="saltar" href="#contenido">Saltar al contenido</a>
-  <p class="anuncio">Plantillas gratis para Notion, GoodNotes y PDF, sin registro</p>
+  <p class="anuncio">Para quienes lo intentan: plantillas gratis, sin registro</p>
   <header class="cabecera">
     <a class="marca" href="index.html">Blue Hour Study</a>
     <button type="button" id="abrir-menu" aria-expanded="false" aria-controls="menu">Menú</button>
@@ -33,14 +33,15 @@
     </div>
   </header>
 
-  <main class="pagina" id="contenido">
-    <div class="con-pestana"><span class="pestana rosa">Mi carpeta</span>
-      <div class="panel"><h1>Mis plantillas guardadas</h1><p id="resumen" role="status"></p>
+  <main class="fondo-terciopelo" id="contenido">
+    <div class="pagina estrecha"><div class="rasgado"><img class="recorte pinza" src="assets/img/recortes/pinza.webp" width="295" height="256" alt=""><img class="recorte en-rasgado" src="assets/img/recortes/estrella.webp" width="215" height="270" alt="">
+        <h1>Mis plantillas <span class="letra">guardadas</span></h1><p id="resumen" role="status"></p>
         <ul class="filas-guardadas" id="lista"></ul>
         <div class="vacio" id="vacio" hidden><h2>Tu carpeta está vacía</h2><p>Guarda una plantilla con el marcador de su tarjeta y aparecerá aquí.</p><a class="boton" href="catalogo.html">Ver el catálogo</a></div>
-      </div></div>
+    </div></div>
   </main>
   <footer class="pie-web" id="redes">
+    <img class="gato-pie" src="assets/img/recortes/gato-duerme.webp" width="537" height="269" alt="" loading="lazy">
     <div><p class="marca">Blue Hour Study</p><p>Plantillas y cuadernos para organizar tu estudio, tu trabajo y tus proyectos creativos.</p></div>
     <div><h2>Categorías</h2><ul>
       <li><a href="catalogo.html?cat=estudio">Estudio</a></li>
@@ -52,8 +53,8 @@
       <li><a href="guardadas.html">Mis guardadas</a></li>
       <li><a href="estudio.html">Estudio de creador</a></li>
     </ul></div>
-    <!-- Añade href="https://..." cuando estén las cuentas -->
-    <div><h2>Redes</h2><ul><li><a>Pinterest</a></li><li><a>Instagram</a></li></ul></div>
+    <!-- Añade href="https://..." a Pinterest cuando esté la cuenta -->
+    <div><h2>Redes</h2><ul><li><a>Pinterest</a></li><li><a href="https://www.instagram.com/bluehour.study/">Instagram</a></li></ul></div>
   </footer>
 
   <script type="module" src="js/guardadas.js"></script>

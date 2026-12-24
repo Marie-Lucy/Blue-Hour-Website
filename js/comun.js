@@ -35,10 +35,11 @@ export const botonGuardar = (p, texto = false) => {
 
 export function tarjeta(p) {
   const cat = CATEGORIAS[p.categoria];
+  const tono = color(p.pestana || cat.color);
   const listo = p.formatos.find((f) => p.archivos?.[f]);
   const enlace = `plantilla.html?p=${encodeURIComponent(p.slug)}`;
-  return `<li class="tarjeta">
-    <span class="pestana ${color(p.pestana || cat.color)}">${cat.nombre}</span>
+  return `<li class="tarjeta t-${tono}">
+    <span class="pestana">${cat.nombre}</span>
     <div class="cuerpo">
       <img class="marco-${color(p.marco || 'blanco')}" src="${esc(fotoDe(p))}" width="1080" height="810" alt="" loading="lazy">
       <h3><a href="${enlace}">${esc(p.titulo)}</a></h3>

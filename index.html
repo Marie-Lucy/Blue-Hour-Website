@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Blue Hour Study | Plantillas para Notion, GoodNotes y PDF</title>
   <meta name="description" content="Plantillas gratis de estudio, trabajo, bodas y manualidades para Notion, GoodNotes y PDF.">
-  <meta name="theme-color" content="#d2df9f">
+  <meta name="theme-color" content="#d9e2a3">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/bellota-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/rethink-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body class="con-gato">
   <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
     <defs>
       <path id="petalo-crema" d="M0-88C2-70 27-66 27-46C27-32 14-24 9-10H-9C-14-24-27-32-27-46C-27-66-2-70 0-88Z"/>
@@ -69,7 +69,7 @@
     <symbol id="logo-notion" viewBox="0 0 24 24"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></symbol>
   </svg>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
-  <p class="anuncio">Plantillas gratis para Notion, GoodNotes y PDF, sin registro</p>
+  <p class="anuncio">Para quienes lo intentan: plantillas gratis, sin registro</p>
   <header class="cabecera">
     <a class="marca" href="index.html">Blue Hour Study</a>
     <button type="button" id="abrir-menu" aria-expanded="false" aria-controls="menu">Menú</button>
@@ -92,12 +92,16 @@
 
   <main id="contenido">
     <!-- La escena se queda fija mientras el scroll abre la carpeta (js/portada.js) -->
-    <section class="recorrido" id="recorrido" aria-labelledby="titulo">
-      <div class="escena" id="escena" data-paso="0">
-        <div class="mensaje">
-          <h1 id="titulo">Tus cuadernos, exámenes y proyectos en papel digital</h1>
-          <p>Plantillas ilustradas para imprimir o usar en tu tableta: estudio, trabajo, bodas, grupos y manualidades.</p>
-          <div class="acciones"><a class="boton" href="#biblioteca">Ver plantillas</a><a class="boton claro" href="#formatos">Comparar formatos</a></div>
+    <section class="recorrido fondo-cesped" id="recorrido" aria-labelledby="titulo">
+      <div class="escena fondo-cesped" id="escena" data-paso="0">
+        <div class="mensaje tablilla">
+          <img class="recorte pinza" src="assets/img/recortes/pinza.webp" width="295" height="256" alt="">
+          <div class="papel">
+            <h1 id="titulo">Plantillas <span class="letra">amables</span> para estudiar, crear y descansar</h1>
+            <p>Para imprimir o usar en tu tableta, sin exigirte de más.</p>
+            <div class="acciones"><a class="boton" href="#biblioteca">Ver plantillas</a><a class="boton claro" href="#formatos">Comparar formatos</a></div>
+          </div>
+          <img class="recorte en-tablilla" src="assets/img/recortes/estrella2.webp" width="225" height="289" alt="">
         </div>
         <div class="visual">
         <div class="carpeta">
@@ -109,7 +113,7 @@
 
           <!-- Redes: añade href="https://..." a cada enlace cuando estén las direcciones -->
           <a class="app pinterest" aria-label="Pinterest"><svg aria-hidden="true"><use href="#logo-pinterest"/></svg></a>
-          <a class="app instagram" aria-label="Instagram"><svg aria-hidden="true"><use href="#logo-instagram"/></svg></a>
+          <a class="app instagram" href="https://www.instagram.com/bluehour.study/" aria-label="Instagram"><svg aria-hidden="true"><use href="#logo-instagram"/></svg></a>
           <a class="app notion" href="catalogo.html?formato=notion" aria-label="Plantillas para Notion"><svg aria-hidden="true"><use href="#logo-notion"/></svg></a>
           <a class="app goodnotes" href="catalogo.html?formato=goodnotes" aria-label="Plantillas para GoodNotes"><span>Good<br>Notes</span></a>
           <a class="app pdf" href="catalogo.html?formato=a4" aria-label="Plantillas en PDF"><span>PDF</span></a>
@@ -122,26 +126,29 @@
         </div>
 
         <div class="textos">
-          <p data-texto="0">Baja y abre la carpeta</p>
-          <p data-texto="1">Ideas en Pinterest e Instagram</p>
-          <p data-texto="2">Plantillas para Notion, GoodNotes y PDF</p>
+          <p data-texto="0"><span>Baja y abre la carpeta</span></p>
+          <p data-texto="1"><span>Ideas en Pinterest e Instagram</span></p>
+          <p data-texto="2"><span>Plantillas para Notion, GoodNotes y PDF</span></p>
         </div>
         </div>
+        <img class="recorte gato-portada" src="assets/img/recortes/gato-sentado.webp" width="265" height="594" alt="">
       </div>
     </section>
 
-    <section class="seccion mundos" aria-labelledby="t-mundos">
-      <h2 id="t-mundos">Explora por mundo creativo</h2>
-      <ul>
-        <li><a href="catalogo.html?cat=estudio,trabajo,grupos"><svg class="flor" aria-hidden="true"><use href="#flor-circulo"/></svg><h3>Organización</h3><p>Exámenes, horarios, trabajo y equipos.</p></a></li>
-        <li><a href="catalogo.html?cat=manualidades"><svg class="flor" aria-hidden="true"><use href="#flor-margarita"/></svg><h3>DIY y manualidades</h3><p>Bordado, recortables y proyectos de papel.</p></a></li>
-        <li><a href="catalogo.html?cat=cuadernos,bienestar"><svg class="flor" aria-hidden="true"><use href="#flor-margarita"/></svg><h3>Mental y cuadernos</h3><p>Diarios de calma, apuntes Cornell y hojas punteadas.</p></a></li>
-        <li><a href="catalogo.html?cat=bundles,bodas"><svg class="flor" aria-hidden="true"><use href="#flor-trebol"/></svg><h3>Bundles y bodas</h3><p>Kits completos y agendas de boda.</p></a></li>
-      </ul>
+    <section class="fondo-vichy" aria-labelledby="t-mundos">
+      <div class="seccion">
+        <h2 class="etiqueta" id="t-mundos">¿Qué quieres organizar hoy?</h2>
+        <ul class="mundos">
+          <li><a class="mundo m-carpeta" href="catalogo.html?cat=estudio,trabajo,grupos"><h3>Exámenes, <span class="letra">horarios</span> y equipos</h3><p>Estudio, trabajo y grupos</p></a><img class="recorte m1" src="assets/img/recortes/reloj-fresa.webp" width="177" height="226" alt=""></li>
+          <li><a class="mundo m-colgante" href="catalogo.html?cat=manualidades"><h3><span class="letra">Recorta,</span> borda y pliega</h3><p>Manualidades</p></a><img class="recorte m2" src="assets/img/recortes/cordel.webp" width="329" height="336" alt=""></li>
+          <li><a class="mundo m-libro" href="catalogo.html?cat=cuadernos,bienestar"><h3>Cuadernos <span class="letra">tranquilos</span></h3><p>Cuadernos y bienestar</p></a><img class="recorte m3" src="assets/img/recortes/trebol.webp" width="250" height="252" alt=""></li>
+          <li><a class="mundo m-rasgado" href="catalogo.html?cat=bodas,bundles"><h3>Bodas y <span class="letra">kits</span> completos</h3><p>Bodas y bundles</p></a><img class="recorte m4" src="assets/img/recortes/chincheta.webp" width="129" height="159" alt=""><img class="recorte m5" src="assets/img/recortes/llave.webp" width="279" height="311" alt=""></li>
+        </ul>
+      </div>
     </section>
 
     <section class="seccion" id="biblioteca" aria-labelledby="t-biblioteca">
-      <div class="titular"><h2 id="t-biblioteca">Biblioteca de plantillas</h2><a href="catalogo.html">Ver todo el catálogo</a></div>
+      <div class="titular"><h2 id="t-biblioteca">La <span class="letra">biblioteca</span></h2><a href="catalogo.html">Ver todo el catálogo</a></div>
       <fieldset class="opciones" id="chips"><legend class="oculto">Categoría</legend>
             <label><input type="radio" name="cat" value="" checked><span>Todas</span></label>
             <label><input type="radio" name="cat" value="estudio"><span>Estudio</span></label>
@@ -154,19 +161,34 @@
       <ul class="rejilla" id="lista"></ul>
     </section>
 
-    <section class="seccion" id="formatos" aria-labelledby="t-formatos">
-      <div class="panel formatos">
-        <h2 id="t-formatos">Elige el formato que va contigo</h2>
-        <dl>
-          <div><dt>A4 <span class="dato">21 × 29,7 cm</span></dt><dd>Para apuntes, carpetas con anillas, calendarios de pared y organizadores de trabajo.</dd></div>
-          <div><dt>A5 <span class="dato">14,8 × 21 cm</span></dt><dd>Para agendas de mano, cuadernos de bolsillo y registro de hábitos.</dd></div>
-          <div><dt>GoodNotes <span class="dato">PDF para tableta</span></dt><dd>Para escribir encima con lápiz digital en iPad, tableta Android u ordenador.</dd></div>
-          <div><dt>Notion <span class="dato">Página para duplicar</span></dt><dd>Para copiarla en tu espacio y cambiar lo que quieras.</dd></div>
-        </dl>
+    <section class="fondo-estrellas" id="formatos" aria-labelledby="t-formatos">
+      <div class="seccion libro-abierto">
+        <h2 class="etiqueta" id="t-formatos">Elige el formato que va contigo</h2>
+        <div class="libro"><dl class="fichas">
+          <div><dt>A4</dt><dd>21 × 29,7 cm. Para apuntes, carpetas con anillas y calendarios de pared.</dd></div>
+          <div><dt>A5</dt><dd>14,8 × 21 cm. Para agendas de mano, cuadernos de bolsillo y hábitos.</dd></div>
+          <div><dt>GoodNotes</dt><dd>PDF para tableta. Escribe encima con lápiz digital.</dd></div>
+          <div><dt>Notion</dt><dd>Página para duplicar en tu espacio y cambiar lo que quieras.</dd></div>
+        </dl></div>
+        <p class="festoneado">Tu valor no lo define una calificación; haz lo mejor que puedas con la energía que tienes hoy.</p>
+        <img class="recorte mochila" src="assets/img/recortes/mochila.webp" width="164" height="196" alt="">
       </div>
+    </section>
+
+    <section class="fondo-terciopelo ig" aria-labelledby="t-ig">
+      <div class="seccion"><div class="ventana">
+        <h2 id="t-ig">Consejos para estudiar <span class="letra">sin culpa</span></h2>
+        <ul>
+          <li><img src="assets/img/instagram/vacaciones.webp" width="540" height="540" alt="Cómo descansar en vacaciones sin sentir culpa" loading="lazy"></li>
+          <li><img src="assets/img/instagram/checklist.webp" width="540" height="540" alt="Checklist amable para cerrar el año académico" loading="lazy"></li>
+          <li><img src="assets/img/instagram/examenes.webp" width="540" height="540" alt="Guía de supervivencia para exámenes finales" loading="lazy"></li>
+        </ul>
+        <a class="boton" href="https://www.instagram.com/bluehour.study/">Ver @bluehour.study en Instagram</a>
+      </div></div>
     </section>
   </main>
   <footer class="pie-web" id="redes">
+    <img class="gato-pie" src="assets/img/recortes/gato-duerme.webp" width="537" height="269" alt="" loading="lazy">
     <div><p class="marca">Blue Hour Study</p><p>Plantillas y cuadernos para organizar tu estudio, tu trabajo y tus proyectos creativos.</p></div>
     <div><h2>Categorías</h2><ul>
       <li><a href="catalogo.html?cat=estudio">Estudio</a></li>
@@ -178,8 +200,8 @@
       <li><a href="guardadas.html">Mis guardadas</a></li>
       <li><a href="estudio.html">Estudio de creador</a></li>
     </ul></div>
-    <!-- Añade href="https://..." cuando estén las cuentas -->
-    <div><h2>Redes</h2><ul><li><a>Pinterest</a></li><li><a>Instagram</a></li></ul></div>
+    <!-- Añade href="https://..." a Pinterest cuando esté la cuenta -->
+    <div><h2>Redes</h2><ul><li><a>Pinterest</a></li><li><a href="https://www.instagram.com/bluehour.study/">Instagram</a></li></ul></div>
   </footer>
 
   <script src="js/lib/lenis.min.js" defer></script>

@@ -18,11 +18,20 @@ y abre http://localhost:8000.
 - `guardadas.html` y `guia.html`.
 - `estudio.html`, `estudio-subir.html` y `estudio-ideas.html`: panel de creador.
 
+## Estética
+
+Sale de los posts de @bluehour.study: fondo estampado, un objeto de papelería que sostiene el texto y pocos recortes con sombra.
+
+- Letra: Rethink Sans y una palabra en Pinyon Script (`<span class="letra">`). "Blue hour" en la carpeta va en Meow Script.
+- Fondos (`assets/img/fondos`): `fondo-cesped`, `fondo-terciopelo`, `fondo-vichy`, `fondo-estrellas`.
+- Objetos: `tablilla`, `rasgado`, `libro`, `etiqueta`, `festoneado`, `ventana` y las carpetas de `tarjeta`.
+- Recortes (`assets/img/recortes`): gato, estrellas, llave, pinza y demás, sacados de los propios posts.
+
 ## Contenido
 
 - `js/datos.js`: catálogo. Las plantillas son de ejemplo y sus descargas dicen "Muy pronto" hasta que se añade el archivo.
 - `js/ideas-datos.js`: las 80 ideas.
-- Pinterest e Instagram están sin `href` en `index.html` y en el pie de cada página hasta tener las cuentas.
+- Pinterest está sin `href` en `index.html` y en el pie de cada página hasta tener la cuenta.
 
 ## Límites del panel
 

@@ -14,10 +14,11 @@ if (!p) {
   $('#ficha').innerHTML = `
     <nav class="migas" aria-label="Ruta"><a href="index.html">Inicio</a><a href="catalogo.html?cat=${p.categoria}">${cat.nombre}</a><span aria-current="page">${esc(p.titulo)}</span></nav>
     <div class="ficha">
-      <img class="marco-${color(p.marco || 'blanco')}" src="${esc(fotoDe(p))}" width="1080" height="810" alt="Portada de ${esc(p.titulo)}">
-      <div class="con-pestana">
-        <span class="pestana ${color(p.pestana || cat.color)}">${cat.nombre}</span>
-        <div class="panel">
+      <div class="foto"><img class="marco-${color(p.marco || 'blanco')}" src="${esc(fotoDe(p))}" width="1080" height="810" alt="Portada de ${esc(p.titulo)}"><img class="recorte" src="assets/img/recortes/estrella2.webp" width="225" height="289" alt=""></div>
+      <div class="tablilla">
+        <img class="recorte pinza" src="assets/img/recortes/pinza.webp" width="295" height="256" alt="">
+        <div class="papel">
+          <span class="estado ${color(p.pestana || cat.color)}">${cat.nombre}</span>
           <h1>${esc(p.titulo)}</h1>
           <p>${esc(p.desc)}</p>
           <p class="dato">${cuenta(p.paginas, 'página', 'páginas')}, gratis</p>
