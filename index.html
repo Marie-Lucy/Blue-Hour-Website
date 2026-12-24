@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blue Hour Study</title>
+  <meta name="description" content="Plantillas para organizarte, estudiar y cuidarte. Abre la carpeta de Blue Hour Study.">
+  <meta name="theme-color" content="#d2df9f">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/meow-script-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Ilustraciones reutilizables -->
+  <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="petalo-crema" d="M0-88C2-70 27-66 27-46C27-32 14-24 9-10H-9C-14-24-27-32-27-46C-27-66-2-70 0-88Z"/>
+      <path id="gota-rosa" d="M0-61C10-50 9-38 0-20C-9-38-10-50 0-61Z"/>
+      <path id="petalo-verde" d="M-9-29C-12-42-17.5-50-17.5-66C-17.5-84-10-94 0-94C10-94 17.5-84 17.5-66C17.5-50 12-42 9-29Q0-32-9-29Z"/>
+      <path id="lagrima" d="M0-32C-5-41-15-47-15-56A15 15 0 0 1 15-56C15-47 5-41 0-32Z"/>
+      <path id="lagrima-chica" d="M0-41C-3-46-8-49-8-54A8 8 0 0 1 8-54C8-49 3-46 0-41Z"/>
+    </defs>
+
+    <symbol id="flor-circulo" viewBox="-100 -100 200 200">
+      <circle r="93" fill="#1e3b24"/>
+      <g fill="#fef7ed">
+        <use href="#petalo-crema"/><use href="#petalo-crema" transform="rotate(90)"/>
+        <use href="#petalo-crema" transform="rotate(180)"/><use href="#petalo-crema" transform="rotate(270)"/>
+      </g>
+      <g fill="#f29ab2">
+        <use href="#gota-rosa"/><use href="#gota-rosa" transform="rotate(90)"/>
+        <use href="#gota-rosa" transform="rotate(180)"/><use href="#gota-rosa" transform="rotate(270)"/>
+      </g>
+      <circle r="15" fill="#d49051"/>
+    </symbol>
+
+    <symbol id="flor-margarita" viewBox="-100 -100 200 200">
+      <g fill="#1e3b24">
+        <use href="#petalo-verde"/><use href="#petalo-verde" transform="rotate(45)"/>
+        <use href="#petalo-verde" transform="rotate(90)"/><use href="#petalo-verde" transform="rotate(135)"/>
+        <use href="#petalo-verde" transform="rotate(180)"/><use href="#petalo-verde" transform="rotate(225)"/>
+        <use href="#petalo-verde" transform="rotate(270)"/><use href="#petalo-verde" transform="rotate(315)"/>
+      </g>
+      <g fill="#f29ab2">
+        <ellipse cy="-56" rx="5.3" ry="10"/><ellipse cy="56" rx="5.3" ry="10"/>
+        <ellipse cx="-56" rx="10" ry="5.3"/><ellipse cx="56" rx="10" ry="5.3"/>
+        <circle r="21"/>
+      </g>
+      <g fill="#d49051">
+        <ellipse cy="-56" rx="5.8" ry="10" transform="rotate(45)"/><ellipse cy="-56" rx="5.8" ry="10" transform="rotate(135)"/>
+        <ellipse cy="-56" rx="5.8" ry="10" transform="rotate(225)"/><ellipse cy="-56" rx="5.8" ry="10" transform="rotate(315)"/>
+        <path d="M0-14Q3-3 14 0Q3 3 0 14Q-3 3-14 0Q-3-3 0-14Z"/>
+      </g>
+    </symbol>
+
+    <symbol id="flor-trebol" viewBox="-100 -100 200 200">
+      <g fill="#1e3b24">
+        <circle cy="-56" r="43"/><circle cx="56" r="43"/><circle cy="56" r="43"/><circle cx="-56" r="43"/>
+        <circle r="36"/>
+      </g>
+      <path fill="#fef7ed" d="M0-25Q5-5 25 0Q5 5 0 25Q-5 5-25 0Q-5-5 0-25Z"/>
+      <g fill="#f29ab2">
+        <use href="#lagrima"/><use href="#lagrima" transform="rotate(90)"/>
+        <use href="#lagrima" transform="rotate(180)"/><use href="#lagrima" transform="rotate(270)"/>
+      </g>
+      <g fill="#d49051">
+        <use href="#lagrima-chica"/><use href="#lagrima-chica" transform="rotate(90)"/>
+        <use href="#lagrima-chica" transform="rotate(180)"/><use href="#lagrima-chica" transform="rotate(270)"/>
+      </g>
+    </symbol>
+
+    <symbol id="estrella" viewBox="0 0 100 100">
+      <path d="M52 11L62 37L91 39L68 57L76 87L50 70L24 86L33 57L10 38L40 37Z" fill="none" stroke="#f1501f" stroke-width="10" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="espiral" viewBox="0 0 100 100">
+      <path d="M52 54C46 48 56 41 62 49C69 60 56 71 44 66C28 59 29 36 46 29C68 20 87 38 84 60C81 80 62 91 40 89" fill="none" stroke="#e5397b" stroke-width="10" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <header class="cabecera">
+    <a class="marca" href="./">Blue Hour Study</a>
+    <nav class="menu" aria-label="Categorías">
+      <button type="button" data-categoria="organizacion">Organización</button>
+      <button type="button" data-categoria="estudio">Estudio</button>
+      <button type="button" data-categoria="mental">Mental</button>
+      <button type="button" data-categoria="bundle">Bundle</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="portada" aria-label="Carpeta">
+      <div class="carpeta" id="carpeta">
+        <img class="fondo" src="assets/img/carpeta-fondo.webp" width="1128" height="876" alt="">
+        <ul class="papeles" id="papeles" aria-live="polite"></ul>
+        <h1>
+          <button class="solapa" id="solapa" type="button" aria-expanded="false" aria-controls="papeles">
+            <img src="assets/img/carpeta-frente.webp" width="1128" height="876" alt="">
+            <img class="azul" src="assets/img/carpeta-frente-azul.webp" width="1128" height="876" alt="">
+            <span class="titulo">Blue hour</span>
+          </button>
+        </h1>
+        <svg class="pegatina espiral-1" aria-hidden="true"><use href="#espiral"/></svg>
+        <svg class="pegatina estrella-1" aria-hidden="true"><use href="#estrella"/></svg>
+        <svg class="pegatina estrella-2" aria-hidden="true"><use href="#estrella"/></svg>
+        <svg class="pegatina espiral-2" aria-hidden="true"><use href="#espiral"/></svg>
+      </div>
+      <p class="pista" id="pista">Abre la carpeta para ver qué hay dentro.</p>
+    </section>
+
+    <section class="categorias" aria-labelledby="titulo-categorias">
+      <h2 id="titulo-categorias">Elige qué sacar de la carpeta</h2>
+      <ul>
+        <li><button type="button" data-categoria="organizacion"><svg aria-hidden="true"><use href="#flor-circulo"/></svg>Organización</button></li>
+        <li><button type="button" data-categoria="estudio"><svg aria-hidden="true"><use href="#flor-margarita"/></svg>Estudio</button></li>
+        <li><button type="button" data-categoria="mental"><svg aria-hidden="true"><use href="#flor-margarita"/></svg>Mental</button></li>
+        <li><button type="button" data-categoria="bundle"><svg aria-hidden="true"><use href="#flor-trebol"/></svg>Bundle</button></li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
