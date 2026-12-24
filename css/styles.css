@@ -196,6 +196,7 @@ h2.etiqueta { font-size: clamp(1.5rem, 3.4vw, 2.375rem); }
 /* Brillos: se encienden y se apagan, cada uno a su ritmo */
 .cielo { position: absolute; inset: 0; pointer-events: none; }
 .cielo svg { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--t) * clamp(1.5rem, 2.3vw, 3.4rem)); aspect-ratio: 1; height: auto; translate: -50% -50%; fill: #e2c98d; animation: enciende var(--s) ease-in-out var(--d) infinite; }
+.cielo img { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--t) * clamp(1.5rem, 2.3vw, 3.4rem)); height: auto; translate: -50% -50%; animation: enciende var(--s) ease-in-out var(--d) infinite; }
 .cielo svg:nth-child(3n) { fill: var(--crema); }
 @keyframes enciende { 0%, 100% { opacity: .06; transform: scale(.55); } 45%, 60% { opacity: 1; transform: scale(1); } }
 .en-pausa *, .en-pausa::before { animation-play-state: paused !important; }
@@ -225,7 +226,8 @@ h2.etiqueta { font-size: clamp(1.5rem, 3.4vw, 2.375rem); }
 .pinterest { background: #e60023; color: #fff; }
 .instagram { background: radial-gradient(circle at 28% 105%, #fd5 0 10%, #ff543e 48%, #c837ab 82%, #6a48d8); color: #fff; }
 .notion { background: #fff; color: #000; }
-.goodnotes { outline: 2px solid var(--lima); background: var(--verde); color: var(--crema); font: 700 calc(var(--w) * .04)/1.05 Poppins, sans-serif; }
+.goodnotes { overflow: hidden; background: #fff; }
+.goodnotes img { width: 100%; height: 100%; }
 .pdf { background: var(--granate); color: #fff; font: 700 calc(var(--w) * .066)/1 Poppins, sans-serif; }
 
 [data-paso="1"] :is(.pinterest, .instagram),
@@ -261,6 +263,19 @@ h2.etiqueta { font-size: clamp(1.5rem, 3.4vw, 2.375rem); }
 /* Inicio: categorías, cada flor lleva su parte de la biblioteca */
 .mundos { padding-block: 5.5rem 5rem; }
 .franja { background: var(--crema); }
+/* Estrellas dibujadas a mano: la vino detrás y las dos rosas encima */
+.mundos { position: relative; }
+.estrellas { position: absolute; top: 3.2rem; right: clamp(1rem, 4vw, 3.5rem); width: clamp(6.5rem, 15vw, 12rem); aspect-ratio: 1; pointer-events: none; }
+.estrellas img { position: absolute; height: auto; animation: titila 4.5s ease-in-out infinite alternate; }
+.estrellas img:nth-child(1) { left: 14%; top: 8%; width: 74%; animation: none; }
+.estrellas img:nth-child(2) { left: 0; top: 0; width: 48%; }
+.estrellas img:nth-child(3) { right: 0; bottom: 8%; width: 38%; animation-delay: -2.2s; }
+@keyframes titila { from { transform: rotate(-5deg) scale(.94); } to { transform: rotate(6deg) scale(1.04); } }
+.cinta-estrellas { display: flex; overflow: hidden; background: var(--verde); color: var(--crema); }
+.cinta-estrellas div { display: flex; flex: none; align-items: center; justify-content: space-around; gap: 1.5rem; min-width: 60rem; padding: .7rem 1.5rem .7rem 0; font: 900 1.25rem/1.2 "Elsie Swash Caps", serif; animation: pasa 48s linear infinite; }
+.cinta-estrellas img { width: 1.7rem; height: auto; }
+.cinta-estrellas:hover div { animation-play-state: paused; }
+@keyframes pasa { to { transform: translateX(-100%); } }
 .mundos h2, .formatos h2 { font-size: clamp(2rem, 4.4vw, 3rem); }
 .mundos h2 + p, .formatos h2 + p { max-width: 50ch; margin: .5rem 0 2.75rem; font-size: 1.125rem; }
 .mundos ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem 1.5rem; }
