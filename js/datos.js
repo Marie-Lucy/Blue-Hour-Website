@@ -3,6 +3,7 @@
 // "archivos", por ejemplo: archivos: { a4: 'descargas/parciales-a4.pdf' }.
 // Si hay una versión en blanco y negro, sus rutas van en "archivosNegro".
 // Si hay más versiones, van en "versiones": la primera usa "archivos" y las demás llevan los suyos.
+// "extra" es una descarga opcional aparte, como las portadas. Cada versión puede llevar la suya.
 // Notion no usa archivo, sino el enlace para duplicar la página.
 
 export const CATEGORIAS = {
@@ -75,10 +76,15 @@ export const PLANTILLAS = [
     incluye: ['Lista de invitados', 'Distribución de mesas', 'Contactos de proveedores', 'Presupuesto ilustrado'],
   },
   {
-    slug: 'cuaderno-cornell', titulo: 'Cuaderno Cornell y punteado', categoria: 'cuadernos', paginas: 40,
-    formatos: ['a4', 'a5'], hoja: 'punteado', foto: foto('cornell'), archivos: {},
-    desc: 'Hojas punteadas, cuadrícula suave y método Cornell con 6 portadas botánicas.',
-    incluye: ['Hojas con método Cornell', 'Hojas punteadas', 'Hojas de cuadrícula suave', '6 portadas botánicas'],
+    slug: 'cuaderno-cornell', titulo: 'Hojas Cornell y punteadas', categoria: 'cuadernos', paginas: 12,
+    formatos: ['a4', 'a5', 'carta', 'goodnotes'], hoja: 'punteado', foto: foto('cornell'), archivos: pdf('cuaderno-cornell', 'a5'),
+    extra: { nombre: '4 portadas a rayas', archivos: pdf('cuaderno-cornell-portadas', 'a5') },
+    versiones: [
+      { id: 'color', nombre: 'A color', foto: foto('cornell') },
+      { id: 'negro', nombre: 'Blanco y negro', foto: foto('cornell-negro'), archivos: pdf('cuaderno-cornell-blanco-y-negro', 'a5'), extra: pdf('cuaderno-cornell-portadas-blanco-y-negro', 'a5') },
+    ],
+    desc: 'Apuntes, ideas clave y resumen en la misma hoja, con rayitas finas y botones pequeños.',
+    incluye: ['Hojas Cornell con renglones, puntos, cuadrícula y lisas', 'Una hoja completa de renglones y otra punteada', 'Índice para marcar lo que ya repasaste', 'El método explicado en cinco pasos'],
   },
   {
     slug: 'cuaderno-de-patrones', titulo: 'Cuaderno de manualidades y patrones', categoria: 'manualidades', paginas: 14,

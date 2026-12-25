@@ -1,4 +1,4 @@
-import { $, esc, tarjeta, opciones, activarOpciones, botonGuardar, fotoDe, tamano, color } from './comun.js';
+import { $, esc, tarjeta, opciones, activarOpciones, lugarExtra, botonGuardar, fotoDe, tamano, color } from './comun.js';
 import { CATEGORIAS } from './datos.js';
 import { todas } from './almacen.js';
 
@@ -25,6 +25,7 @@ if (!p) {
           ${opciones(p)}
           <p id="detalle-formato" aria-live="polite"></p>
           <div class="acciones"><span id="descarga"></span>${botonGuardar(p, true)}</div>
+          ${lugarExtra(p)}
           ${p.incluye?.length ? `<h2>Qué incluye</h2><ul class="incluye">${p.incluye.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
         </div>
       </div>

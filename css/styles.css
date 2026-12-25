@@ -322,6 +322,8 @@ h2.etiqueta { font-size: clamp(1.5rem, 3.4vw, 2.375rem); }
 .dentro-rapida h3 { margin: 1.25rem 0 .4rem; font-size: 1.1875rem; }
 .dentro-rapida .dato { font-weight: 500; color: #8d2f4c; opacity: 1; }
 .dentro-rapida .opciones { margin-top: 1.1rem; }
+.extra { margin-top: .9rem; }
+.extra a { display: inline-block; padding: .3rem 0; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 .dentro-rapida [data-detalle] { min-height: 4.7em; margin: .8rem 0; }
 .cerrar { position: absolute; z-index: 2; right: .85rem; top: .85rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: var(--rosa); }
 .cerrar:hover { background: #f0a9c4; }

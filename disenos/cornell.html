@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Cuaderno Cornell</title>
-<!-- ?hoja=a4, carta, a5 o goodnotes. &color=byn para blanco y negro. Rayas finas y botones pequeños -->
+<!-- ?hoja=a4, carta, a5 o goodnotes. &color=byn para blanco y negro. &parte=portadas para el extra. Rayas finas y botones pequeños -->
 <style>
 @font-face { font-family: League; src: url(../assets/fonts/league-script-latin-400-normal.woff2); }
 @font-face { font-family: Poppins; font-weight: 400; src: url(../assets/fonts/poppins-latin-400-normal.woff2); }
@@ -117,8 +117,8 @@ function metodo() {
     ${sitio(1, mx + 50, my + 40)}${sitio(2, mx + 12, my + 33)}${sitio(3, mx + 12, my + 50)}${sitio(4, mx + 38, my + 81)}
     ${pasos.map(([a, b], i) => `${sitio(i + 1, IZQ + 5, p0 + i * alto)}<text class="n" x="${IZQ + 16}" y="${p0 + i * alto - 1}" fill="${c.d}" style="font-size:4px">${a}</text><text x="${IZQ + 16}" y="${p0 + i * alto + 5}" fill="${c.d}" style="font-size:3.800px">${b}</text>`).join('')}${pie(c)}`;
 }
-const PAGINAS = [...Object.keys(T).map(portada), metodo(), indice(),
-  ...['rosa', 'brote'].flatMap((t) => ['renglones', 'puntos', 'cuadros', 'lisa'].map((x) => cornell(t, x))), entera('petalo', 'renglones', 'Notas'), entera('celeste', 'puntos', 'Mis ideas')];
+const PAGINAS = q.get('parte') === 'portadas' ? Object.keys(T).map(portada) : [
+  ...['rosa', 'brote'].flatMap((t) => ['renglones', 'puntos', 'cuadros', 'lisa'].map((x) => cornell(t, x))), entera('petalo', 'renglones', 'Notas'), entera('celeste', 'puntos', 'Mis ideas'), indice(), metodo()];
 document.head.insertAdjacentHTML('beforeend', `<style>@page { size: ${W}mm ${H}mm; margin: 0 } .hoja, svg { width: ${W}mm; height: ${H - 0.05}mm }</style>`);
 document.body.innerHTML = PAGINAS.map((p) => `<section class="hoja"><svg viewBox="0 0 ${w} ${h}">${p}</svg></section>`).join('');
 </script></body></html>

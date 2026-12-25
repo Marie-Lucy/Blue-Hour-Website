@@ -34,12 +34,16 @@ const versionesDe = (p) => p.versiones || (p.archivosNegro ? [{ id: 'color', nom
 // Formato y, si la plantilla tiene varias, versión. Pinta el detalle, el botón de descarga y la foto de la versión
 export const opciones = (p, elegido = p.formatos[0]) => `<fieldset class="opciones"><legend>Elige el formato</legend>${p.formatos.map((f) => `<label><input type="radio" name="formato-ficha" value="${f}" ${f === elegido ? 'checked' : ''}><span>${FORMATOS[f].nombre}</span></label>`).join('')}</fieldset>
   ${versionesDe(p).length ? `<fieldset class="opciones"><legend>Elige la versión</legend>${versionesDe(p).map((v, i) => `<label><input type="radio" name="version-ficha" value="${esc(v.id)}" ${i ? '' : 'checked'}><span>${esc(v.nombre)}</span></label>`).join('')}</fieldset>` : ''}`;
+// Descarga opcional que va aparte de las páginas, como las portadas
+export const lugarExtra = (p) => (p.extra ? '<p class="extra" data-extra></p>' : '');
 export function activarOpciones(p, raiz, detalle, boton, imagen) {
   const pintar = (e) => {
     const f = $('[name=formato-ficha]:checked', raiz).value;
     const version = versionesDe(p).find((v) => v.id === $('[name=version-ficha]:checked', raiz)?.value);
     detalle.innerHTML = `<strong>${FORMATOS[f].medida}.</strong> ${esc(p.usos?.[f] || FORMATOS[f].uso)}`;
     boton.innerHTML = descarga(version?.archivos ? { ...p, archivos: version.archivos } : p, f);
+    const extra = p.extra && (version?.extra || p.extra.archivos)[f];
+    if (p.extra) $('[data-extra]', raiz).innerHTML = extra ? `Extra opcional: <a href="${esc(extra)}" download="${esc(extra.split('/').pop())}">descargar ${esc(p.extra.nombre)}</a>` : '';
     if (e?.target.name === 'version-ficha' && version.foto) imagen.src = version.foto;
   };
   $$('.opciones', raiz).forEach((o) => o.addEventListener('change', pintar));

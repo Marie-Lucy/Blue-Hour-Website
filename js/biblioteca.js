@@ -1,5 +1,5 @@
 // Biblioteca del inicio: busca, filtra, ordena, guarda y abre cada ficha sin salir de la página
-import { $, $$, esc, plano, cuenta, color, tamano, tarjeta, opciones, activarOpciones, botonGuardar, fotoDe } from './comun.js';
+import { $, $$, esc, plano, cuenta, color, tamano, tarjeta, opciones, activarOpciones, lugarExtra, botonGuardar, fotoDe } from './comun.js';
 import { CATEGORIAS, FORMATOS } from './datos.js';
 import { todas, guardadas } from './almacen.js';
 
@@ -123,6 +123,7 @@ function abrir(p) {
         ${opciones(p, elegido)}
         <p data-detalle aria-live="polite"></p>
         <div class="acciones"><span data-descarga></span>${botonGuardar(p, true)}</div>
+        ${lugarExtra(p)}
       </div>
     </div>`;
   activarOpciones(p, ficha, $('[data-detalle]', ficha), $('[data-descarga]', ficha), $('.lado img', ficha));
