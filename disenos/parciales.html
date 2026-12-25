@@ -51,17 +51,17 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 /* Títulos manuscritos con borde blanco (versión chocolate) */
 .letra { display: block; overflow: visible; font-family: League; word-spacing: .03em; }
 .letra text { stroke-linejoin: round; stroke-linecap: round; }
-.chocolate .cabeza h1 { padding: 0; background: none; box-shadow: none; }
-.chocolate .cabeza { justify-content: center; margin-bottom: 10mm; }
+.nuevo .cabeza h1 { padding: 0; background: none; box-shadow: none; }
+.nuevo .cabeza { justify-content: center; margin-bottom: 10mm; }
 .capa { position: absolute; inset: 0; width: 100%; height: 100%; }
 .capa text { font-family: Norican; stroke-linejoin: round; stroke-linecap: round; }
-.encaje { position: absolute; left: 50%; translate: -50% -50%; display: flex; flex-direction: column; justify-content: center; padding: 0 19mm; color: #4a2c20; }
+.encaje { position: absolute; left: 50%; translate: -50% -50%; display: flex; flex-direction: column; justify-content: center; padding: 0 19mm; color: var(--d); }
 .encaje > svg:first-child { position: absolute; inset: 0; overflow: visible; }
 .encaje > svg + svg { position: relative; display: block; width: 25mm; margin: 0 auto 6mm; }
 .encaje p { position: relative; display: flex; gap: 1.5mm; align-items: flex-end; margin-top: 5mm; font: italic 5.4mm/1.2 Noto; }
-.encaje p::after { content: ''; flex: 1; margin-bottom: 1mm; border-bottom: .5mm dotted #a87a5b; }
-.chocolate .firma { bottom: 3.600mm; color: #4a2c20; box-shadow: none; }
-.chocolate .cuenta b { font: 400 10.5mm League; -webkit-text-stroke: .32mm var(--d); padding-right: .8mm; }
+.encaje p::after { content: ''; flex: 1; margin-bottom: 1mm; border-bottom: .5mm dotted var(--h); }
+.nuevo .firma { bottom: 3.600mm; color: var(--d); box-shadow: none; }
+.nuevo .cuenta b { font: 400 10.5mm League; -webkit-text-stroke: .32mm var(--d); padding-right: .8mm; }
 /* Cuenta atrás */
 .cuenta { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); place-items: center; }
 .cuenta b { display: grid; place-items: center; width: 23.5mm; height: 23.5mm; border: .5mm solid var(--d); border-radius: 50%; font: 900 7.5mm Elsie; }
@@ -84,15 +84,17 @@ const q = new URLSearchParams(location.search);
 const hoja = q.get('hoja') || 'a4';
 const byn = q.get('color') === 'byn';
 const choco = q.get('color') === 'chocolate';
+// Las versiones a color llevan marco, encaje, destellos y páginas sin fondo; la de blanco y negro sigue siendo la sencilla
+const nuevo = !byn;
 // ancho, alto y escala: todo se dibuja a tamaño A4 o carta y luego se ajusta
 const [W, H, E] = { a4: [210, 297, 1], carta: [215.9, 279.4, 1], a5: [148, 210, 0.7048], goodnotes: [180, 240, 0.87] }[hoja];
 const [w, h] = [W / E, H / E];
 // b banda, p lunares, s relleno suave, d tinta, a borde, l renglón
 const NEGRO = { b: '#ffffff', p: '#111111', s: '#ffffff', d: '#111111', a: '#111111', l: '#111111' };
 const T = {
-  rosa: { b: '#f6c3d6', p: '#fff3f9', s: '#ffedf8', d: '#ab3f5f', a: '#e7759c', l: '#eaa5bf' },
-  petalo: { b: '#ffedf8', p: '#f2a9c4', s: '#ffedf8', d: '#ab3f5f', a: '#e7759c', l: '#eaa5bf' },
-  brote: { b: '#ced9a8', p: '#fbfcf3', s: '#f1f5e2', d: '#28401f', a: '#9ea767', l: '#b3c088' },
+  rosa: { b: '#f6c3d6', p: '#fff3f9', s: '#ffedf8', d: '#ab3f5f', a: '#e7759c', l: '#eaa5bf', f: '#f2a9c4', t: '#ab3f5f' },
+  petalo: { b: '#ffedf8', p: '#f2a9c4', q: byn ? '' : '#9ea767', s: '#ffedf8', d: '#ab3f5f', a: '#e7759c', l: '#eaa5bf', f: '#9ea767', t: '#ab3f5f' },
+  brote: { b: '#ced9a8', p: '#fbfcf3', s: '#f1f5e2', d: '#28401f', a: '#9ea767', l: '#b3c088', f: '#9ea767', t: '#28401f' },
   // Chocolates y azules: t es la tinta del título y f el contorno de color que sigue la forma de las letras
   cacao: { b: '#5b3826', p: '#b9d5e9', s: '#f6ede5', d: '#4a2c20', a: '#a87a5b', l: '#ccac94', f: '#8ab4d5', t: '#4a2c20' },
   celeste: { b: '#c5ddee', p: '#ffffff', s: '#e9f3fa', d: '#4a2c20', a: '#7fa9ca', l: '#a3c2d9', f: '#8ab4d5', t: '#4a2c20' },
@@ -122,9 +124,9 @@ function lunares(t, alto, paso, radio, chico = 0, libres = []) {
 const letra = (lineas, k, c) => [[c.f, 0.44], [c.f, 0.3], ['#fff', 0.29], ['#fff', 0.18], ['#fff', 0.1], [c.t, 0.055]].map(([color, borde]) => lineas.map(([texto, x, y]) => `<text x="${x}" y="${y}" font-size="${k}" text-anchor="middle" fill="${color}" stroke="${color}" stroke-width="${k * borde}">${texto}</text>`).join('')).join('');
 // En las páginas el título va centrado sobre el papel, con una sola hilera de lunares debajo para gastar poca tinta
 const titulo = (p) => {
-  if (!choco) return p.titulo;
+  if (!nuevo) return p.titulo;
   const c = T[tema(p.t)];
-  return `<svg class="letra" viewBox="0 0 10 10" style="width:10mm;height:10mm">${letra([[p.alterno || p.titulo, 5, 9]], 17, c)}${rep(25, (i) => `<circle cx="${5 + (i - 12) * 7}" cy="24.500" r="${i % 2 ? 0.8 : 1.5}" fill="${i % 2 ? '#5b3826' : '#8ab4d5'}"/>`)}</svg>`;
+  return `<svg class="letra" viewBox="0 0 10 10" style="width:10mm;height:10mm">${letra([[p.alterno || p.titulo, 5, 9]], 17, c)}${rep(25, (i) => `<circle cx="${5 + (i - 12) * 7}" cy="24.500" r="${i % 2 ? 0.8 : 1.5}" fill="${(choco ? ['#8ab4d5', '#5b3826'] : ['#f2a9c4', '#5f7a35'])[i % 2]}"/>`)}</svg>`;
 };
 // Destello de cuatro puntas de radio r
 const destello = (x, y, r, color, extra = '') => `<path d="M${x} ${y - r}Q${x + r * 0.12} ${y - r * 0.12} ${x + r * 0.78} ${y}Q${x + r * 0.12} ${y + r * 0.12} ${x} ${y + r}Q${x - r * 0.12} ${y + r * 0.12} ${x - r * 0.78} ${y}Q${x - r * 0.12} ${y - r * 0.12} ${x} ${y - r}Z" fill="${color}" ${extra}/>`;
@@ -137,12 +139,16 @@ const lineas = (n) => `<div class="lineas">${rep(n, '<i></i>')}</div>`;
 const caja = (t, cont, extra = '') => `<section class="caja" style="${extra}"><h2>${t}</h2>${cont}</section>`;
 const marcas = (lista) => `<div class="lineas">${lista.map((t) => `<div class="marca">${t}</div>`).join('')}</div>`;
 
-const portada = (t, paso, radio, chico) => ({ t, portada: true, html: lunares(t, h, paso, radio, chico, choco ? LUCES : []) + (choco ? portadaChoco(T[tema(t)], ROTULOS[t])
+const portada = (t, paso, radio, chico) => ({ t, portada: true, html: lunares(t, h, paso, radio, chico, nuevo ? LUCES : []) + (nuevo ? portadaNueva(T[tema(t)], ROTULOS[t])
   : `<div class="placa">${LAZO}<h1>Planificador de parciales</h1>${datos('Nombre')}${datos('Carrera')}${datos('Año', 'Cuatrimestre')}</div>`) + '<p class="firma">@bluehour.study</p>' });
 
-// Portadas chocolate y azul. l letra, s sombra, m marco y destellos, e calados del encaje
+// Portadas a color. l letra, s sombra, m marco y destellos, e calados del encaje, h hilo
 const LUCES = [[20, 84, 4.600], [28.500, 75, 2], [192.500, 80, 4.200], [196, 90, 2], [196.500, 73, 1.700], [74, 25, 2.200], [150, 22, 3.600], [157.500, 28, 1.800], [46, 117, 2.800], [142, 116, 2.200]].map(([x, y, r]) => [x + (w - 210) / 2, y, r]);
 const ROTULOS = {
+  rosa: { l: '#ab3f5f', s: '#ffffff', m: '#ab3f5f', e: '#e7759c', h: '#e7759c' },
+  brote: { l: '#28401f', s: '#ffffff', m: '#28401f', e: '#8b9a4f', h: '#9ea767' },
+  petalo: { l: '#5f7a35', s: '#f2a9c4', m: '#ab3f5f', e: '#e7759c', h: '#e7759c' },
+  frambuesa: { l: '#fff3f9', s: '#ced9a8', m: '#ffd9e8', e: '#ab3f5f', h: '#e7759c' },
   cacao: { l: '#fdf3e3', s: '#8ab4d5', m: '#f3dcb8', e: '#5b3826' },
   celeste: { l: '#4a2c20', s: '#ffffff', m: '#5b3826', e: '#7fa9ca' },
   leche: { l: '#2a6594', s: '#c79d78', m: '#5b3826', e: '#b98a66' },
@@ -150,7 +156,7 @@ const ROTULOS = {
 };
 // Marco con las esquinas recortadas hacia adentro, a d mm del borde
 const marco = (d, r, extra) => `<path d="M${d + r} ${d}H${w - d - r}a${r} ${r} 0 0 0 ${r} ${r}V${h - d - r}a${r} ${r} 0 0 0 ${-r} ${r}H${d + r}a${r} ${r} 0 0 0 ${-r} ${-r}V${d + r}a${r} ${r} 0 0 0 ${r} ${-r}Z" fill="none" ${extra}/>`;
-function encaje(e, n, m) {
+function encaje({ e, h: hilo = '#a87a5b' }, n, m) {
   const p = 8.200;
   const [an, al] = [n * p, m * p];
   // Una onda en cada paso del borde, con su abanico de calados mirando hacia afuera
@@ -158,20 +164,21 @@ function encaje(e, n, m) {
   for (let i = 0; i <= n; i += 1) ondas.push([i * p, 0, i === 0 ? -45 : i === n ? 45 : 0], [i * p, al, i === 0 ? -135 : i === n ? 135 : 180]);
   for (let j = 1; j < m; j += 1) ondas.push([0, j * p, -90], [an, j * p, 90]);
   const abanico = [-64, -32, 0, 32, 64].map((g) => `<ellipse cy="-2.300" rx=".5" ry="1.300" transform="rotate(${g})"/>`).join('') + [-75, -45, -15, 15, 45, 75].map((g) => `<circle cy="-4.300" r=".27" transform="rotate(${g})"/>`).join('');
-  return `<div class="encaje" style="width:${an}mm;height:${al}mm;top:${h * 0.655}mm"><svg viewBox="0 0 ${an} ${al}" style="width:${an}mm;height:${al}mm"><g fill="#fff">${ondas.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}<rect width="${an}" height="${al}"/></g><g fill="${e}">${ondas.map(([x, y, g]) => `<g transform="translate(${x} ${y})rotate(${g})">${abanico}</g>`).join('')}</g><rect x="4" y="4" width="${an - 8}" height="${al - 8}" rx="3.500" fill="none" stroke="#a87a5b" stroke-width=".5" stroke-dasharray=".01 1.150" stroke-linecap="round"/></svg>${LAZO}<p>Nombre:</p><p>Año:</p></div>`;
+  return `<div class="encaje" style="--h:${hilo};width:${an}mm;height:${al}mm;top:${h * 0.655}mm"><svg viewBox="0 0 ${an} ${al}" style="width:${an}mm;height:${al}mm"><g fill="#fff">${ondas.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}<rect width="${an}" height="${al}"/></g><g fill="${e}">${ondas.map(([x, y, g]) => `<g transform="translate(${x} ${y})rotate(${g})">${abanico}</g>`).join('')}</g><rect x="4" y="4" width="${an - 8}" height="${al - 8}" rx="3.500" fill="none" stroke="${hilo}" stroke-width=".5" stroke-dasharray=".01 1.150" stroke-linecap="round"/></svg>${LAZO}<p>Nombre:</p><p>Año:</p></div>`;
 }
-function portadaChoco(c, o) {
+function portadaNueva(c, o) {
   const [k, y1, y2] = [39, 62, 101];
   // Capas: aire del color del fondo, sombra corrida, filo del fondo y letra
   const capa = (dx, color, borde) => [['Planificador', y1], ['de parciales', y2]].map(([t, y]) => `<text x="${w / 2 + dx}" y="${y + dx}" font-size="${k}" text-anchor="middle" word-spacing="4" fill="${color}" stroke="${color}" stroke-width="${borde}">${t}</text>`).join('');
   return `<svg class="capa" viewBox="0 0 ${w} ${h}">${marco(7, 4.500, `stroke="${o.m}" stroke-width=".7"`)}${marco(9.600, 4.500, `stroke="${o.m}" stroke-width=".65" stroke-dasharray=".01 1.700" stroke-linecap="round"`)}
     ${capa(0.4, c.b, 6)}${capa(0.4, c.b, 3)}${LUCES.map(([x, y, r]) => destello(x, y, r, o.m)).join('')}
-    ${capa(1.150, o.s, 1.300)}${capa(0, c.b, 2.200)}${capa(0, o.l, 1)}</svg>${encaje(o.e, 16, 9)}`;
+    ${capa(1.150, o.s, 1.300)}${capa(0, c.b, 2.200)}${capa(0, o.l, 1)}</svg>${encaje(o, 16, 9)}`;
 }
 
 const PAGINAS = [
   ...(choco ? [portada('cacao', 24.700, 4.700), portada('celeste', 16, 2.4), portada('leche', 26, 5.200, 1.900), portada('azul', 14, 2.200)]
-    : [portada('rosa', 24, 5), portada('brote', 16, 2.4), portada('petalo', 30, 7.500, 2.6), portada('frambuesa', 12, 1.700)]),
+    : byn ? [portada('rosa', 24, 5), portada('brote', 16, 2.4), portada('petalo', 30, 7.500, 2.6), portada('frambuesa', 12, 1.700)]
+    : [portada('rosa', 24.700, 4.700), portada('brote', 16, 2.4), portada('petalo', 26, 5.200, 1.900), portada('frambuesa', 14, 2.200)]),
   { id: 'parciales', t: 'rosa', titulo: 'Mis parciales', html: tabla([['Materia', 3.4], ['Fecha', 1.5], ['Hora', 1.2], ['Aula', 1.2], ['Nota', 1.1], ['Rendido', 1.3, 'o']], 14) },
   { id: 'cuenta', t: 'rosa', titulo: 'Cuenta atrás', html: `${datos('Materia', 'Fecha del parcial')}<p style="margin-bottom:5mm">Colorea un lunar por cada día que pasa.</p><div class="cuenta">${rep(30, (i) => `<b>${30 - i}</b>`)}</div>` },
   { id: 'mes', t: 'rosa', titulo: 'Mes de parciales', html: `${datos('Mes')}<div class="mes">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((d) => `<b>${d}</b>`).join('')}${rep(42, '<i></i>')}</div><div class="crece" style="display:flex;flex-direction:column;padding-top:6mm"><h2>Fechas clave</h2>${lineas(4)}</div>` },
@@ -197,11 +204,11 @@ function punteado() {
 const css = document.createElement('style');
 css.textContent = `@page { size: ${W}mm ${H}mm; margin: 0 } .hoja { width: ${W}mm; height: ${H - 0.05}mm } .dentro { width: ${w}mm; height: ${h}mm; zoom: ${E} }`;
 document.head.append(css);
-document.body.className = `${byn ? 'byn' : ''} ${choco ? 'chocolate' : ''} ${hoja === 'goodnotes' ? 'tableta' : ''}`;
+document.body.className = `${byn ? 'byn' : ''} ${nuevo ? 'nuevo' : ''} ${hoja === 'goodnotes' ? 'tableta' : ''}`;
 document.body.innerHTML = PAGINAS.map((p) => `<section class="hoja" ${p.id ? `id="${p.id}"` : ''} style="${estilo(p.t)}"><div class="dentro${p.portada ? ' portada' : ''}">${p.portada ? p.html
-  : `${choco ? '' : lunares(p.t, 32, 10.667, 1.900)}<header class="cabeza"><h1>${titulo(p)}</h1></header>${p.puntos ? punteado() : p.html}<p class="pie">@bluehour.study</p>${nav(p.id)}`}</div></section>`).join('');
+  : `${nuevo ? '' : lunares(p.t, 32, 10.667, 1.900)}<header class="cabeza"><h1>${titulo(p)}</h1></header>${p.puntos ? punteado() : p.html}<p class="pie">@bluehour.study</p>${nav(p.id)}`}</div></section>`).join('');
 // Un destello grande y uno chico a cada lado del título, medidos según el largo de la palabra
-if (choco) document.fonts.load('17px League').then(() => document.querySelectorAll('.cabeza .letra').forEach((e) => {
+if (nuevo) document.fonts.load('17px League').then(() => document.querySelectorAll('.cabeza .letra').forEach((e) => {
   const c = T[tema(PAGINAS.find((p) => p.id === e.closest('.hoja').id).t)];
   const m = e.querySelector('text').getComputedTextLength() / 2 + 9;
   e.insertAdjacentHTML('beforeend', destello(2 - m, 8, 4, c.f) + destello(3 - m, -0.500, 1.900, c.t) + destello(5 + m, 1.500, 4, c.f) + destello(5 + m - 1, 10, 1.900, c.t));
