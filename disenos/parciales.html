@@ -50,13 +50,14 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .letra { display: block; overflow: visible; font-family: League; word-spacing: .03em; }
 .letra text { stroke-linejoin: round; stroke-linecap: round; }
 .chocolate .cabeza h1 { padding: 0; background: none; box-shadow: none; }
-.cinta { position: absolute; left: 0; right: 0; }
-.cinta::before { content: ''; position: absolute; inset: 2.4mm -2mm; border: .45mm dashed #fff; }
-.chocolate .cabeza { height: 30mm; margin-bottom: 15mm; }
-.cabecera .cinta::before { inset: auto -2mm 1.4mm; border-width: .4mm 0 0; }
-.chocolate .portada > h1 { position: absolute; left: 0; top: 0; }
-.chocolate .placa { top: 68%; width: 128mm; padding: 11mm 10mm 9mm; }
-.chocolate .placa svg { width: 24mm; margin-bottom: 4mm; }
+.chocolate .cabeza { justify-content: center; margin-bottom: 10mm; }
+.blonda { position: absolute; }
+.sello { position: absolute; left: 50%; translate: -50%; display: flex; flex-direction: column; justify-content: center; padding: 0 14mm; }
+.sello > svg:first-child { position: absolute; inset: 0; }
+.sello .datos { position: relative; margin: 0 0 4mm; font-size: 3.8mm; }
+.sello .datos:last-child { margin-bottom: 2mm; }
+.sello .abajo { position: absolute; inset: auto 28mm 14mm; }
+.abajo > svg { display: block; width: 24mm; margin: 0 auto 4mm; }
 .chocolate .cuenta b { font: 400 10.5mm League; -webkit-text-stroke: .32mm var(--d); padding-right: .8mm; }
 /* Cuenta atrás */
 .cuenta { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); place-items: center; }
@@ -75,7 +76,7 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .pestanas { position: absolute; top: 40mm; right: 0; display: grid; gap: 2mm; }
 .pestanas a { display: grid; place-items: center; width: 9mm; height: 29mm; border-radius: 3mm 0 0 3mm; border: .3mm solid var(--d); border-right: 0; background: #fff; color: var(--d); font: 600 3mm Poppins; text-decoration: none; writing-mode: vertical-rl; }
 .pestanas a.aqui { background: var(--d); color: #fff; }
-</style></head><body><script>
+</style></head><body><script src="blonda.js"></script><script>
 const q = new URLSearchParams(location.search);
 const hoja = q.get('hoja') || 'a4';
 const byn = q.get('color') === 'byn';
@@ -89,11 +90,11 @@ const T = {
   rosa: { b: '#f6c3d6', p: '#fff3f9', s: '#ffedf8', d: '#ab3f5f', a: '#e7759c', l: '#eaa5bf' },
   petalo: { b: '#ffedf8', p: '#f2a9c4', s: '#ffedf8', d: '#ab3f5f', a: '#e7759c', l: '#eaa5bf' },
   brote: { b: '#ced9a8', p: '#fbfcf3', s: '#f1f5e2', d: '#28401f', a: '#9ea767', l: '#b3c088' },
-  // Chocolates y azules: f es la cinta lisa donde va el título y t el color de sus letras
+  // Chocolates y azules: t es la tinta del título y f el contorno de color que sigue la forma de las letras
   cacao: { b: '#5b3826', p: '#b9d5e9', s: '#f6ede5', d: '#4a2c20', a: '#a87a5b', l: '#ccac94', f: '#8ab4d5', t: '#4a2c20' },
-  celeste: { b: '#c5ddee', p: '#ffffff', s: '#e9f3fa', d: '#4a2c20', a: '#7fa9ca', l: '#a3c2d9', f: '#5b3826', t: '#2a6594' },
-  leche: { b: '#f9eddc', p: '#8ab4d5', q: '#5b3826', s: '#f6ede5', d: '#4a2c20', a: '#a87a5b', l: '#ccac94', f: '#8ab4d5', t: '#4a2c20' },
-  azul: { b: '#7fa9ca', p: '#fdf6ef', s: '#e9f3fa', d: '#4a2c20', a: '#7fa9ca', l: '#a3c2d9', f: '#5b3826', t: '#2a6594' },
+  celeste: { b: '#c5ddee', p: '#ffffff', s: '#e9f3fa', d: '#4a2c20', a: '#7fa9ca', l: '#a3c2d9', f: '#8ab4d5', t: '#4a2c20' },
+  leche: { b: '#f9eddc', p: '#8ab4d5', q: '#5b3826', s: '#f6ede5', d: '#4a2c20', a: '#a87a5b', l: '#ccac94', f: '#8a5a3e', t: '#2a6594' },
+  azul: { b: '#7fa9ca', p: '#fdf6ef', s: '#e9f3fa', d: '#4a2c20', a: '#7fa9ca', l: '#a3c2d9', f: '#8a5a3e', t: '#2a6594' },
   frambuesa: { b: '#ab3f5f', p: '#f6c3d6', s: '#ffedf8', d: '#ab3f5f', a: '#e7759c', l: '#eaa5bf' },
 };
 const tema = (t) => (choco ? { rosa: 'celeste', brote: 'leche', petalo: 'cacao' }[t] || t : t);
@@ -112,12 +113,22 @@ function lunares(t, alto, paso, radio, chico = 0) {
   }
   return `<svg class="lunares" viewBox="0 0 ${w} ${alto}" style="height:${alto}mm"><defs><circle id="${id}" r="${r}" fill="${c.p}"/><circle id="${id}b" r="${byn ? chico * 0.62 : chico}" fill="${c.q || c.p}"/></defs><rect width="${w}" height="${alto}" fill="${c.b}"/>${o}</svg>`;
 }
-// Título manuscrito: primero todo el borde blanco (en tres pasadas, para que no queden huecos en los puntos
-// de las íes) y encima la tinta, para que una línea no tape a la otra
-const letra = (lineas, k, c, medio = '') => [['#fff', 0.32], ['#fff', 0.2], ['#fff', 0.1], [c.t, 0.055]].map(([color, borde]) => lineas.map(([texto, x, y]) => `<text x="${x}" y="${y}" font-size="${k}" ${medio} fill="${color}" stroke="${color}" stroke-width="${k * borde}">${texto}</text>`).join('')).join('');
-const titulo = (p) => (choco ? `<svg class="letra" viewBox="0 0 10 10" style="width:10mm;height:10mm">${letra([[p.alterno || p.titulo, 3, 9]], 15.500, T[tema(p.t)])}</svg>` : p.titulo);
-// Cinta lisa con pespunte, de lado a lado
-const cinta = (t, y, alto) => `<div class="cinta" style="top:${y}mm;height:${alto}mm;background:${T[tema(t)].f}"></div>`;
+// Título manuscrito: contorno de color, borde blanco (en varias pasadas, para que no queden huecos en los puntos
+// de las íes) y encima la tinta. Cada capa se dibuja entera, para que una línea no tape a la otra
+const letra = (lineas, k, c) => [[c.f, 0.44], [c.f, 0.3], ['#fff', 0.29], ['#fff', 0.18], ['#fff', 0.1], [c.t, 0.055]].map(([color, borde]) => lineas.map(([texto, x, y]) => `<text x="${x}" y="${y}" font-size="${k}" text-anchor="middle" fill="${color}" stroke="${color}" stroke-width="${k * borde}">${texto}</text>`).join('')).join('');
+// En las páginas el título va centrado sobre el papel, con una sola hilera de lunares debajo para gastar poca tinta
+const titulo = (p) => {
+  if (!choco) return p.titulo;
+  const c = T[tema(p.t)];
+  return `<svg class="letra" viewBox="0 0 10 10" style="width:10mm;height:10mm">${letra([[p.alterno || p.titulo, 5, 9]], 17, c)}${rep(25, (i) => `<circle cx="${5 + (i - 12) * 7}" cy="24.500" r="${i % 2 ? 0.8 : 1.5}" fill="${i % 2 ? '#5b3826' : '#8ab4d5'}"/>`)}</svg>`;
+};
+// Estampilla: rectángulo con medios círculos recortados cada 8 mm. n y m son los recortes de cada lado
+function estampilla(n, m) {
+  const [paso, r, e] = [8, 2.500, 5.800];
+  const lado = (k, dx, dy) => `${rep(k, (i) => `l${dx * (i ? paso - 2 * r : e - r)} ${dy * (i ? paso - 2 * r : e - r)}a${r} ${r} 0 0 0 ${dx * 2 * r} ${dy * 2 * r}`)}l${dx * (e - r)} ${dy * (e - r)}`;
+  const [an, al] = [(n - 1) * paso + 2 * e, (m - 1) * paso + 2 * e];
+  return { an, al, d: `M0 0${lado(n, 1, 0)}${lado(m, 0, 1)}${lado(n, -1, 0)}${lado(m, 0, -1)}Z` };
+}
 const LAZO = '<svg viewBox="-10 -5.500 20 12.500" fill="none" stroke="var(--d)" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0C-3-3.800-8.500-4.200-8.500-.8S-3 2.600 0 0C3-3.800 8.500-4.200 8.500-.8S3 2.600 0 0ZM-.4.600C-1.500 3-3 4.600-5 5.600M.4.600C1.500 3 3 4.600 5 5.600"/></svg>';
 
 const datos = (...x) => `<div class="datos">${x.map((t) => `<span>${t}</span>`).join('')}</div>`;
@@ -127,12 +138,22 @@ const lineas = (n) => `<div class="lineas">${rep(n, '<i></i>')}</div>`;
 const caja = (t, cont, extra = '') => `<section class="caja" style="${extra}"><h2>${t}</h2>${cont}</section>`;
 const marcas = (lista) => `<div class="lineas">${lista.map((t) => `<div class="marca">${t}</div>`).join('')}</div>`;
 
-const portada = (t, paso, radio, chico) => ({ t, portada: true, html: lunares(t, h, paso, radio, chico)
-  + (choco ? `${cinta(t, h * 0.15, 92)}<h1><svg class="letra" viewBox="0 0 ${w} ${h}" style="width:${w}mm;height:${h}mm">${letra([['Planificador', w / 2, h * 0.15 + 41], ['de parciales', w / 2, h * 0.15 + 74]], 30, T[tema(t)], 'text-anchor="middle"')}</svg></h1>` : '')
-  + `<div class="placa">${LAZO}${choco ? '' : '<h1>Planificador de parciales</h1>'}${datos('Nombre')}${datos('Carrera')}${datos('Año', 'Cuatrimestre')}</div><p class="firma">@bluehour.study</p>` });
+const portada = (t, paso, radio, chico, pieza) => ({ t, portada: true, html: lunares(t, h, paso, radio, chico) + (choco ? PIEZAS[pieza](T[tema(t)])
+  : `<div class="placa">${LAZO}<h1>Planificador de parciales</h1>${datos('Nombre')}${datos('Carrera')}${datos('Año', 'Cuatrimestre')}</div>`) + '<p class="firma">@bluehour.study</p>' });
+// Portadas chocolate y azul: el título va sobre una blonda de papel o sobre una estampilla
+const sello = (n, m, y, dentro) => {
+  const { an, al, d } = estampilla(n, m);
+  return `<div class="sello" style="width:${an}mm;height:${al}mm;top:${y}mm"><svg viewBox="0 0 ${an} ${al}"><path d="${d}" fill="#fff"/></svg>${dentro}</div>`;
+};
+const TITULO = (k, c, y, salto) => `<svg class="letra" viewBox="0 0 10 10" style="width:10mm;height:10mm;position:absolute;left:50%;top:${y}mm;margin-left:-5mm">${letra([['Planificador', 5, 0], ['de parciales', 5, salto]], k, c)}</svg>`;
+const PIEZAS = {
+  blonda: (c) => `<svg class="blonda" viewBox="320 692 3040 2293" style="width:200mm;height:150.900mm;left:${w / 2 - 100}mm;top:${h * 0.09}mm"><ellipse cx="1840" cy="1838" rx="1400" ry="1030" fill="${c.b}"/><path d="${BLONDA}" fill="#fff" fill-rule="evenodd"/><ellipse cx="1840" cy="1840" rx="1085" ry="655" fill="none" stroke="${c.a}" stroke-width="20" stroke-dasharray="0.1 52" stroke-linecap="round"/></svg>${TITULO(25, c, h * 0.09 + 70, 28)}
+    ${sello(15, 6, h * 0.665, `${datos('Nombre')}${datos('Carrera')}${datos('Año', 'Cuatrimestre')}`)}`,
+  estampilla: (c) => sello(22, 21, h * 0.15, `${TITULO(25, c, 50, 28)}<div class="abajo">${LAZO}${datos('Nombre')}${datos('Carrera')}${datos('Año', 'Cuatrimestre')}</div>`),
+};
 
 const PAGINAS = [
-  ...(choco ? [portada('cacao', 24, 4.600), portada('celeste', 16, 2.4), portada('leche', 26, 5.200, 1.900), portada('azul', 12, 1.700)]
+  ...(choco ? [portada('cacao', 24, 4.600, 0, 'blonda'), portada('celeste', 16, 2.4, 0, 'estampilla'), portada('leche', 26, 5.200, 1.900, 'estampilla'), portada('azul', 12, 1.700, 0, 'blonda')]
     : [portada('rosa', 24, 5), portada('brote', 16, 2.4), portada('petalo', 30, 7.500, 2.6), portada('frambuesa', 12, 1.700)]),
   { id: 'parciales', t: 'rosa', titulo: 'Mis parciales', html: tabla([['Materia', 3.4], ['Fecha', 1.5], ['Hora', 1.2], ['Aula', 1.2], ['Nota', 1.1], ['Rendido', 1.3, 'o']], 14) },
   { id: 'cuenta', t: 'rosa', titulo: 'Cuenta atrás', html: `${datos('Materia', 'Fecha del parcial')}<p style="margin-bottom:5mm">Colorea un lunar por cada día que pasa.</p><div class="cuenta">${rep(30, (i) => `<b>${30 - i}</b>`)}</div>` },
@@ -161,5 +182,5 @@ css.textContent = `@page { size: ${W}mm ${H}mm; margin: 0 } .hoja { width: ${W}m
 document.head.append(css);
 document.body.className = `${byn ? 'byn' : ''} ${choco ? 'chocolate' : ''} ${hoja === 'goodnotes' ? 'tableta' : ''}`;
 document.body.innerHTML = PAGINAS.map((p) => `<section class="hoja" ${p.id ? `id="${p.id}"` : ''} style="${estilo(p.t)}"><div class="dentro${p.portada ? ' portada' : ''}">${p.portada ? p.html
-  : `${lunares(p.t, choco ? 38 : 32, choco ? 6 : 10.667, choco ? 1.150 : 1.900, choco ? 1.150 : 0)}${choco ? `<div class="cabecera">${cinta(p.t, 0, 30)}</div>` : ''}<header class="cabeza"><h1>${titulo(p)}</h1></header>${p.puntos ? punteado() : p.html}<p class="pie">@bluehour.study</p>${nav(p.id)}`}</div></section>`).join('');
+  : `${choco ? '' : lunares(p.t, 32, 10.667, 1.900)}<header class="cabeza"><h1>${titulo(p)}</h1></header>${p.puntos ? punteado() : p.html}<p class="pie">@bluehour.study</p>${nav(p.id)}`}</div></section>`).join('');
 </script></body></html>
