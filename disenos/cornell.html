@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Cuaderno Cornell</title>
+<!-- ?hoja=a4, carta, a5 o goodnotes. &color=byn para blanco y negro. Rayas finas y botones pequeños -->
+<style>
+@font-face { font-family: League; src: url(../assets/fonts/league-script-latin-400-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 400; src: url(../assets/fonts/poppins-latin-400-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 600; src: url(../assets/fonts/poppins-latin-600-normal.woff2); }
+* { box-sizing: border-box; margin: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.hoja { position: relative; overflow: hidden; break-after: page; background: #fff; }
+svg { display: block; }
+text { font-family: Poppins; font-size: 3.400px; }
+.n { font-weight: 600; }
+.t { font-family: League; stroke-linejoin: round; stroke-linecap: round; }
+</style></head><body><script>
+const q = new URLSearchParams(location.search);
+const hoja = q.get('hoja') || 'a4';
+const byn = q.get('color') === 'byn';
+// ancho, alto y escala: se dibuja a tamaño A4 o carta y luego se ajusta. En A5 el renglón se agranda para compensar
+const [W, H, E] = { a4: [210, 297, 1], carta: [215.9, 279.4, 1], a5: [148, 210, 0.7048], goodnotes: [180, 240, 0.87] }[hoja];
+const [w, h] = [W / E, H / E];
+const [RENGLON, PUNTO] = hoja === 'a5' ? [9.400, 7.100] : [7.500, 5];
+// f fondo, r raya, g grosor y s separación de las rayas, v tira de los botones, b botón, d tinta, l renglón
+const T = {
+  rosa: { f: '#f6c3d6', r: '#fff3f9', g: 1, s: 5, v: '#f6c3d6', b: '#ab3f5f', d: '#ab3f5f', l: '#efb6cb' },
+  brote: { f: '#ced9a8', r: '#fbfcf3', g: 0.45, s: 3, v: '#ced9a8', b: '#28401f', d: '#28401f', l: '#bccb95' },
+  petalo: { f: '#fff7fb', r: '#e7759c', g: 0.35, s: 4.500, v: '#fff7fb', b: '#e7759c', d: '#ab3f5f', l: '#efb6cb' },
+  celeste: { f: '#c5ddee', r: '#ffffff', g: 2.200, s: 4.400, v: '#c5ddee', b: '#5b3826', d: '#4a2c20', l: '#a3c2d9' },
+};
+const NEGRO = { f: '#ffffff', r: '#111111', v: '#ffffff', b: '#ffffff', d: '#111111', l: '#111111' };
+const tono = (t) => (byn ? { ...T[t], ...NEGRO, g: Math.min(T[t].g, 0.8) * 0.5 } : T[t]);
+const fino = byn ? 0.16 : 0.28;
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const linea = (x1, y1, x2, y2, c, g = fino, extra = '') => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${g}" fill="none" ${extra}/>`;
+const costura = 'stroke-dasharray="2 1.300" stroke-linecap="round"';
+const rayas = (c, x, y, an, al) => {
+  const n = Math.floor(an / c.s / 2);
+  return rep(n * 2 + 1, (i) => linea(x + an / 2 + (i - n) * c.s, y, x + an / 2 + (i - n) * c.s, y + al, c.r, c.g));
+};
+// Botón de cuatro agujeros
+const boton = (x, y, r, c) => {
+  const claro = byn ? '#111111' : '#ffffff';
+  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${c.b}" ${byn ? 'stroke="#111111" stroke-width=".35"' : ''}/><circle r="${r * 0.72}" fill="none" stroke="${claro}" stroke-width="${r * 0.07}" opacity="${byn ? 1 : 0.75}"/>${[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => `<circle cx="${a * r * 0.24}" cy="${b * r * 0.24}" r="${r * 0.13}" fill="${claro}"/>`).join('')}</g>`;
+};
+const campo = (t, x, y, hasta, c, k = 3.400) => `<text class="n" x="${x}" y="${y}" fill="${c.d}" style="font-size:${k}px">${t}</text>${linea(x + t.length * k * 0.62 + 3.500, y + 0.8, hasta, y + 0.8, c.l, byn ? 0.2 : 0.3)}`;
+const pie = (c) => `<text x="${w / 2}" y="${h - 7}" text-anchor="middle" fill="${c.d}" style="font-size:2.500px">@bluehour.study</text>`;
+const titulo = (t, x, y, k, c, medio = '') => `<text class="t" x="${x}" y="${y}" ${medio} fill="${c.d}" stroke="${c.d}" stroke-width="${k * 0.03}" style="font-size:${k}px">${t}</text>`;
+
+// Portada: tela a rayas, tira de botones al centro y una etiqueta blanca
+function portada(t) {
+  const c = tono(t);
+  const [an, al, y0] = [124, 84, h * 0.4 - 42];
+  const [x0, v, paso] = [w / 2 - an / 2, 9, 24];
+  const botones = [];
+  for (let y = y0 - 15; y > 4; y -= paso) botones.push(y);
+  for (let y = y0 + al + 15; y < h - 20; y += paso) botones.push(y);
+  return `<rect width="${w}" height="${h}" fill="${c.f}"/>${rayas(c, 0, 0, w, h)}
+    <rect x="${w / 2 - v}" width="${v * 2}" height="${h}" fill="${c.v}"/>${[-1, 1].map((l) => linea(w / 2 + l * v, 0, w / 2 + l * v, h, c.d, 0.25) + linea(w / 2 + l * (v - 1.600), 0, w / 2 + l * (v - 1.600), h, c.d, 0.3, costura)).join('')}
+    ${botones.map((y) => boton(w / 2, y, 3.400, c)).join('')}
+    <rect x="${x0}" y="${y0}" width="${an}" height="${al}" rx="2.500" fill="#fff" stroke="${c.d}" stroke-width="${byn || t === 'petalo' ? 0.35 : 0}"/><rect x="${x0 + 3}" y="${y0 + 3}" width="${an - 6}" height="${al - 6}" rx="1.500" fill="none" stroke="${c.d}" stroke-width=".3" ${costura}/>
+    ${titulo('Cuaderno', w / 2, y0 + 25, 20, c, 'text-anchor="middle"')}${titulo('Cornell', w / 2, y0 + 45, 20, c, 'text-anchor="middle"')}
+    ${campo('Nombre', x0 + 18, y0 + 62, x0 + an - 18, c)}${campo('Materia', x0 + 18, y0 + 72, x0 + an - 18, c)}
+    <rect x="${w / 2 - 17}" y="${h - 15.500}" width="34" height="7" rx="3.500" fill="#fff"/><text class="n" x="${w / 2}" y="${h - 10.900}" text-anchor="middle" fill="${c.d}" style="font-size:3px">@bluehour.study</text>`;
+}
+
+const [IZQ, DER] = hoja === 'goodnotes' ? [14, w - 14] : [20, w - 13];
+const FIN = h - 13;
+// Tira de rayas finas arriba, que es todo el color que lleva la hoja
+const tira = (c) => `${rayas({ ...c, r: byn ? '#111111' : c.l, g: byn ? 0.15 : 0.6, s: 3 }, 0, 0, w, 9)}${linea(0, 9, w, 9, byn ? c.d : c.l, byn ? 0.2 : 0.4)}`;
+function trama(tipo, x, y, x2, y2, c) {
+  let o = '';
+  if (tipo === 'renglones') for (let v = y + RENGLON; v < y2 - 1; v += RENGLON) o += linea(x, v, x2, v, c.l);
+  const n = Math.floor((x2 - x) / PUNTO);
+  const m = Math.floor((y2 - y) / PUNTO);
+  if (tipo === 'puntos') for (let i = 1; i <= n; i += 1) for (let j = 1; j < m; j += 1) o += `<circle cx="${x + i * PUNTO}" cy="${y + j * PUNTO}" r=".3" fill="${byn ? '#111111' : c.d}" opacity="${byn ? 1 : 0.6}"/>`;
+  if (tipo === 'cuadros') {
+    for (let i = 1; i <= n; i += 1) o += linea(x + i * PUNTO, y, x + i * PUNTO, y2, c.l, byn ? 0.1 : 0.2);
+    for (let j = 1; y + j * PUNTO < y2; j += 1) o += linea(x, y + j * PUNTO, x2, y + j * PUNTO, c.l, byn ? 0.1 : 0.2);
+  }
+  return o;
+}
+// Hoja Cornell: ideas clave, apuntes y resumen. La división es una costura con un botón en cada cruce
+function cornell(t, tipo) {
+  const c = tono(t);
+  const [y1, y2, x] = [35, FIN - 48, IZQ + 54];
+  const rot = (texto, a, b) => `<text class="n" x="${a}" y="${b}" fill="${c.d}">${texto}</text>`;
+  return `${tira(c)}${campo('Tema', IZQ, 22, IZQ + 108, c)}${campo('Fecha', IZQ + 114, 22, DER, c)}
+    ${rot('Ideas clave', IZQ, y1 - 3)}${rot('Apuntes', x + 7, y1 - 3)}${linea(IZQ, y1, DER, y1, c.d, 0.35)}
+    ${trama(tipo, x, y1, DER, y2, c)}
+    ${linea(x, y1, x, y2, c.d, 0.4, costura)}${linea(IZQ, y2, DER, y2, c.d, 0.4, costura)}
+    ${rot('Resumen', IZQ, y2 + 7)}${rep(Math.floor(38 / RENGLON), (i) => linea(IZQ, y2 + 8 + (i + 1) * RENGLON, DER, y2 + 8 + (i + 1) * RENGLON, c.l))}
+    ${boton(x, y1, 2.600, c)}${boton(x, y2, 2.600, c)}${pie(c)}`;
+}
+const cabeza = (texto, c) => `${tira(c)}${titulo(texto, IZQ, 28, 13, c)}${boton(DER - 3, 24, 2.600, c)}`;
+function entera(t, tipo, texto) {
+  const c = tono(t);
+  return `${cabeza(texto, c)}${linea(IZQ, 35, DER, 35, c.d, 0.35)}${trama(tipo, IZQ - (tipo === 'puntos' ? PUNTO : 0), 35, DER, FIN, c)}${pie(c)}`;
+}
+function indice() {
+  const c = tono('rosa');
+  const [y1, f] = [44, 22];
+  const alto = (FIN - y1) / f;
+  const cols = [DER - 58, DER - 24];
+  return `${cabeza('Mis apuntes', c)}${[['Tema', IZQ], ['Fecha', cols[0] + 3], ['Repasado', cols[1] + 3]].map(([a, x]) => `<text class="n" x="${x}" y="${y1 - 3}" fill="${c.d}">${a}</text>`).join('')}${linea(IZQ, y1, DER, y1, c.d, 0.35)}
+    ${rep(f, (i) => linea(IZQ, y1 + (i + 1) * alto, DER, y1 + (i + 1) * alto, c.l) + `<circle cx="${(cols[1] + DER) / 2}" cy="${y1 + (i + 0.5) * alto}" r="2.100" fill="none" stroke="${c.d}" stroke-width=".3"/>`)}${cols.map((x) => linea(x, y1, x, FIN, c.l)).join('')}${pie(c)}`;
+}
+// El método en cinco pasos, sobre una hoja Cornell en miniatura
+function metodo() {
+  const c = tono('brote');
+  const pasos = [['Anota', 'En clase, escribe en Apuntes lo importante. Frases cortas.'], ['Pregunta', 'Al terminar, pon en Ideas clave una palabra o pregunta por tema.'], ['Recita', 'Tapa los apuntes y responde en voz alta con las ideas clave.'], ['Resume', 'Cierra la hoja con dos o tres frases tuyas en Resumen.'], ['Repasa', 'Vuelve unos minutos cada semana, antes de estudiar algo nuevo.']];
+  const [mx, my, ma, ml] = [w / 2 - 38, 46, 76, 92];
+  const sitio = (n, x, y) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="${c.d}" stroke-width=".35"/><text class="n" x="${x}" y="${y + 1.250}" text-anchor="middle" fill="${c.d}">${n}</text>`;
+  const p0 = my + ml + 19;
+  const alto = Math.min(22, (FIN - p0) / 5);
+  return `${cabeza('Cómo usar el método', c)}<rect x="${mx}" y="${my}" width="${ma}" height="${ml}" rx="1.500" fill="none" stroke="${c.d}" stroke-width=".35"/>${linea(mx + 24, my + 10, mx + 24, my + 70, c.d, 0.35, costura)}${linea(mx, my + 10, mx + ma, my + 10, c.d)}${linea(mx, my + 70, mx + ma, my + 70, c.d, 0.35, costura)}
+    ${rep(8, (i) => linea(mx + 28, my + 17 + i * 6.500, mx + ma - 4, my + 17 + i * 6.500, c.l))}${rep(2, (i) => linea(mx + 4, my + 78 + i * 6.500, mx + ma - 4, my + 78 + i * 6.500, c.l))}
+    ${sitio(1, mx + 50, my + 40)}${sitio(2, mx + 12, my + 33)}${sitio(3, mx + 12, my + 50)}${sitio(4, mx + 38, my + 81)}
+    ${pasos.map(([a, b], i) => `${sitio(i + 1, IZQ + 5, p0 + i * alto)}<text class="n" x="${IZQ + 16}" y="${p0 + i * alto - 1}" fill="${c.d}" style="font-size:4px">${a}</text><text x="${IZQ + 16}" y="${p0 + i * alto + 5}" fill="${c.d}" style="font-size:3.800px">${b}</text>`).join('')}${pie(c)}`;
+}
+const PAGINAS = [...Object.keys(T).map(portada), metodo(), indice(),
+  ...['rosa', 'brote'].flatMap((t) => ['renglones', 'puntos', 'cuadros', 'lisa'].map((x) => cornell(t, x))), entera('petalo', 'renglones', 'Notas'), entera('celeste', 'puntos', 'Mis ideas')];
+document.head.insertAdjacentHTML('beforeend', `<style>@page { size: ${W}mm ${H}mm; margin: 0 } .hoja, svg { width: ${W}mm; height: ${H - 0.05}mm }</style>`);
+document.body.innerHTML = PAGINAS.map((p) => `<section class="hoja"><svg viewBox="0 0 ${w} ${h}">${p}</svg></section>`).join('');
+</script></body></html>
