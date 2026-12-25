@@ -29,7 +29,7 @@ if (!p) {
         </div>
       </div>
     </div>`;
-  activarOpciones(p, $('#ficha'), $('#detalle-formato'), $('#descarga'));
+  activarOpciones(p, $('#ficha'), $('#detalle-formato'), $('#descarga'), $('.foto img', $('#ficha')));
   const otras = plantillas.filter((x) => x !== p).sort((a, b) => (b.categoria === p.categoria) - (a.categoria === p.categoria));
   $('#lista').innerHTML = otras.slice(0, 3).map(tarjeta).join('');
 }

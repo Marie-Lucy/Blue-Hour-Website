@@ -2,6 +2,7 @@
 // Para activar una descarga, pon el archivo en /descargas y escribe su ruta en
 // "archivos", por ejemplo: archivos: { a4: 'descargas/parciales-a4.pdf' }.
 // Si hay una versión en blanco y negro, sus rutas van en "archivosNegro".
+// Si hay más versiones, van en "versiones": la primera usa "archivos" y las demás llevan los suyos.
 // Notion no usa archivo, sino el enlace para duplicar la página.
 
 export const CATEGORIAS = {
@@ -27,7 +28,7 @@ export const HOJAS = { punteado: 'Punteada', cuadricula: 'Cuadrícula', recortab
 
 const foto = (n) => `assets/img/plantillas/${n}.webp`;
 
-const pdf = (n) => Object.fromEntries(['a4', 'carta', 'goodnotes'].map((f) => [f, `descargas/${n}-${f}.pdf`]));
+const pdf = (n, ...mas) => Object.fromEntries(['a4', 'carta', 'goodnotes', ...mas].map((f) => [f, `descargas/${n}-${f}.pdf`]));
 const USOS_TARJETAS = {
   a4: 'Cuatro tarjetas por hoja, con marcas de corte. Imprime al 100 %.',
   carta: 'Cuatro tarjetas por hoja, con marcas de corte. Imprime al 100 %.',
@@ -50,10 +51,16 @@ export const PLANTILLAS = [
     incluye: ['Orquídea rosa, lirio y orquídea azul', 'Cada flor en 4 colores', 'Versión en blanco y negro para gastar menos tinta', 'Miden 12,7 × 7,6 cm'],
   },
   {
-    slug: 'planificador-de-parciales', titulo: 'Planificador de parciales y exámenes', categoria: 'estudio', paginas: 18,
-    formatos: ['a4', 'a5', 'goodnotes', 'notion'], hoja: 'tablas', foto: foto('parciales'), archivos: {},
-    desc: 'Cronograma por materia, fechas de parciales, control de lecturas y registro de notas.',
-    incluye: ['Calendario mensual y cuenta atrás de parciales', 'Temario por materia, con lo leído y lo resumido', 'Registro de notas, trabajos prácticos y recuperatorios', '4 portadas botánicas para elegir'],
+    slug: 'planificador-de-parciales', titulo: 'Planificador de parciales y exámenes', categoria: 'estudio', paginas: 16,
+    formatos: ['a4', 'a5', 'carta', 'goodnotes'], hoja: 'tablas', foto: foto('parciales'), archivos: pdf('planificador-de-parciales', 'a5'),
+    usos: { goodnotes: 'Con pestañas al costado que llevan a cada sección. Se importa en GoodNotes, Notability o Samsung Notes.' },
+    versiones: [
+      { id: 'rosa', nombre: 'Rosa y verde', foto: foto('parciales-rosa') },
+      { id: 'chocolate', nombre: 'Chocolate y azul', foto: foto('parciales-chocolate'), archivos: pdf('planificador-de-parciales-chocolate-y-azul', 'a5') },
+      { id: 'negro', nombre: 'Blanco y negro', foto: foto('parciales-negro'), archivos: pdf('planificador-de-parciales-blanco-y-negro', 'a5') },
+    ],
+    desc: 'Tus fechas, el temario y las notas de cada materia, con lunares y páginas limpias para escribir.',
+    incluye: ['4 portadas con lunares para elegir y 12 páginas', 'Fechas de parciales, mes y cuenta atrás de 30 días', 'Temario con tres repasos y control de lecturas', 'Semana y día de estudio', 'Entregas y notas, con recuperatorios', 'Sin fechas, para usarlo cualquier año'],
   },
   {
     slug: 'organizador-de-trabajo', titulo: 'Organizador de trabajo y proyectos', categoria: 'trabajo', paginas: 24,

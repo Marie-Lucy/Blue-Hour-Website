@@ -125,7 +125,7 @@ function abrir(p) {
         <div class="acciones"><span data-descarga></span>${botonGuardar(p, true)}</div>
       </div>
     </div>`;
-  activarOpciones(p, ficha, $('[data-detalle]', ficha), $('[data-descarga]', ficha));
+  activarOpciones(p, ficha, $('[data-detalle]', ficha), $('[data-descarga]', ficha), $('.lado img', ficha));
   window.lenis?.stop();
   document.documentElement.style.overflow = 'hidden';
   ficha.showModal();

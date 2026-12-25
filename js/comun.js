@@ -29,15 +29,18 @@ export function descarga(p, formato, clase = 'boton') {
   return `<a class="${clase}" href="${esc(href)}" download="${esc(a.name || String(a).split('/').pop())}">Descargar ${FORMATOS[formato].nombre}</a>`;
 }
 
-// Formato y, si la plantilla la tiene, versión en blanco y negro. Pinta el detalle y el botón de descarga
+// Versiones para elegir. La primera siempre usa los archivos principales de la plantilla
+const versionesDe = (p) => p.versiones || (p.archivosNegro ? [{ id: 'color', nombre: 'A color' }, { id: 'negro', nombre: 'Blanco y negro', archivos: p.archivosNegro }] : []);
+// Formato y, si la plantilla tiene varias, versión. Pinta el detalle, el botón de descarga y la foto de la versión
 export const opciones = (p, elegido = p.formatos[0]) => `<fieldset class="opciones"><legend>Elige el formato</legend>${p.formatos.map((f) => `<label><input type="radio" name="formato-ficha" value="${f}" ${f === elegido ? 'checked' : ''}><span>${FORMATOS[f].nombre}</span></label>`).join('')}</fieldset>
-  ${p.archivosNegro ? '<fieldset class="opciones"><legend>Elige la versión</legend><label><input type="radio" name="version-ficha" value="color" checked><span>A color</span></label><label><input type="radio" name="version-ficha" value="negro"><span>Blanco y negro</span></label></fieldset>' : ''}`;
-export function activarOpciones(p, raiz, detalle, boton) {
-  const pintar = () => {
+  ${versionesDe(p).length ? `<fieldset class="opciones"><legend>Elige la versión</legend>${versionesDe(p).map((v, i) => `<label><input type="radio" name="version-ficha" value="${esc(v.id)}" ${i ? '' : 'checked'}><span>${esc(v.nombre)}</span></label>`).join('')}</fieldset>` : ''}`;
+export function activarOpciones(p, raiz, detalle, boton, imagen) {
+  const pintar = (e) => {
     const f = $('[name=formato-ficha]:checked', raiz).value;
-    const negro = $('[name=version-ficha]:checked', raiz)?.value === 'negro';
+    const version = versionesDe(p).find((v) => v.id === $('[name=version-ficha]:checked', raiz)?.value);
     detalle.innerHTML = `<strong>${FORMATOS[f].medida}.</strong> ${esc(p.usos?.[f] || FORMATOS[f].uso)}`;
-    boton.innerHTML = descarga(negro ? { ...p, archivos: p.archivosNegro } : p, f);
+    boton.innerHTML = descarga(version?.archivos ? { ...p, archivos: version.archivos } : p, f);
+    if (e?.target.name === 'version-ficha' && version.foto) imagen.src = version.foto;
   };
   $$('.opciones', raiz).forEach((o) => o.addEventListener('change', pintar));
   pintar();
