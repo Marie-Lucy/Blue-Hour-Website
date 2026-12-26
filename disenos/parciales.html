@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Planificador de parciales</title>
 <!-- ?hoja=a4, carta, a5 o goodnotes (con pestañas que llevan a cada página). &color=byn para blanco y negro
-     o &color=chocolate para chocolates y azules, con los títulos manuscritos y borde blanco -->
+     o &color=chocolate para chocolates y azules, con los títulos manuscritos y borde blanco.
+     &parte=portadas para el extra de portadas; sin eso salen solo las páginas -->
 <style>
 @font-face { font-family: Elsie; font-weight: 900; src: url(../assets/fonts/elsie-swash-caps-latin-900-normal.woff2); }
 @font-face { font-family: Poppins; font-weight: 400; src: url(../assets/fonts/poppins-latin-400-normal.woff2); }
@@ -205,7 +206,7 @@ const css = document.createElement('style');
 css.textContent = `@page { size: ${W}mm ${H}mm; margin: 0 } .hoja { width: ${W}mm; height: ${H - 0.05}mm } .dentro { width: ${w}mm; height: ${h}mm; zoom: ${E} }`;
 document.head.append(css);
 document.body.className = `${byn ? 'byn' : ''} ${nuevo ? 'nuevo' : ''} ${hoja === 'goodnotes' ? 'tableta' : ''}`;
-document.body.innerHTML = PAGINAS.map((p) => `<section class="hoja" ${p.id ? `id="${p.id}"` : ''} style="${estilo(p.t)}"><div class="dentro${p.portada ? ' portada' : ''}">${p.portada ? p.html
+document.body.innerHTML = PAGINAS.filter((p) => !!p.portada === (q.get('parte') === 'portadas')).map((p) => `<section class="hoja" ${p.id ? `id="${p.id}"` : ''} style="${estilo(p.t)}"><div class="dentro${p.portada ? ' portada' : ''}">${p.portada ? p.html
   : `${nuevo ? '' : lunares(p.t, 32, 10.667, 1.900)}<header class="cabeza"><h1>${titulo(p)}</h1></header>${p.puntos ? punteado() : p.html}<p class="pie">@bluehour.study</p>${nav(p.id)}`}</div></section>`).join('');
 // Un destello grande y uno chico a cada lado del título, medidos según el largo de la palabra
 if (nuevo) document.fonts.load('17px League').then(() => document.querySelectorAll('.cabeza .letra').forEach((e) => {

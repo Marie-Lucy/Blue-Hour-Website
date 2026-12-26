@@ -52,16 +52,17 @@ export const PLANTILLAS = [
     incluye: ['Orquídea rosa, lirio y orquídea azul', 'Cada flor en 4 colores', 'Versión en blanco y negro para gastar menos tinta', 'Miden 12,7 × 7,6 cm'],
   },
   {
-    slug: 'planificador-de-parciales', titulo: 'Planificador de parciales y exámenes', categoria: 'estudio', paginas: 16,
+    slug: 'planificador-de-parciales', titulo: 'Planificador de parciales y exámenes', categoria: 'estudio', paginas: 12,
     formatos: ['a4', 'a5', 'carta', 'goodnotes'], hoja: 'tablas', foto: foto('parciales'), archivos: pdf('planificador-de-parciales', 'a5'),
+    extra: { nombre: '4 portadas con lunares', archivos: pdf('planificador-de-parciales-portadas', 'a5') },
     usos: { goodnotes: 'Con pestañas al costado que llevan a cada sección. Se importa en GoodNotes, Notability o Samsung Notes.' },
     versiones: [
       { id: 'rosa', nombre: 'Rosa y verde', foto: foto('parciales-rosa') },
-      { id: 'chocolate', nombre: 'Chocolate y azul', foto: foto('parciales-chocolate'), archivos: pdf('planificador-de-parciales-chocolate-y-azul', 'a5') },
-      { id: 'negro', nombre: 'Blanco y negro', foto: foto('parciales-negro'), archivos: pdf('planificador-de-parciales-blanco-y-negro', 'a5') },
+      { id: 'chocolate', nombre: 'Chocolate y azul', foto: foto('parciales-chocolate'), archivos: pdf('planificador-de-parciales-chocolate-y-azul', 'a5'), extra: pdf('planificador-de-parciales-portadas-chocolate-y-azul', 'a5') },
+      { id: 'negro', nombre: 'Blanco y negro', foto: foto('parciales-negro'), archivos: pdf('planificador-de-parciales-blanco-y-negro', 'a5'), extra: pdf('planificador-de-parciales-portadas-blanco-y-negro', 'a5') },
     ],
-    desc: 'Tus fechas, el temario y las notas de cada materia, con lunares y páginas limpias para escribir.',
-    incluye: ['4 portadas con lunares para elegir y 12 páginas', 'Fechas de parciales, mes y cuenta atrás de 30 días', 'Temario con tres repasos y control de lecturas', 'Semana y día de estudio', 'Entregas y notas, con recuperatorios', 'Sin fechas, para usarlo cualquier año'],
+    desc: 'Tus fechas, el temario y las notas de cada materia, en páginas limpias para escribir.',
+    incluye: ['Fechas de parciales, mes y cuenta atrás de 30 días', 'Temario con tres repasos y control de lecturas', 'Semana y día de estudio', 'Entregas y notas, con recuperatorios', 'Sin fechas, para usarlo cualquier año'],
   },
   {
     slug: 'organizador-de-trabajo', titulo: 'Organizador de trabajo y proyectos', categoria: 'trabajo', paginas: 24,
