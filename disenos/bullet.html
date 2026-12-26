@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Bullet journal</title>
+<!-- ?hoja=a5, a4, carta o goodnotes (con pestañas). &color=chocolate o byn. &parte=portadas para el extra. Vichy, lacitos y dibujos para colorear -->
+<style>
+@font-face { font-family: Meow; src: url(../assets/fonts/meow-script-latin-400-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 400; src: url(../assets/fonts/poppins-latin-400-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 600; src: url(../assets/fonts/poppins-latin-600-normal.woff2); }
+* { box-sizing: border-box; margin: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.hoja { position: relative; overflow: hidden; break-after: page; background: #fff; }
+svg { display: block; }
+text { font-family: Poppins; font-size: 3.400px; }
+.n { font-weight: 600; }
+.t { font-family: Meow; stroke-linejoin: round; }
+nav { position: absolute; top: 34mm; right: 0; display: grid; gap: 2mm; }
+nav a { display: grid; place-items: center; width: 7.500mm; height: 25mm; border: .3mm solid var(--d); border-right: 0; border-radius: 2.500mm 0 0 2.500mm; background: #fff; color: var(--d); font: 600 2.700mm Poppins; text-decoration: none; writing-mode: vertical-rl; }
+nav a.aqui { background: var(--d); color: #fff; }
+</style></head><body><script>
+const q = new URLSearchParams(location.search);
+const hoja = q.get('hoja') || 'a5';
+const color = q.get('color');
+const byn = color === 'byn';
+// ancho, alto y escala: se dibuja a tamaño A4 o carta y luego se ajusta
+const [W, H, E] = { a4: [210, 297, 1], carta: [215.9, 279.4, 1], a5: [148, 210, 0.7048], goodnotes: [180, 240, 0.87] }[hoja];
+const [w, h] = [W / E, H / E];
+// b fondo del vichy, m y o sus dos tonos, d tinta, a dibujos para colorear, l líneas
+const GAMAS = {
+  color: { uno: { b: '#fff6fb', m: '#fad9e6', o: '#f2a9c4', d: '#ab3f5f', a: '#e7759c', l: '#efb6cb' }, dos: { b: '#fbfcf3', m: '#e3ebc8', o: '#b9c78a', d: '#28401f', a: '#8f9b52', l: '#bccb95' } },
+  chocolate: { uno: { b: '#ffffff', m: '#dcebf6', o: '#a3c8e2', d: '#4a2c20', a: '#5f97c0', l: '#a3c2d9' }, dos: { b: '#fdf8f1', m: '#ecdccb', o: '#c4a188', d: '#4a2c20', a: '#a87a5b', l: '#d3b9a5' } },
+  byn: { uno: { b: '#ffffff', m: '#dddddd', o: '#9a9a9a', d: '#111111', a: '#111111', l: '#111111' }, dos: { b: '#ffffff', m: '#dddddd', o: '#9a9a9a', d: '#111111', a: '#111111', l: '#111111' } },
+};
+const G = GAMAS[color] || GAMAS.color;
+const fino = byn ? 0.16 : 0.28;
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const linea = (x1, y1, x2, y2, c, g = fino) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${g}" fill="none"/>`;
+const marco = (x, y, an, al, c, r = 2.500) => `<rect x="${x}" y="${y}" width="${an}" height="${al}" rx="${r}" fill="none" stroke="${c.l}" stroke-width="${byn ? 0.2 : 0.35}"/>`;
+const txt = (t, x, y, c, k = 3.400, medio = '', n = 'n') => `<text class="${n}" x="${x}" y="${y}" fill="${c.d}" ${medio ? 'text-anchor="middle"' : ''} style="font-size:${k}px">${t}</text>`;
+const renglones = (x, y, x2, y2, c, paso = 8) => rep(Math.floor((y2 - y) / paso + 0.01), (i) => linea(x, y + (i + 1) * paso, x2, y + (i + 1) * paso, c.l));
+const casilla = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c.a}" stroke-width="${byn ? 0.2 : 0.3}"/>`;
+// Cuadritos: franjas en un tono y el cruce en otro más fuerte, sin transparencias
+function vichy(c, an, al, s) {
+  const x0 = (an / 2 - s / 2) % (s * 2) - s * 2;
+  const [n, m] = [Math.ceil(an / s / 2) + 2, Math.ceil(al / s / 2) + 1];
+  return `<rect width="${an}" height="${al}" fill="${c.b}"/>${rep(n, (i) => `<rect x="${x0 + i * s * 2}" width="${s}" height="${al}" fill="${c.m}"/>`)}${rep(m, (j) => `<rect y="${j * s * 2}" width="${an}" height="${Math.min(s, Math.max(0, al - j * s * 2))}" fill="${c.m}"/>`)}
+    ${rep(m, (j) => rep(n, (i) => `<rect x="${x0 + i * s * 2}" y="${j * s * 2}" width="${s}" height="${Math.min(s, Math.max(0, al - j * s * 2))}" fill="${c.o}"/>`))}`;
+}
+// Lacito. e es la escala: a 1 mide unos 11 mm de ancho
+const lazo = (x, y, e, c, relleno = 'none', g = 0.35) => `<g transform="translate(${x} ${y}) scale(${e})" fill="${relleno}" stroke="${c.d}" stroke-width="${g / e}" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-.6 .7C-1.600 2.600-2.600 4-4.200 5.200L-2.700 5.300L-2.500 6.500C-1.200 5-.2 3-.1 1M.6 .7C1.600 2.600 2.600 4 4.200 5.200L2.700 5.300L2.500 6.500C1.200 5 .2 3 .1 1"/>
+  <path d="M-.7-.3C-2.300-2.600-5.300-3.300-5.600-1.900C-5.900-.6-5.800 .9-5.300 1.700C-4.500 2.800-2-.1-.7 .5ZM.7-.3C2.300-2.600 5.300-3.300 5.600-1.900C5.900-.6 5.800 .9 5.300 1.700C4.500 2.800 2-.1 .7 .5Z"/>
+  <path d="M-1-.1C-2.200-.9-3.200-1.200-4-1M1-.1C2.200-.9 3.200-1.200 4-1" fill="none"/><rect x="-1.100" y="-1" width="2.200" height="2.200" rx=".9"/></g>`;
+const trazo = (c) => `fill="#fff" stroke="${c.a}" stroke-width="${byn ? 0.25 : 0.35}" stroke-linejoin="round"`;
+// Flor de cinco pétalos, luna y gota para colorear
+const flor = (x, y, r, c, n) => `<g transform="translate(${x} ${y})">${rep(5, (i) => `<path transform="rotate(${i * 72})" d="M0 ${-r * 0.2}C${-r * 0.62} ${-r * 0.5} ${-r * 0.5} ${-r * 1.050} 0 ${-r}C${r * 0.5} ${-r * 1.050} ${r * 0.62} ${-r * 0.5} 0 ${-r * 0.2}" ${trazo(c)}/>`)}<circle r="${r * 0.3}" ${trazo(c)}/></g>${txt(n, x, y + 1, c, 2.800, 1)}`;
+const luna = (x, y, r, c) => `<path transform="translate(${x} ${y})" d="M${r * 0.35} ${-r * 0.94}A${r} ${r} 0 1 0 ${r * 0.94} ${r * 0.35}A${r * 0.9} ${r * 0.9} 0 0 1 ${r * 0.35} ${-r * 0.94}Z" ${trazo(c)}/>`;
+const gota = (x, y, r, c) => `<path transform="translate(${x} ${y})" d="M0 ${-r}C${r * 0.35} ${-r * 0.35} ${r * 0.72} 0 ${r * 0.72} ${r * 0.35}A${r * 0.72} ${r * 0.72} 0 0 1 ${-r * 0.72} ${r * 0.35}C${-r * 0.72} 0 ${-r * 0.35} ${-r * 0.35} 0 ${-r}Z" ${trazo(c)}/>`;
+const corazon = (x, y, r, c) => `<path transform="translate(${x} ${y}) scale(${r})" d="M0 .85C-1.300-.05-1-.85-.5-.85C-.2-.85 0-.6 0-.4C0-.6 .2-.85 .5-.85C1-.85 1.300-.05 0 .85Z" fill="#fff" stroke="${c.a}" stroke-width="${(byn ? 0.25 : 0.35) / r}"/>`;
+
+const [I, D, Y, F] = [18, w - 18, 50, h - 14];
+const an = D - I;
+const caja = (t, x, y, a, al, c, paso = 8) => `${marco(x, y, a, al, c)}${txt(t, x + 4, y + 6.500, c)}${paso ? renglones(x + 4, y + 8, x + a - 4, y + al - 2, c, paso) : ''}`;
+const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const campo = (t, x, y, x2, c) => `${txt(t, x, y, c)}${linea(x + t.length * 2.100 + 3, y + 0.8, x2, y + 0.8, c.l)}`;
+// Un dibujo por día en filas de siete, como en un calendario
+function porDia(dibujo, c, y, al, r) {
+  const [cx, cy] = [an / 7, al / 5];
+  return rep(31, (i) => dibujo(I + cx * (i % 7 + 0.5) + (i > 27 ? cx * 2 : 0), y + cy * (Math.floor(i / 7) + 0.5), r, c, i + 1));
+}
+const clave = (nombres, y, c, dibujo) => { const p = (an - 6) / nombres.length; return nombres.map((t, i) => `${dibujo(I + p * i + 4, y, c)}${t ? txt(t, I + p * i + 9, y + 1.200, c, 3.200, '', '') : linea(I + p * i + 9, y + 1.500, I + p * (i + 1) - 4, y + 1.500, c.l)}`).join(''); };
+
+const PAG = [
+  { id: 'indice', t: 'uno', n: 'Índice y claves', f: (c) => {
+    const claves = [['Tarea', '•'], ['Hecha', '×'], ['Para otro día', '›'], ['Evento', '○'], ['Nota', '–'], ['Importante', '*']];
+    const y = F - 40;
+    const filas = Math.floor((y - 12 - Y - 6) / 9);
+    return `${txt('Tema', I, Y, c)}${txt('Página', D - 13, Y, c)}${rep(filas + 1, (i) => linea(I, Y + 3 + i * 9, D, Y + 3 + i * 9, i ? c.l : c.d))}${linea(D - 17, Y + 3, D - 17, Y + 3 + filas * 9, c.l)}
+      ${marco(I, y, an, 40, c)}${txt('Mis claves', I + 6, y + 8.500, c, 3.800)}${claves.map(([t, s], i) => txt(s, I + 9 + (i % 3) * an / 3, y + 20 + Math.floor(i / 3) * 11, c, 6, 1) + txt(t, I + 15 + (i % 3) * an / 3, y + 19 + Math.floor(i / 3) * 11, c, 3.400, '', '')).join('')}`;
+  } },
+  { id: 'ano', t: 'dos', n: 'Mi año', f: (c) => { const [a, al] = [(an - 8) / 3, (F - Y + 4 - 12) / 4]; return MESES.map((m, i) => caja(m, I + (i % 3) * (a + 4), Y - 4 + Math.floor(i / 3) * (al + 4), a, al, c)).join(''); } },
+  { id: 'mes', t: 'uno', n: 'Mi mes', f: (c) => {
+    const [a, y, al] = [an / 7, Y + 14, (F - 38 - Y - 14) / 6];
+    return `${campo('Mes', I, Y, I + an * 0.55, c)}${campo('Año', I + an * 0.6, Y, D, c)}${DIAS.map((d, i) => txt(d.slice(0, 3), I + a * (i + 0.5), y - 3, c, 3.200, 1)).join('')}
+      ${rep(7, (j) => linea(I, y + j * al, D, y + j * al, c.l))}${rep(8, (i) => linea(I + i * a, y, I + i * a, y + al * 6, c.l))}${rep(42, (i) => casilla(I + a * (i % 7) + a - 4, y + al * Math.floor(i / 7) + 4, 2.400, c))}
+      ${caja('Para recordar', I, F - 32, an, 32, c, 7)}`;
+  } },
+  { id: 'semana', t: 'dos', n: 'Mi semana', f: (c) => { const [a, al] = [(an - 5) / 2, (F - Y - 6 - 12) / 4]; return `${campo('Semana del', I, Y, I + an * 0.6, c)}${[...DIAS, 'Cosas lindas'].map((d, i) => { const [x, y] = [I + (i % 2) * (a + 5), Y + 6 + Math.floor(i / 2) * (al + 4)]; return caja(d, x, y, a, al, c) + (i === 7 ? corazon(x + a - 6, y + 5.500, 1.900, c) : ''); }).join('')}`; } },
+  { id: 'dia', t: 'uno', n: 'Mi día', f: (c) => {
+    const [a, b, y] = [an * 0.55, an * 0.45 - 5, Y + 6];
+    const [al, x] = [F - y, I + an * 0.55 + 5];
+    const [n, p] = [Math.floor((al - 13) / 9.500), (al - 13) / Math.floor((al - 13) / 9.500)];
+    const t = (al - 10) / 3;
+    return `${campo('Fecha', I, Y, I + an * 0.5, c)}${caja('Lo de hoy', I, y, a, al, c, 0)}${rep(n, (i) => casilla(I + 7, y + 8 + p * (i + 0.6), 1.900, c) + linea(I + 12, y + 8 + p * (i + 0.6) + 2, I + a - 4, y + 8 + p * (i + 0.6) + 2, c.l))}
+      ${['Lo más importante', 'Hoy me hizo bien', 'Mañana'].map((s, i) => caja(s, x, y + i * (t + 5), b, t, c)).join('')}`;
+  } },
+  { id: 'habitos', t: 'dos', n: 'Mis hábitos', f: (c) => {
+    const [n, k, y, x] = [31, 10, Y + 27, I + 13];
+    const [al, a] = [(F - y) / n, (D - I - 13) / 10];
+    return `${campo('Mes', I, Y, I + an * 0.5, c)}${txt('Escribe un hábito arriba de cada columna', D, Y, c, 2.900, '', '').replace('<text', '<text text-anchor="end"')}
+      ${rep(k + 1, (i) => linea(x + i * a, y - 22, x + i * a, F, c.l))}${linea(I, y - 22, D, y - 22, c.l)}${rep(n + 1, (j) => linea(I, y + j * al, D, y + j * al, c.l, j % 7 ? fino * 0.7 : fino))}
+      ${rep(n, (j) => txt(j + 1, I + 6, y + (j + 0.5) * al + 1.100, c, 3, 1) + rep(k, (i) => casilla(x + (i + 0.5) * a, y + (j + 0.5) * al, Math.min(2, al * 0.34), c)))}`;
+  } },
+  { id: 'animo', t: 'uno', n: 'Mi ánimo', f: (c) => `${campo('Mes', I, Y, I + an * 0.4, c)}${txt('Colorea una flor cada día', D, Y, c, 2.900, '', '').replace('<text', '<text text-anchor="end"')}${porDia(flor, c, Y + 5, F - Y - 32, 10.500)}
+    ${marco(I, F - 22, an, 22, c)}${txt('Mis colores', I + 4, F - 14.500, c)}<g transform="translate(4 0)">${clave(['Feliz', 'En calma', 'Normal', 'Con sueño', 'Triste', ''], F - 6.500, c, (x, y) => casilla(x, y, 2.600, c))}</g>` },
+  { id: 'sueno', t: 'dos', n: 'Mi sueño', f: (c) => {
+    const [y, x] = [Y + 12, I + 13];
+    const [al, a] = [(F - y) / 31, (D - I - 13) / 10];
+    return `${campo('Mes', I, Y, I + an * 0.4, c)}${txt('Colorea una luna por cada hora dormida', D, Y, c, 2.900, '', '').replace('<text', '<text text-anchor="end"')}${rep(10, (i) => txt(i + 1, x + (i + 0.5) * a, y - 2.500, c, 3, 1))}
+      ${rep(32, (j) => linea(I, y + j * al, D, y + j * al, c.l, j % 7 ? fino * 0.7 : fino))}${rep(31, (j) => txt(j + 1, I + 6, y + (j + 0.5) * al + 1.100, c, 3, 1) + rep(10, (i) => luna(x + (i + 0.5) * a, y + (j + 0.5) * al, Math.min(2.200, al * 0.36), c)))}`;
+  } },
+  { id: 'agua', t: 'uno', n: 'Agua del mes', f: (c) => {
+    const [y, x] = [Y + 12, I + 13];
+    const [al, a] = [(F - y) / 31, (D - I - 13) / 8];
+    return `${campo('Mes', I, Y, I + an * 0.4, c)}${txt('Colorea una gota por cada vaso', D, Y, c, 2.900, '', '').replace('<text', '<text text-anchor="end"')}${rep(8, (i) => txt(i + 1, x + (i + 0.5) * a, y - 2.500, c, 3, 1))}
+      ${rep(32, (j) => linea(I, y + j * al, D, y + j * al, c.l, j % 7 ? fino * 0.7 : fino))}${rep(31, (j) => txt(j + 1, I + 6, y + (j + 0.5) * al + 1.100, c, 3, 1) + rep(8, (i) => gota(x + (i + 0.5) * a, y + (j + 0.5) * al, Math.min(2.500, al * 0.38), c)))}`;
+  } },
+  { id: 'gratitud', t: 'dos', n: 'Gracias por', f: (c) => { const al = (F - Y + 3) / 31; return `${campo('Mes', I, Y - 4, I + an * 0.4, c)}${rep(31, (j) => corazon(I + 3, Y - 2 + (j + 0.55) * al + 1, 1.500, c) + txt(j + 1, I + 10, Y - 2 + (j + 0.55) * al + 2, c, 3, 1) + linea(I + 15, Y - 2 + (j + 1) * al, D, Y - 2 + (j + 1) * al, c.l))}`; } },
+  { id: 'cuidado', t: 'uno', n: 'Para cuidarme', f: (c) => {
+    const L = [['Cinco minutos', ['Estirarme', 'Salir a tomar aire', 'Ordenar el escritorio']], ['Media hora', ['Caminar con música', 'Leer algo que me guste', 'Llamar a alguien']], ['Una tarde', ['Cocinar algo rico', 'Ver una película', 'Dibujar o pintar']], ['Un día libre', ['Pasear por un lugar nuevo', 'Ver a mis amistades', 'Descansar sin pantallas']]];
+    const [a, al] = [(an - 5) / 2, (F - Y + 4 - 5) / 2];
+    return L.map(([t, o], i) => { const [x, y] = [I + (i % 2) * (a + 5), Y - 4 + Math.floor(i / 2) * (al + 5)]; const n = Math.floor((al - 14) / 10); return `${marco(x, y, a, al, c)}${txt(t, x + 5, y + 8, c, 3.800)}${rep(n, (k) => corazon(x + 7, y + 17 + k * 10, 1.700, c) + (o[k] ? txt(o[k], x + 12, y + 18, c, 3.400, '', '').replace(`y="${y + 18}"`, `y="${y + 18 + k * 10}"`) : linea(x + 12, y + 18.500 + k * 10, x + a - 5, y + 18.500 + k * 10, c.l)))}`; }).join('');
+  } },
+  { id: 'metas', t: 'dos', n: 'Mis metas', f: (c) => { const al = (F - Y - 6 - 8) / 3; return `${campo('Mes', I, Y, I + an * 0.5, c)}${rep(3, (i) => { const y = Y + 6 + i * (al + 4); const p = (al - 21) / 4; return `${marco(I, y, an, al, c)}${campo(`Meta ${i + 1}`, I + 5, y + 9, D - 5, c)}${txt('Pasos', I + 5, y + 17, c, 3.200)}${txt('Por qué me importa', I + an * 0.6, y + 17, c, 3.200)}${rep(4, (k) => casilla(I + 7, y + 17 + p * (k + 0.75), 1.900, c) + linea(I + 12, y + 17 + p * (k + 0.75) + 2, I + an * 0.6 - 6, y + 17 + p * (k + 0.75) + 2, c.l) + linea(I + an * 0.6, y + 17 + p * (k + 0.75) + 2, D - 5, y + 17 + p * (k + 0.75) + 2, c.l))}`; })}`; } },
+  { id: 'cierre', t: 'uno', n: 'Así fue mi mes', f: (c) => { const [a, al] = [(an - 5) / 2, (F - Y + 4 - 10) / 3]; return ['Mis momentos favoritos', 'Lo que aprendí', 'Lo que me costó', 'Quiero repetir', 'Quiero soltar', 'Para el próximo mes'].map((t, i) => caja(t, I + (i % 2) * (a + 5), Y - 4 + Math.floor(i / 2) * (al + 5), a, al, c)).join(''); } },
+  { id: 'puntos', t: 'dos', f: (c) => { const [n, m] = [Math.floor((w - 24) / 5), Math.floor((F - 18) / 5)]; const x = (w - n * 5) / 2; return rep(m + 1, (j) => rep(n + 1, (i) => `<circle cx="${x + i * 5}" cy="${18 + j * 5}" r=".3" fill="${c.a}"/>`)); } },
+];
+const cabeza = (p, c) => `${vichy(c, w, 7.500, 2.500)}${linea(0, 7.500, w, 7.500, c.l)}${p.n ? `<text class="t" x="${w / 2}" y="28" text-anchor="middle" fill="${c.d}" stroke="${c.d}" stroke-width=".25" style="font-size:17px">${p.n}</text>${lazo(w / 2, 36, 0.62, c, byn ? '#fff' : c.m)}${linea(w / 2 - 26, 36, w / 2 - 6, 36, c.l)}${linea(w / 2 + 6, 36, w / 2 + 26, 36, c.l)}` : ''}`;
+const pagina = (p) => { const c = G[p.t]; return `${cabeza(p, c)}${p.f(c)}${txt('@bluehour.study', w / 2, h - 6, c, 2.500, 1, '')}`; };
+
+// Portadas: vichy de varios tamaños, un lazo y una etiqueta blanca
+function portada(t, s, base) {
+  const c = base ? { ...G[t], ...base } : G[t];
+  const [a, al, y] = [132, 92, h * 0.42 - 46];
+  const x = w / 2 - a / 2;
+  return `${vichy(c, w, h, s)}<rect x="${x}" y="${y}" width="${a}" height="${al}" rx="5" fill="#fff" stroke="${c.d}" stroke-width="${byn ? 0.4 : 0.3}"/><rect x="${x + 3}" y="${y + 3}" width="${a - 6}" height="${al - 6}" rx="3" fill="none" stroke="${c.l}" stroke-width=".4"/>
+    ${lazo(w / 2, y - 1, 3.600, c, byn ? '#fff' : c.o, 0.5)}
+    <text class="t" x="${w / 2}" y="${y + 47}" text-anchor="middle" fill="${c.d}" stroke="${c.d}" stroke-width=".35" style="font-size:22.500px">Bullet journal</text>
+    ${campo('Nombre', x + 22, y + 66, x + a - 22, c)}${campo('Año', x + 22, y + 77, x + a - 22, c)}
+    <rect x="${w / 2 - 17}" y="${h - 15.500}" width="34" height="7" rx="3.500" fill="#fff"/>${txt('@bluehour.study', w / 2, h - 10.900, c, 3, 1)}`;
+}
+const PORTADAS = [['uno', 9], ['dos', byn ? 2.600 : 9], ['uno', 4.500], ['dos', 16]];
+const PESTANAS = [['mes', 'Mes'], ['semana', 'Semana'], ['dia', 'Día'], ['habitos', 'Hábitos'], ['animo', 'Ánimo'], ['sueno', 'Sueño'], ['metas', 'Metas']];
+const nav = (id, c) => (hoja === 'goodnotes' ? `<nav style="--d:${c.d}">${PESTANAS.map(([a, t]) => `<a href="#${a}" class="${a === id ? 'aqui' : ''}">${t}</a>`).join('')}</nav>` : '');
+document.head.insertAdjacentHTML('beforeend', `<style>@page { size: ${W}mm ${H}mm; margin: 0 } .hoja, svg { width: ${W}mm; height: ${H - 0.05}mm }</style>`);
+const svg = (o) => `<svg viewBox="0 0 ${w} ${h}">${o}</svg>`;
+document.body.innerHTML = q.get('parte') === 'portadas' ? PORTADAS.map((p) => `<section class="hoja">${svg(portada(...p))}</section>`).join('')
+  : PAG.map((p) => `<section class="hoja" id="${p.id}">${svg(pagina(p))}${nav(p.id, G[p.t])}</section>`).join('');
+</script></body></html>
