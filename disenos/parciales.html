@@ -20,7 +20,7 @@ h1 { font-family: Elsie; font-weight: 900; line-height: 1.1; }
 .cabeza h1, .placa, .firma { box-shadow: 0 0 0 1.5mm var(--b); }
 .cabeza { position: relative; flex: none; height: 32mm; display: flex; align-items: center; margin-bottom: 9mm; }
 .cabeza h1 { padding: 2.6mm 8mm 3.2mm; border-radius: 9mm; background: #fff; font-size: 8.6mm; }
-.byn .cabeza h1, .byn .placa { border: .45mm solid #111; }
+.byn .cabeza h1, .byn .placa { border: .45mm solid #000; }
 h2 { font-size: 4.2mm; font-weight: 600; line-height: 1.2; margin-bottom: 2.5mm; }
 .pie { flex: none; padding-top: 4mm; text-align: center; font-size: 2.5mm; }
 .crece { flex: 1; }
@@ -91,7 +91,7 @@ const nuevo = !byn;
 const [W, H, E] = { a4: [210, 297, 1], carta: [215.9, 279.4, 1], a5: [148, 210, 0.7048], goodnotes: [180, 240, 0.87] }[hoja];
 const [w, h] = [W / E, H / E];
 // b banda, p lunares, s relleno suave, d tinta, a borde, l renglón
-const NEGRO = { b: '#ffffff', p: '#111111', s: '#ffffff', d: '#111111', a: '#111111', l: '#111111' };
+const NEGRO = { b: '#ffffff', p: '#000000', s: '#ffffff', d: '#000000', a: '#000000', l: '#000000' };
 const T = {
   rosa: { b: '#f6c3d6', p: '#fff3f9', s: '#ffedf8', d: '#ab3f5f', a: '#e7759c', l: '#eaa5bf', f: '#f2a9c4', t: '#ab3f5f' },
   petalo: { b: '#ffedf8', p: '#f2a9c4', q: byn ? '' : '#9ea767', s: '#ffedf8', d: '#ab3f5f', a: '#e7759c', l: '#eaa5bf', f: '#9ea767', t: '#ab3f5f' },
@@ -176,9 +176,20 @@ function portadaNueva(c, o) {
     ${capa(1.150, o.s, 1.300)}${capa(0, c.b, 2.200)}${capa(0, o.l, 1)}</svg>${encaje(o, 16, 9)}`;
 }
 
+// Portadas en blanco y negro: papel blanco y unos pocos lunares
+function portadaNegra(i) {
+  const y = h * 0.4;
+  const texto = (t, x, y1, k, extra = '') => `<text x="${x}" y="${y1}" fill="#000" font-size="${k}" ${extra}>${t}</text>`;
+  const linea = (t, y1) => `${texto(t, w / 2 - 42, y1, 3.800, 'font-family="Poppins" font-weight="600"')}<path d="M${w / 2 - 42 + t.length * 2.400 + 3} ${y1 + 1}H${w / 2 + 42}" stroke="#000" stroke-width=".2"/>`;
+  const lunar = (n, x, y1, r, lleno) => `<circle cx="${x}" cy="${y1}" r="${r}" fill="${lleno ? '#000' : 'none'}" stroke="#000" stroke-width=".35"/>`;
+  const adorno = i ? `<rect x="13" y="13" width="${w - 26}" height="${h - 26}" rx="8" fill="none" stroke="#000" stroke-width=".35"/>${rep(7, (n) => lunar(n, w / 2 + (n - 3) * 11, y - 44, 3, n === 3))}`
+    : `<g transform="translate(${w / 2} ${y - 46}) scale(1.500)">${LAZO.replace('<svg viewBox="-10 -5.500 20 12.500"', '<g').replace('</svg>', '</g>').replace('var(--d)', '#000').replace('".7"', '".4"')}</g>${rep(5, (n) => lunar(n, w / 2 + (n - 2) * 6, y + 34, 0.9, true))}`;
+  const centro = 'text-anchor="middle" font-family="Elsie" font-weight="900"';
+  return { t: 'rosa', portada: true, html: `<svg viewBox="0 0 ${w} ${h}" style="position:absolute;inset:0;width:100%;height:100%">${adorno}${texto('Planificador', w / 2, y, 22, centro)}${texto('de parciales', w / 2, y + 21, 22, centro)}${linea('Nombre', y + 50)}${linea('Carrera', y + 62)}${linea('Año', y + 74)}${texto('@bluehour.study', w / 2, h - 20, 2.800, 'text-anchor="middle" font-family="Poppins"')}</svg>` };
+}
 const PAGINAS = [
   ...(choco ? [portada('cacao', 24.700, 4.700), portada('celeste', 16, 2.4), portada('leche', 26, 5.200, 1.900), portada('azul', 14, 2.200)]
-    : byn ? [portada('rosa', 24, 5), portada('brote', 16, 2.4), portada('petalo', 30, 7.500, 2.6), portada('frambuesa', 12, 1.700)]
+    : byn ? [portadaNegra(0), portadaNegra(1)]
     : [portada('rosa', 24.700, 4.700), portada('brote', 16, 2.4), portada('petalo', 26, 5.200, 1.900), portada('frambuesa', 14, 2.200)]),
   { id: 'parciales', t: 'rosa', titulo: 'Mis parciales', html: tabla([['Materia', 3.4], ['Fecha', 1.5], ['Hora', 1.2], ['Aula', 1.2], ['Nota', 1.1], ['Rendido', 1.3, 'o']], 14) },
   { id: 'cuenta', t: 'rosa', titulo: 'Cuenta atrás', html: `${datos('Materia', 'Fecha del parcial')}<p style="margin-bottom:5mm">Colorea un lunar por cada día que pasa.</p><div class="cuenta">${rep(30, (i) => `<b>${30 - i}</b>`)}</div>` },

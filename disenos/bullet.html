@@ -27,7 +27,7 @@ const [w, h] = [W / E, H / E];
 const GAMAS = {
   color: { uno: { b: '#fff6fb', m: '#fad9e6', o: '#f2a9c4', d: '#ab3f5f', a: '#e7759c', l: '#efb6cb' }, dos: { b: '#fbfcf3', m: '#e3ebc8', o: '#b9c78a', d: '#28401f', a: '#8f9b52', l: '#bccb95' } },
   chocolate: { uno: { b: '#ffffff', m: '#dcebf6', o: '#a3c8e2', d: '#4a2c20', a: '#5f97c0', l: '#a3c2d9' }, dos: { b: '#fdf8f1', m: '#ecdccb', o: '#c4a188', d: '#4a2c20', a: '#a87a5b', l: '#d3b9a5' } },
-  byn: { uno: { b: '#ffffff', m: '#dddddd', o: '#9a9a9a', d: '#111111', a: '#111111', l: '#111111' }, dos: { b: '#ffffff', m: '#dddddd', o: '#9a9a9a', d: '#111111', a: '#111111', l: '#111111' } },
+  byn: { uno: { b: '#ffffff', m: '#dddddd', o: '#9a9a9a', d: '#000000', a: '#000000', l: '#000000' }, dos: { b: '#ffffff', m: '#dddddd', o: '#9a9a9a', d: '#000000', a: '#000000', l: '#000000' } },
 };
 const G = GAMAS[color] || GAMAS.color;
 const fino = byn ? 0.16 : 0.28;
@@ -124,7 +124,10 @@ const PAG = [
   { id: 'cierre', t: 'uno', n: 'Así fue mi mes', f: (c) => { const [a, al] = [(an - 5) / 2, (F - Y + 4 - 10) / 3]; return ['Mis momentos favoritos', 'Lo que aprendí', 'Lo que me costó', 'Quiero repetir', 'Quiero soltar', 'Para el próximo mes'].map((t, i) => caja(t, I + (i % 2) * (a + 5), Y - 4 + Math.floor(i / 2) * (al + 5), a, al, c)).join(''); } },
   { id: 'puntos', t: 'dos', f: (c) => { const [n, m] = [Math.floor((w - 24) / 5), Math.floor((F - 18) / 5)]; const x = (w - n * 5) / 2; return rep(m + 1, (j) => rep(n + 1, (i) => `<circle cx="${x + i * 5}" cy="${18 + j * 5}" r=".3" fill="${c.a}"/>`)); } },
 ];
-const cabeza = (p, c) => `${vichy(c, w, 7.500, 2.500)}${linea(0, 7.500, w, 7.500, c.l)}${p.n ? `<text class="t" x="${w / 2}" y="28" text-anchor="middle" fill="${c.d}" stroke="${c.d}" stroke-width=".25" style="font-size:17px">${p.n}</text>${lazo(w / 2, 36, 0.62, c, byn ? '#fff' : c.m)}${linea(w / 2 - 26, 36, w / 2 - 6, 36, c.l)}${linea(w / 2 + 6, 36, w / 2 + 26, 36, c.l)}` : ''}`;
+// En blanco y negro no hay cuadritos, que se ven grises: solo una puntilla de línea fina
+const ondas = (n, p) => Array.from({ length: n }, () => `q${p / 2} ${p * 0.7} ${p} 0`).join('');
+const borde = (c) => (byn ? `<path d="M0 3.500${ondas(30, w / 30)}" stroke="#000000" stroke-width=".3" fill="none"/>` : `${vichy(c, w, 7.500, 2.500)}${linea(0, 7.500, w, 7.500, c.l)}`);
+const cabeza = (p, c) => `${borde(c)}${p.n ? `<text class="t" x="${w / 2}" y="28" text-anchor="middle" fill="${c.d}" stroke="${c.d}" stroke-width=".25" style="font-size:17px">${p.n}</text>${lazo(w / 2, 36, 0.62, c, byn ? '#fff' : c.m)}${linea(w / 2 - 26, 36, w / 2 - 6, 36, c.l)}${linea(w / 2 + 6, 36, w / 2 + 26, 36, c.l)}` : ''}`;
 const pagina = (p) => { const c = G[p.t]; return `${cabeza(p, c)}${p.f(c)}${txt('@bluehour.study', w / 2, h - 6, c, 2.500, 1, '')}`; };
 
 // Portadas: vichy de varios tamaños, un lazo y una etiqueta blanca
@@ -138,11 +141,21 @@ function portada(t, s, base) {
     ${campo('Nombre', x + 22, y + 66, x + a - 22, c)}${campo('Año', x + 22, y + 77, x + a - 22, c)}
     <rect x="${w / 2 - 17}" y="${h - 15.500}" width="34" height="7" rx="3.500" fill="#fff"/>${txt('@bluehour.study', w / 2, h - 10.900, c, 3, 1)}`;
 }
-const PORTADAS = [['uno', 9], ['dos', byn ? 2.600 : 9], ['uno', 4.500], ['dos', 16]];
+const PORTADAS = [['uno', 9], ['dos', 9], ['uno', 4.500], ['dos', 16]];
+// Portadas en blanco y negro: papel blanco y muy poca línea
+function portadaNegra(i) {
+  const c = G.uno;
+  const [y, m, n, k] = [h * 0.42, 14, 20, Math.round((h - 28) / ((w - 28) / 20))];
+  const [px, py] = [(w - m * 2) / n, (h - m * 2) / k];
+  const orla = `M${m} ${m}${rep(n, () => `q${px / 2} ${-px * 0.6} ${px} 0`)}${rep(k, () => `q${px * 0.6} ${py / 2} 0 ${py}`)}${rep(n, () => `q${-px / 2} ${px * 0.6} ${-px} 0`)}${rep(k, () => `q${-px * 0.6} ${-py / 2} 0 ${-py}`)}Z`;
+  return `${i ? `<path d="${orla}" stroke="#000000" stroke-width=".35" fill="none"/>${flor(w / 2, h * 0.7, 13, c, '')}` : lazo(w / 2, y - 45, 3.200, c, '#fff', 0.45)}
+    <text class="t" x="${w / 2}" y="${y}" text-anchor="middle" fill="#000000" stroke="#000000" stroke-width=".35" style="font-size:27px">Bullet journal</text>
+    ${campo('Nombre', w / 2 - 42, y + 24, w / 2 + 42, c)}${campo('Año', w / 2 - 42, y + 36, w / 2 + 42, c)}${txt('@bluehour.study', w / 2, h - (i ? 22 : 14), c, 2.800, 1, '')}`;
+}
 const PESTANAS = [['mes', 'Mes'], ['semana', 'Semana'], ['dia', 'Día'], ['habitos', 'Hábitos'], ['animo', 'Ánimo'], ['sueno', 'Sueño'], ['metas', 'Metas']];
 const nav = (id, c) => (hoja === 'goodnotes' ? `<nav style="--d:${c.d}">${PESTANAS.map(([a, t]) => `<a href="#${a}" class="${a === id ? 'aqui' : ''}">${t}</a>`).join('')}</nav>` : '');
 document.head.insertAdjacentHTML('beforeend', `<style>@page { size: ${W}mm ${H}mm; margin: 0 } .hoja, svg { width: ${W}mm; height: ${H - 0.05}mm }</style>`);
 const svg = (o) => `<svg viewBox="0 0 ${w} ${h}">${o}</svg>`;
-document.body.innerHTML = q.get('parte') === 'portadas' ? PORTADAS.map((p) => `<section class="hoja">${svg(portada(...p))}</section>`).join('')
+document.body.innerHTML = q.get('parte') === 'portadas' ? (byn ? [0, 1].map(portadaNegra) : PORTADAS.map((p) => portada(...p))).map((p) => `<section class="hoja">${svg(p)}</section>`).join('')
   : PAG.map((p) => `<section class="hoja" id="${p.id}">${svg(pagina(p))}${nav(p.id, G[p.t])}</section>`).join('');
 </script></body></html>

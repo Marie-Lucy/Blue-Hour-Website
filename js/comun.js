@@ -43,7 +43,7 @@ export function activarOpciones(p, raiz, detalle, boton, imagen) {
     detalle.innerHTML = `<strong>${FORMATOS[f].medida}.</strong> ${esc(p.usos?.[f] || FORMATOS[f].uso)}`;
     boton.innerHTML = descarga(version?.archivos ? { ...p, archivos: version.archivos } : p, f);
     const extra = p.extra && (version?.extra || p.extra.archivos)[f];
-    if (p.extra) $('[data-extra]', raiz).innerHTML = extra ? `Extra opcional: <a href="${esc(extra)}" download="${esc(extra.split('/').pop())}">descargar ${esc(p.extra.nombre)}</a>` : '';
+    if (p.extra) $('[data-extra]', raiz).innerHTML = extra ? `Extra opcional: <a href="${esc(extra)}" download="${esc(extra.split('/').pop())}">descargar ${esc(version?.extraNombre || p.extra.nombre)}</a>` : '';
     if (e?.target.name === 'version-ficha' && version.foto) imagen.src = version.foto;
   };
   $$('.opciones', raiz).forEach((o) => o.addEventListener('change', pintar));

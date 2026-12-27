@@ -3,7 +3,7 @@
 // "archivos", por ejemplo: archivos: { a4: 'descargas/parciales-a4.pdf' }.
 // Si hay una versión en blanco y negro, sus rutas van en "archivosNegro".
 // Si hay más versiones, van en "versiones": la primera usa "archivos" y las demás llevan los suyos.
-// "extra" es una descarga opcional aparte, como las portadas. Cada versión puede llevar la suya.
+// "extra" es una descarga opcional aparte, como las portadas. Cada versión puede llevar la suya, con su "extraNombre".
 // Notion no usa archivo, sino el enlace para duplicar la página.
 
 export const CATEGORIAS = {
@@ -59,7 +59,7 @@ export const PLANTILLAS = [
     versiones: [
       { id: 'rosa', nombre: 'Rosa y verde', foto: foto('parciales-rosa') },
       { id: 'chocolate', nombre: 'Chocolate y azul', foto: foto('parciales-chocolate'), archivos: pdf('planificador-de-parciales-chocolate-y-azul', 'a5'), extra: pdf('planificador-de-parciales-portadas-chocolate-y-azul', 'a5') },
-      { id: 'negro', nombre: 'Blanco y negro', foto: foto('parciales-negro'), archivos: pdf('planificador-de-parciales-blanco-y-negro', 'a5'), extra: pdf('planificador-de-parciales-portadas-blanco-y-negro', 'a5') },
+      { id: 'negro', nombre: 'Blanco y negro', foto: foto('parciales-negro'), archivos: pdf('planificador-de-parciales-blanco-y-negro', 'a5'), extra: pdf('planificador-de-parciales-portadas-blanco-y-negro', 'a5'), extraNombre: '2 portadas sencillas' },
     ],
     desc: 'Tus fechas, el temario y las notas de cada materia, en páginas limpias para escribir.',
     incluye: ['Fechas de parciales, mes y cuenta atrás de 30 días', 'Temario con tres repasos y control de lecturas', 'Semana y día de estudio', 'Entregas y notas, con recuperatorios', 'Sin fechas, para usarlo cualquier año'],
@@ -82,7 +82,7 @@ export const PLANTILLAS = [
     extra: { nombre: '4 portadas a rayas', archivos: pdf('cuaderno-cornell-portadas', 'a5') },
     versiones: [
       { id: 'color', nombre: 'A color', foto: foto('cornell') },
-      { id: 'negro', nombre: 'Blanco y negro', foto: foto('cornell-negro'), archivos: pdf('cuaderno-cornell-blanco-y-negro', 'a5'), extra: pdf('cuaderno-cornell-portadas-blanco-y-negro', 'a5') },
+      { id: 'negro', nombre: 'Blanco y negro', foto: foto('cornell-negro'), archivos: pdf('cuaderno-cornell-blanco-y-negro', 'a5'), extra: pdf('cuaderno-cornell-portadas-blanco-y-negro', 'a5'), extraNombre: '2 portadas sencillas' },
     ],
     desc: 'Apuntes, ideas clave y resumen en la misma hoja, con rayitas finas y botones pequeños.',
     incluye: ['Hojas Cornell con renglones, puntos, cuadrícula y lisas', 'Una hoja completa de renglones y otra punteada', 'Índice para marcar lo que ya repasaste', 'El método explicado en cinco pasos'],
@@ -113,7 +113,7 @@ export const PLANTILLAS = [
     versiones: [
       { id: 'rosa', nombre: 'Rosa y verde', foto: foto('bullet-journal') },
       { id: 'chocolate', nombre: 'Chocolate y azul', foto: foto('bullet-journal-chocolate'), archivos: pdf('bullet-journal-chocolate-y-azul', 'a5'), extra: pdf('bullet-journal-portadas-chocolate-y-azul', 'a5') },
-      { id: 'negro', nombre: 'Blanco y negro', foto: foto('bullet-journal-negro'), archivos: pdf('bullet-journal-blanco-y-negro', 'a5'), extra: pdf('bullet-journal-portadas-blanco-y-negro', 'a5') },
+      { id: 'negro', nombre: 'Blanco y negro', foto: foto('bullet-journal-negro'), archivos: pdf('bullet-journal-blanco-y-negro', 'a5'), extra: pdf('bullet-journal-portadas-blanco-y-negro', 'a5'), extraNombre: '2 portadas sencillas' },
     ],
     desc: 'Tu mes, tus hábitos y tu ánimo, con lacitos y dibujos para colorear.',
     incluye: ['Año, mes, semana y día', 'Flores para el ánimo, lunas para el sueño y gotas para el agua', 'Hábitos, metas y gratitud', 'Ideas para cuidarte y cierre del mes', 'Índice con claves y una hoja punteada', 'Sin fechas, para usarlo cualquier año'],

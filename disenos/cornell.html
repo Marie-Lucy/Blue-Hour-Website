@@ -27,7 +27,7 @@ const T = {
   petalo: { f: '#fff7fb', r: '#e7759c', g: 0.35, s: 4.500, v: '#fff7fb', b: '#e7759c', d: '#ab3f5f', l: '#efb6cb' },
   celeste: { f: '#c5ddee', r: '#ffffff', g: 2.200, s: 4.400, v: '#c5ddee', b: '#5b3826', d: '#4a2c20', l: '#a3c2d9' },
 };
-const NEGRO = { f: '#ffffff', r: '#111111', v: '#ffffff', b: '#ffffff', d: '#111111', l: '#111111' };
+const NEGRO = { f: '#ffffff', r: '#000000', v: '#ffffff', b: '#ffffff', d: '#000000', l: '#000000' };
 const tono = (t) => (byn ? { ...T[t], ...NEGRO, g: Math.min(T[t].g, 0.8) * 0.5 } : T[t]);
 const fino = byn ? 0.16 : 0.28;
 const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
@@ -39,8 +39,8 @@ const rayas = (c, x, y, an, al) => {
 };
 // Botón de cuatro agujeros
 const boton = (x, y, r, c) => {
-  const claro = byn ? '#111111' : '#ffffff';
-  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${c.b}" ${byn ? 'stroke="#111111" stroke-width=".35"' : ''}/><circle r="${r * 0.72}" fill="none" stroke="${claro}" stroke-width="${r * 0.07}" opacity="${byn ? 1 : 0.75}"/>${[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => `<circle cx="${a * r * 0.24}" cy="${b * r * 0.24}" r="${r * 0.13}" fill="${claro}"/>`).join('')}</g>`;
+  const claro = byn ? '#000000' : '#ffffff';
+  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${c.b}" ${byn ? 'stroke="#000000" stroke-width=".35"' : ''}/><circle r="${r * 0.72}" fill="none" stroke="${claro}" stroke-width="${r * 0.07}" opacity="${byn ? 1 : 0.75}"/>${[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => `<circle cx="${a * r * 0.24}" cy="${b * r * 0.24}" r="${r * 0.13}" fill="${claro}"/>`).join('')}</g>`;
 };
 const campo = (t, x, y, hasta, c, k = 3.400) => `<text class="n" x="${x}" y="${y}" fill="${c.d}" style="font-size:${k}px">${t}</text>${linea(x + t.length * k * 0.62 + 3.500, y + 0.8, hasta, y + 0.8, c.l, byn ? 0.2 : 0.3)}`;
 const pie = (c) => `<text x="${w / 2}" y="${h - 7}" text-anchor="middle" fill="${c.d}" style="font-size:2.500px">@bluehour.study</text>`;
@@ -66,13 +66,13 @@ function portada(t) {
 const [IZQ, DER] = hoja === 'goodnotes' ? [14, w - 14] : [20, w - 13];
 const FIN = h - 13;
 // Tira de rayas finas arriba, que es todo el color que lleva la hoja
-const tira = (c) => `${rayas({ ...c, r: byn ? '#111111' : c.l, g: byn ? 0.15 : 0.6, s: 3 }, 0, 0, w, 9)}${linea(0, 9, w, 9, byn ? c.d : c.l, byn ? 0.2 : 0.4)}`;
+const tira = (c) => `${rayas({ ...c, r: byn ? '#000000' : c.l, g: byn ? 0.15 : 0.6, s: 3 }, 0, 0, w, 9)}${linea(0, 9, w, 9, byn ? c.d : c.l, byn ? 0.2 : 0.4)}`;
 function trama(tipo, x, y, x2, y2, c) {
   let o = '';
   if (tipo === 'renglones') for (let v = y + RENGLON; v < y2 - 1; v += RENGLON) o += linea(x, v, x2, v, c.l);
   const n = Math.floor((x2 - x) / PUNTO);
   const m = Math.floor((y2 - y) / PUNTO);
-  if (tipo === 'puntos') for (let i = 1; i <= n; i += 1) for (let j = 1; j < m; j += 1) o += `<circle cx="${x + i * PUNTO}" cy="${y + j * PUNTO}" r=".3" fill="${byn ? '#111111' : c.d}" opacity="${byn ? 1 : 0.6}"/>`;
+  if (tipo === 'puntos') for (let i = 1; i <= n; i += 1) for (let j = 1; j < m; j += 1) o += `<circle cx="${x + i * PUNTO}" cy="${y + j * PUNTO}" r=".3" fill="${byn ? '#000000' : c.d}" opacity="${byn ? 1 : 0.6}"/>`;
   if (tipo === 'cuadros') {
     for (let i = 1; i <= n; i += 1) o += linea(x + i * PUNTO, y, x + i * PUNTO, y2, c.l, byn ? 0.1 : 0.2);
     for (let j = 1; y + j * PUNTO < y2; j += 1) o += linea(x, y + j * PUNTO, x2, y + j * PUNTO, c.l, byn ? 0.1 : 0.2);
@@ -117,7 +117,15 @@ function metodo() {
     ${sitio(1, mx + 50, my + 40)}${sitio(2, mx + 12, my + 33)}${sitio(3, mx + 12, my + 50)}${sitio(4, mx + 38, my + 81)}
     ${pasos.map(([a, b], i) => `${sitio(i + 1, IZQ + 5, p0 + i * alto)}<text class="n" x="${IZQ + 16}" y="${p0 + i * alto - 1}" fill="${c.d}" style="font-size:4px">${a}</text><text x="${IZQ + 16}" y="${p0 + i * alto + 5}" fill="${c.d}" style="font-size:3.800px">${b}</text>`).join('')}${pie(c)}`;
 }
-const PAGINAS = q.get('parte') === 'portadas' ? Object.keys(T).map(portada) : [
+// Portadas en blanco y negro: papel blanco, una costura y pocos botones
+function portadaNegra(i) {
+  const c = tono('rosa');
+  const y = h * 0.4;
+  const firma = `<text x="${w / 2}" y="${h - 20}" text-anchor="middle" fill="#000000" style="font-size:2.800px">@bluehour.study</text>`;
+  if (!i) return `<rect x="13" y="13" width="${w - 26}" height="${h - 26}" rx="4" fill="none" stroke="#000000" stroke-width=".35" ${costura}/>${titulo('Cuaderno', w / 2, y, 25, c, 'text-anchor="middle"')}${titulo('Cornell', w / 2, y + 25, 25, c, 'text-anchor="middle"')}${boton(w / 2, y + 42, 4, c)}${campo('Nombre', w / 2 - 42, y + 64, w / 2 + 42, c)}${campo('Materia', w / 2 - 42, y + 76, w / 2 + 42, c)}${firma}`;
+  return `${linea(34, 0, 34, h, '#000000', 0.35, costura)}${[-26, 0, 26].map((d) => boton(34, h / 2 + d, 4, c)).join('')}${titulo('Cuaderno', 56, y, 25, c)}${titulo('Cornell', 56, y + 25, 25, c)}${campo('Nombre', 58, y + 48, w - 26, c)}${campo('Materia', 58, y + 60, w - 26, c)}<text x="58" y="${h - 20}" fill="#000000" style="font-size:2.800px">@bluehour.study</text>`;
+}
+const PAGINAS = q.get('parte') === 'portadas' ? (byn ? [0, 1].map(portadaNegra) : Object.keys(T).map(portada)) : [
   ...['rosa', 'brote'].flatMap((t) => ['renglones', 'puntos', 'cuadros', 'lisa'].map((x) => cornell(t, x))), entera('petalo', 'renglones', 'Notas'), entera('celeste', 'puntos', 'Mis ideas'), indice(), metodo()];
 document.head.insertAdjacentHTML('beforeend', `<style>@page { size: ${W}mm ${H}mm; margin: 0 } .hoja, svg { width: ${W}mm; height: ${H - 0.05}mm }</style>`);
 document.body.innerHTML = PAGINAS.map((p) => `<section class="hoja"><svg viewBox="0 0 ${w} ${h}">${p}</svg></section>`).join('');
