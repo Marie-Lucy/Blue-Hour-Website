@@ -106,10 +106,17 @@ export const PLANTILLAS = [
     incluye: ['Sellos', 'Etiquetas vintage', 'Marcos florales'],
   },
   {
-    slug: 'bullet-journal', titulo: 'Bullet journal y registros de calma', categoria: 'bienestar', paginas: 28,
-    formatos: ['a5', 'goodnotes'], hoja: 'punteado', foto: foto('bullet-journal'), archivos: {},
-    desc: 'Registro de hábitos, gratitud diaria y páginas punteadas.',
-    incluye: ['Registro de hábitos', 'Gratitud diaria', 'Páginas punteadas'],
+    slug: 'bullet-journal', titulo: 'Bullet journal y registros de calma', categoria: 'bienestar', paginas: 14,
+    formatos: ['a4', 'a5', 'carta', 'goodnotes'], hoja: 'punteado', foto: foto('bullet-journal'), archivos: pdf('bullet-journal', 'a5'),
+    extra: { nombre: '4 portadas de cuadritos', archivos: pdf('bullet-journal-portadas', 'a5') },
+    usos: { goodnotes: 'Con pestañas al costado que llevan a cada sección. Se importa en GoodNotes, Notability o Samsung Notes.' },
+    versiones: [
+      { id: 'rosa', nombre: 'Rosa y verde', foto: foto('bullet-journal') },
+      { id: 'chocolate', nombre: 'Chocolate y azul', foto: foto('bullet-journal-chocolate'), archivos: pdf('bullet-journal-chocolate-y-azul', 'a5'), extra: pdf('bullet-journal-portadas-chocolate-y-azul', 'a5') },
+      { id: 'negro', nombre: 'Blanco y negro', foto: foto('bullet-journal-negro'), archivos: pdf('bullet-journal-blanco-y-negro', 'a5'), extra: pdf('bullet-journal-portadas-blanco-y-negro', 'a5') },
+    ],
+    desc: 'Tu mes, tus hábitos y tu ánimo, con lacitos y dibujos para colorear.',
+    incluye: ['Año, mes, semana y día', 'Flores para el ánimo, lunas para el sueño y gotas para el agua', 'Hábitos, metas y gratitud', 'Ideas para cuidarte y cierre del mes', 'Índice con claves y una hoja punteada', 'Sin fechas, para usarlo cualquier año'],
   },
   {
     slug: 'cajitas-de-regalo', titulo: 'Cajitas de regalo y origami', categoria: 'manualidades', paginas: 10,
