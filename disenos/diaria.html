@@ -25,12 +25,13 @@ const [W, H, E] = { a6: [105, 148, 1], a5: [148, 210, 1], goodnotes: [180, 240, 
 const [w, h] = [W / E, H / E];
 const K = w > 120 ? 1.300 : 1; // letra un poco mayor en A5 y tableta
 const P = 3.700;
+const PM = 3.450; // cuadrícula de las hojas del mes
 const DERECHA = tableta ? 11 : 5;
 const COLS = Math.floor((w - 11 - DERECHA) / P);
 const X = w - DERECHA - COLS * P;
 const X2 = w - DERECHA;
 const Y = 23 * K;
-const FILAS = Math.floor((h - Y - 9) / P);
+const FILAS = Math.floor((h - Y - 5) / P);
 const F = Y + FILAS * P;
 const TONOS = [
   { d: '#ab3f5f', a: '#e7759c', l: '#f8d5e2', b: '#f6c3d6' },
@@ -48,11 +49,11 @@ const FIN = 'text-anchor="end"';
 const linea = (x1, y1, x2, y2, c, g = byn ? 0.12 : 0.2) => `<path d="M${n2(x1)} ${n2(y1)}L${n2(x2)} ${n2(y2)}" stroke="${c}" stroke-width="${g}" fill="none"/>`;
 const aro = (x, y, r, c, g = 0.25) => `<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}" fill="none" stroke="${c}" stroke-width="${g}"/>`;
 // Cada punto es un trazo mínimo con punta redonda: con stroke-dasharray el PDF pesaba treinta veces más
-const puntos = (color, x, y, cols, filas, g) => `<path d="${rep(filas + 1, (j) => rep(cols + 1, (i) => `M${n2(x + i * P)} ${n2(y + j * P)}h.01`))}" stroke="${color}" stroke-width="${g}" stroke-linecap="round" fill="none"/>`;
+const puntos = (color, x, y, cols, filas, g, P) => `<path d="${rep(filas + 1, (j) => rep(cols + 1, (i) => `M${n2(x + i * P)} ${n2(y + j * P)}h.01`))}" stroke="${color}" stroke-width="${g}" stroke-linecap="round" fill="none"/>`;
 // Cuadrícula de 3,7 mm. En negro va con puntos, para que no se vea gris
-function cuadros(c, x, y, cols, filas) {
-  if (byn) return puntos('#000000', x, y, cols, filas, 0.3);
-  return `<path d="${rep(filas + 1, (j) => `M${n2(x)} ${n2(y + j * P)}h${n2(cols * P)}`)}${rep(cols + 1, (i) => `M${n2(x + i * P)} ${n2(y)}v${n2(filas * P)}`)}" stroke="${c.l}" stroke-width=".13" fill="none"/>`;
+function cuadros(c, x, y, cols, filas, p = P) {
+  if (byn) return puntos('#000000', x, y, cols, filas, 0.3, p);
+  return `<path d="${rep(filas + 1, (j) => `M${n2(x)} ${n2(y + j * p)}h${n2(cols * p)}`)}${rep(cols + 1, (i) => `M${n2(x + i * p)} ${n2(y)}v${n2(filas * p)}`)}" stroke="${c.l}" stroke-width=".13" fill="none"/>`;
 }
 // Dibujitos de línea: uno por mes en la esquina, y sol, hora azul y luna al margen del día
 const D = {
@@ -83,6 +84,7 @@ const lunes = (f) => mas(f, -dds(f));
 const idSem = (f) => `s${Math.round((lunes(f) - lunes(fecha(0, 1))) / 6048e5) + 1}`;
 let enlaces = [];
 const ir = (id, x, y, a, al) => { if (tableta && id) enlaces.push([id, x, y, a, al]); };
+// El nombre va solo en las portadas y en las páginas principales: el año y los meses
 const pie = (c) => txt('@bluehour.study', (X + X2) / 2, h - 3.200, 1.700 * K, c.d, '', MED);
 const cabeza = (t, c, icono) => `${txt(t, X, 14 * K, 7 * K, c.d, 'e')}${dibujo(icono, X2 - 2.500 * K, 11.500 * K, 2.200 * K, c.a)}`;
 
@@ -110,38 +112,42 @@ function dia(c, f, icono) {
   o += cuadros(c, X, Y, COLS, FILAS);
   // Mañana, hora azul y noche
   ['sol', 'ocaso', 'luna'].forEach((n, i) => { o += dibujo(n, X - 4.200, Y + P * (Math.round(FILAS / 3) * i + 0.5), 1.350 * K, c.a, 0.22); });
-  return o + pie(c);
+  return o;
 }
 function mes(c, m) {
-  const a = (X2 - X) / 7;
+  const cols = Math.floor((X2 - X) / PM);
+  const fin = X + cols * PM;
+  const a = (fin - X) / 7;
   const y0 = Y + 1;
   const al = Math.min(a * 1.350, (F - y0 - P * 5) / 6);
   let o = m === undefined ? `${txt('Mes', X, 13.500 * K, 2.800 * K, c.d)}${linea(X + 8 * K, 14 * K, X + 40 * K, 14 * K, c.a)}${dibujo('luna', X2 - 2.500 * K, 11.500 * K, 2.200 * K, c.a)}` : cabeza(MESES[m], c, ICONOS[m]);
   o += rep(7, (i) => txt(DIAS[i].slice(0, 3), X + a * (i + 0.5), y0 - 2, 2.200 * K, c.d, 'n', MED));
   const semanas = m === undefined ? 6 : Math.ceil((dds(fecha(m, 1)) + largo(m)) / 7);
-  o += rep(semanas + 1, (j) => linea(X, y0 + j * al, X2, y0 + j * al, c.a, 0.15)) + rep(8, (i) => linea(X + i * a, y0, X + i * a, y0 + semanas * al, c.a, 0.15));
+  o += rep(semanas + 1, (j) => linea(X, y0 + j * al, fin, y0 + j * al, c.a, 0.15)) + rep(8, (i) => linea(X + i * a, y0, X + i * a, y0 + semanas * al, c.a, 0.15));
   if (m !== undefined) for (let d = 1; d <= largo(m); d += 1) {
     const p = dds(fecha(m, 1)) + d - 1;
     const [x, y] = [X + a * (p % 7), y0 + al * Math.floor(p / 7)];
     o += txt(d, x + 1, y + 2.900 * K, 2.400 * K, c.d);
     ir(`d${m + 1}-${d}`, x, y, a, al);
   }
-  const y = y0 + semanas * al + P * 1.800;
-  const filas = Math.floor((F - y) / P);
-  return `${o}${txt('Este mes', X, y - 1.200, 2.400 * K, c.d)}${cuadros(c, X, F - filas * P, COLS, filas)}${pie(c)}`;
+  const y = y0 + semanas * al + PM * 1.800;
+  const filas = Math.floor((F - y) / PM);
+  return `${o}${txt('Este mes', X, y - 1.200, 2.400 * K, c.d)}${cuadros(c, X, F - filas * PM, cols, filas, PM)}${pie(c)}`;
 }
 function semana(c, l) {
   const alto = Math.floor(FILAS / 7);
-  const y0 = F - alto * 7 * P;
+  const sobra = FILAS - alto * 7;
+  const y0 = sobra > 2 ? Y : F - alto * 7 * P;
   const corto = (f) => `${f.getUTCDate()} ${MESES[f.getUTCMonth()].slice(0, 3).toLowerCase()}`;
   let o = l ? `${txt('Mi semana', X, 11 * K, 6 * K, c.d, 'e')}${txt(`${corto(l)} al ${corto(mas(l, 6))}`, X, 15.500 * K, 2.600 * K, c.d, '')}${dibujo('ocaso', X2 - 2.500 * K, 11 * K, 2.200 * K, c.a)}` : cabeza('Mi semana', c, 'ocaso');
-  o += cuadros(c, X, y0, COLS, alto * 7);
+  o += cuadros(c, X, y0, COLS, sobra > 2 ? FILAS : alto * 7);
+  if (sobra > 2) o += linea(X, y0 + alto * 7 * P, X2, y0 + alto * 7 * P, c.a, 0.25) + dibujo('lapiz', X - 4.200, y0 + alto * 7 * P + 3 * K, 1.350 * K, c.a, 0.22);
   return o + rep(7, (i) => {
     const y = y0 + i * alto * P;
     const f = l && mas(l, i);
     if (f) ir(idDia(f), 0, y, X + P * 6, alto * P);
     return `${linea(X, y, X2, y, c.a, 0.25)}${txt('LMMJVSD'[i], X - 4.200, y + 4 * K, 3 * K, c.d, 'n', MED)}${f ? txt(f.getUTCDate(), X - 4.200, y + 8 * K, 2.600 * K, c.d, '', MED) : ''}`;
-  }) + pie(c);
+  });
 }
 function calendario() {
   const c = TONOS[0];
@@ -154,9 +160,9 @@ function calendario() {
     return `${txt(t, x, y, 2.700 * K, cm.d)}${rep(largo(m), (d) => { const s = dds(fecha(m, 1)) + d; return txt(d + 1, x + p * (s % 7 + 0.5), y + 4 * K + Math.floor(s / 7) * (al - 9 * K) / 5, 1.700 * K, '#000000', '', MED); })}`;
   }).join('')}${pie(c)}`;
 }
-const meses12 = (c, t, icono) => { const [a, al] = [(COLS - (COLS % 3)) / 3, Math.floor(FILAS / 4)]; return `${cabeza(t, c, icono)}${cuadros(c, X, Y, a * 3, al * 4)}${MESES.map((m, i) => { const [x, y] = [X + (i % 3) * a * P, Y + Math.floor(i / 3) * al * P]; return `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(a * P)}" height="${n2(al * P)}" fill="none" stroke="${c.a}" stroke-width=".18"/><rect x="${n2(x + 0.300)}" y="${n2(y + 0.300)}" width="${n2(a * P - 0.600)}" height="${n2(P * K - 0.300)}" fill="#fff"/>${txt(m, x + 1.200, y + 3 * K, 2.300 * K, c.d)}`; }).join('')}${pie(c)}`; };
-const lista = (c, t, icono) => { const filas = Math.floor(FILAS / 2); return `${cabeza(t, c, icono)}${rep(filas, (i) => aro(X + 1.500, Y + (i + 0.5) * P * 2, 1.200, c.a) + linea(X + 5, Y + (i + 0.5) * P * 2 + 1.500, X2, Y + (i + 0.5) * P * 2 + 1.500, byn ? c.d : c.a, byn ? 0.12 : 0.18))}${pie(c)}`; };
-const notas = (c, tipo, t = 'Notas', icono = 'lapiz') => `${cabeza(t, c, icono)}${tipo === 'renglones' ? rep(Math.floor(FILAS / 2), (i) => linea(X, Y + (i + 1) * P * 2, X2, Y + (i + 1) * P * 2, byn ? c.d : c.a, byn ? 0.12 : 0.18)) : tipo === 'puntos' ? puntos(c.a, X, Y, COLS, FILAS, byn ? 0.3 : 0.4) : cuadros(c, X, Y, COLS, FILAS)}${pie(c)}`;
+const meses12 = (c, t, icono) => { const [a, al] = [(COLS - (COLS % 3)) / 3, Math.floor(FILAS / 4)]; return `${cabeza(t, c, icono)}${cuadros(c, X, Y, a * 3, al * 4)}${MESES.map((m, i) => { const [x, y] = [X + (i % 3) * a * P, Y + Math.floor(i / 3) * al * P]; return `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(a * P)}" height="${n2(al * P)}" fill="none" stroke="${c.a}" stroke-width=".18"/><rect x="${n2(x + 0.300)}" y="${n2(y + 0.300)}" width="${n2(a * P - 0.600)}" height="${n2(P * K - 0.300)}" fill="#fff"/>${txt(m, x + 1.200, y + 3 * K, 2.300 * K, c.d)}`; }).join('')}${ano ? '' : pie(c)}`; };
+const lista = (c, t, icono) => { const filas = Math.floor(FILAS / 2); return `${cabeza(t, c, icono)}${rep(filas, (i) => aro(X + 1.500, Y + (i + 0.5) * P * 2, 1.200, c.a) + linea(X + 5, Y + (i + 0.5) * P * 2 + 1.500, X2, Y + (i + 0.5) * P * 2 + 1.500, byn ? c.d : c.a, byn ? 0.12 : 0.18))}`; };
+const notas = (c, tipo, t = 'Notas', icono = 'lapiz') => `${cabeza(t, c, icono)}${tipo === 'renglones' ? rep(Math.floor(FILAS / 2), (i) => linea(X, Y + (i + 1) * P * 2, X2, Y + (i + 1) * P * 2, byn ? c.d : c.a, byn ? 0.12 : 0.18)) : tipo === 'puntos' ? puntos(c.a, X, Y, COLS, FILAS, byn ? 0.3 : 0.4, P) : cuadros(c, X, Y, COLS, FILAS)}`;
 
 // Portadas lisas, con la luna y el horizonte de la hora azul en línea fina
 function portada(i) {
