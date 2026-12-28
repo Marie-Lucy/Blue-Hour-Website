@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Agenda diaria</title>
+<!-- Una página por día, con cuadrícula de 3,7 mm. ?ano=2027 para la agenda completa con fechas; sin ano sale el juego sin fechas.
+     ?hoja=a6, a5 o goodnotes (con enlaces). Sin fechas también a4 (4 páginas por hoja) y carta (2 por hoja). &color=byn, &parte=portadas -->
+<style>
+@font-face { font-family: Elsie; font-weight: 900; src: url(../assets/fonts/elsie-swash-caps-latin-900-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 400; src: url(../assets/fonts/poppins-latin-400-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 600; src: url(../assets/fonts/poppins-latin-600-normal.woff2); }
+* { box-sizing: border-box; margin: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.hoja { position: relative; overflow: hidden; break-after: page; background: #fff; }
+.hoja > svg { position: absolute; display: block; }
+.hoja > a { position: absolute; display: block; }
+text { font-family: Poppins; }
+.n { font-weight: 600; }
+.e { font-family: Elsie; font-weight: 900; }
+</style></head><body><script>
+const q = new URLSearchParams(location.search);
+const hoja = q.get('hoja') || 'a6';
+const ano = Number(q.get('ano')) || 0;
+const byn = q.get('color') === 'byn';
+const tableta = hoja === 'goodnotes';
+// Tamaño de la página de la agenda y escala. La tableta se dibuja casi como A5 y se agranda
+const [W, H, E] = { a6: [105, 148, 1], a5: [148, 210, 1], goodnotes: [180, 240, 1.2162], a4: [105, 148.5, 1], carta: [105, 148, 1] }[hoja];
+const [w, h] = [W / E, H / E];
+const K = w > 120 ? 1.300 : 1; // letra un poco mayor en A5 y tableta
+const P = 3.700;
+const DERECHA = tableta ? 11 : 5;
+const COLS = Math.floor((w - 11 - DERECHA) / P);
+const X = w - DERECHA - COLS * P;
+const X2 = w - DERECHA;
+const Y = 23 * K;
+const FILAS = Math.floor((h - Y - 9) / P);
+const F = Y + FILAS * P;
+const TONOS = [
+  { d: '#ab3f5f', a: '#e7759c', l: '#f8d5e2', b: '#f6c3d6' },
+  { d: '#28401f', a: '#8f9b52', l: '#dfe7c4', b: '#ced9a8' },
+  { d: '#2a5673', a: '#7fa9ca', l: '#d3e4f0', b: '#c5ddee' },
+  { d: '#4a2c20', a: '#a87a5b', l: '#ecdccd', b: '#ecdccb' },
+].map((t) => (byn ? { d: '#000000', a: '#000000', l: '#000000', b: '#ffffff' } : t));
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const n2 = (v) => Math.round(v * 100) / 100;
+const txt = (t, x, y, k, c, clase = 'n', extra = '') => `<text class="${clase}" x="${n2(x)}" y="${n2(y)}" fill="${c}" font-size="${n2(k)}" ${extra}>${t}</text>`;
+const MED = 'text-anchor="middle"';
+const FIN = 'text-anchor="end"';
+const linea = (x1, y1, x2, y2, c, g = byn ? 0.12 : 0.2) => `<path d="M${n2(x1)} ${n2(y1)}L${n2(x2)} ${n2(y2)}" stroke="${c}" stroke-width="${g}" fill="none"/>`;
+const aro = (x, y, r, c, g = 0.25) => `<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}" fill="none" stroke="${c}" stroke-width="${g}"/>`;
+// Cuadrícula de 3,7 mm. En negro va con puntos, para que no se vea gris
+function cuadros(c, x, y, cols, filas) {
+  if (byn) return `<path d="${rep(filas + 1, (j) => `M${n2(x)} ${n2(y + j * P)}h${n2(cols * P + 0.05)}`)}" stroke="#000000" stroke-width=".3" stroke-linecap="round" stroke-dasharray="0 ${P}" fill="none"/>`;
+  return `<path d="${rep(filas + 1, (j) => `M${n2(x)} ${n2(y + j * P)}h${n2(cols * P)}`)}${rep(cols + 1, (i) => `M${n2(x + i * P)} ${n2(y)}v${n2(filas * P)}`)}" stroke="${c.l}" stroke-width=".13" fill="none"/>`;
+}
+// Dibujitos de línea: uno por mes en la esquina, y sol, hora azul y luna al margen del día
+const D = {
+  copo: 'M0-1V1M-.87-.5L.87.5M-.87.5L.87-.5M-.25-.8L0-.55L.25-.8M-.25.8L0 .55L.25.8',
+  corazon: 'M0 .85C-1.300-.05-1-.85-.5-.85C-.2-.85 0-.6 0-.4C0-.6 .2-.85 .5-.85C1-.85 1.300-.05 0 .85Z',
+  gota: 'M0-1C.4-.35.72 0 .72.35A.72.72 0 0 1-.72.35C-.72 0-.4-.35 0-1Z',
+  hoja: 'M-.8.8C-1-.4-.2-1 .9-.9C1 .2.4 1-.8.8ZM-.8.8L.4-.4',
+  flor: 'M0-.3C-.6-.5-.5-1.050 0-1C.5-1.050.6-.5 0-.3M.29-.09C.29-.72.84-.81.95-.31C1.150.16.66.42.29-.09M.18.24C.78.06 1.020.55.59.81C.2 1.130-.200.75.18.24M-.18.24C.2.75-.2 1.130-.59.81C-1.020.55-.78.06-.18.24M-.29-.09C-.66.42-1.150.16-.95-.31C-.84-.81-.29-.72-.29-.09',
+  sol: 'M.45 0A.45.45 0 1 1-.45 0A.45.45 0 1 1 .45 0M0-.7V-1M0 .7V1M-.7 0H-1M.7 0H1M-.5-.5L-.71-.71M.5.5L.71.71M-.5.5L-.71.71M.5-.5L.71-.71',
+  ola: 'M-1-.3Q-.75-.7-.5-.3T0-.3T.5-.3T1-.3M-1 .3Q-.75-.1-.5.3T0 .3T.5.3T1 .3',
+  estrella: 'M0-1L.25-.28L1-.28L.4.17L.62.9L0 .45L-.62.9L-.4.17L-1-.28L-.25-.28Z',
+  lapiz: 'M-.9.9L-.7.2L.5-1L1-.5L-.2.7ZM-.7.2L-.2.7',
+  luna: 'M.35-.94A1 1 0 1 0 .94.35A.88.88 0 0 1 .35-.94Z',
+  taza: 'M-.8-.3H.5V.3A.5.5 0 0 1 0 .8H-.3A.5.5 0 0 1-.8.3ZM.5-.1H.7A.27.27 0 0 1 .7.45H.48M-.4-.6V-.9M.1-.6V-.9',
+  lazo: 'M0 0C-.4-.5-1-.55-1-.1S-.4.35 0 0C.4-.5 1-.55 1-.1S.4.35 0 0ZM0 0C-.2.4-.35.55-.6.7M0 0C.2.4.35.55.6.7',
+  ocaso: 'M-1 .35H1M-.5.35A.5.5 0 0 1 .5.35M0-.4V-.75M-.6-.15L-.85-.4M.6-.15L.85-.4M-.6.7H.6',
+};
+const ICONOS = ['copo', 'corazon', 'gota', 'hoja', 'flor', 'sol', 'ola', 'estrella', 'lapiz', 'luna', 'taza', 'lazo'];
+const dibujo = (n, x, y, r, c, g = 0.25) => `<path transform="translate(${n2(x)} ${n2(y)}) scale(${n2(r)})" d="${D[n]}" fill="none" stroke="${c}" stroke-width="${n2(g / r)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+// Fechas, siempre en UTC para que no cambien según la computadora
+const fecha = (m, d) => new Date(Date.UTC(ano, m, d));
+const dds = (f) => (f.getUTCDay() + 6) % 7;
+const largo = (m) => fecha(m + 1, 0).getUTCDate();
+const mas = (f, n) => new Date(f.getTime() + n * 864e5);
+const idDia = (f) => (f.getUTCFullYear() === ano ? `d${f.getUTCMonth() + 1}-${f.getUTCDate()}` : '');
+const lunes = (f) => mas(f, -dds(f));
+const idSem = (f) => `s${Math.round((lunes(f) - lunes(fecha(0, 1))) / 6048e5) + 1}`;
+let enlaces = [];
+const ir = (id, x, y, a, al) => { if (tableta && id) enlaces.push([id, x, y, a, al]); };
+const pie = (c) => txt('@bluehour.study', (X + X2) / 2, h - 3.200, 1.700 * K, c.d, '', MED);
+const cabeza = (t, c, icono) => `${txt(t, X, 14 * K, 7 * K, c.d, 'e')}${dibujo(icono, X2 - 2.500 * K, 11.500 * K, 2.200 * K, c.a)}`;
+
+function dia(c, f, icono) {
+  const y = 9 * K;
+  let o = '';
+  if (f) {
+    const m = f.getUTCMonth();
+    const num = f.getUTCDate();
+    const x = X + (num > 9 ? 14.500 : 8.500) * K;
+    o += txt(num, X, 14.500 * K, 11.500 * K, c.d, 'e') + txt(DIAS[dds(f)], x, 10 * K, 3 * K, c.d) + txt(MESES[m], x, 14.200 * K, 2.600 * K, c.d, '');
+    ir(`m${m + 1}`, X, 3 * K, 34 * K, 13 * K);
+  } else o += txt('Fecha', X, 13.500 * K, 2.800 * K, c.d) + linea(X + 10 * K, 14 * K, X + 34 * K, 14 * K, c.a);
+  const paso = 4.300 * K;
+  o += rep(7, (i) => {
+    const x = X2 - paso * (6.500 - i);
+    const hoy = f && i === dds(f);
+    if (f) ir(idDia(mas(lunes(f), i)), x - paso / 2, y - 3 * K, paso, 5 * K);
+    return `${hoy ? `<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(1.900 * K)}" fill="${c.b}" stroke="${c.d}" stroke-width=".25"/>` : ''}${txt('LMMJVSD'[i], x, y + 0.850 * K, 2.300 * K, c.d, hoy ? 'n' : '', MED)}`;
+  });
+  o += dibujo(icono, X2 - paso / 2, 15.500 * K, 1.700 * K, c.a) + txt(f ? 'Ver semana' : '', X2 - 5 * K, 16.300 * K, tableta ? 2.200 * K : 0, c.d, '', FIN);
+  if (f && tableta) ir(idSem(f), X2 - 22 * K, 13 * K, 22 * K, 5 * K);
+  // Primera fila: tres cosas del día
+  o += rep(3, (i) => { const a = (X2 - X) / 3; return aro(X + a * i + 1.500, Y - 3, 1.100, c.a) + linea(X + a * i + 4, Y - 1.900, X + a * (i + 1) - 2, Y - 1.900, c.a, byn ? 0.12 : 0.2); });
+  o += cuadros(c, X, Y, COLS, FILAS);
+  // Mañana, hora azul y noche
+  ['sol', 'ocaso', 'luna'].forEach((n, i) => { o += dibujo(n, X - 4.200, Y + P * (Math.round(FILAS / 3) * i + 0.5), 1.350 * K, c.a, 0.22); });
+  return o + pie(c);
+}
+function mes(c, m) {
+  const a = (X2 - X) / 7;
+  const y0 = Y + 1;
+  const al = Math.min(a * 1.350, (F - y0 - P * 5) / 6);
+  let o = m === undefined ? `${txt('Mes', X, 13.500 * K, 2.800 * K, c.d)}${linea(X + 8 * K, 14 * K, X + 40 * K, 14 * K, c.a)}${dibujo('luna', X2 - 2.500 * K, 11.500 * K, 2.200 * K, c.a)}` : cabeza(MESES[m], c, ICONOS[m]);
+  o += rep(7, (i) => txt(DIAS[i].slice(0, 3), X + a * (i + 0.5), y0 - 2, 2.200 * K, c.d, 'n', MED));
+  const semanas = m === undefined ? 6 : Math.ceil((dds(fecha(m, 1)) + largo(m)) / 7);
+  o += rep(semanas + 1, (j) => linea(X, y0 + j * al, X2, y0 + j * al, c.a, 0.15)) + rep(8, (i) => linea(X + i * a, y0, X + i * a, y0 + semanas * al, c.a, 0.15));
+  if (m !== undefined) for (let d = 1; d <= largo(m); d += 1) {
+    const p = dds(fecha(m, 1)) + d - 1;
+    const [x, y] = [X + a * (p % 7), y0 + al * Math.floor(p / 7)];
+    o += txt(d, x + 1, y + 2.900 * K, 2.400 * K, c.d);
+    ir(`d${m + 1}-${d}`, x, y, a, al);
+  }
+  const y = y0 + semanas * al + P * 1.800;
+  const filas = Math.floor((F - y) / P);
+  return `${o}${txt('Este mes', X, y - 1.200, 2.400 * K, c.d)}${cuadros(c, X, F - filas * P, COLS, filas)}${pie(c)}`;
+}
+function semana(c, l) {
+  const alto = Math.floor(FILAS / 7);
+  const y0 = F - alto * 7 * P;
+  const corto = (f) => `${f.getUTCDate()} ${MESES[f.getUTCMonth()].slice(0, 3).toLowerCase()}`;
+  let o = l ? `${txt('Mi semana', X, 11 * K, 6 * K, c.d, 'e')}${txt(`${corto(l)} al ${corto(mas(l, 6))}`, X, 15.500 * K, 2.600 * K, c.d, '')}${dibujo('ocaso', X2 - 2.500 * K, 11 * K, 2.200 * K, c.a)}` : cabeza('Mi semana', c, 'ocaso');
+  o += cuadros(c, X, y0, COLS, alto * 7);
+  return o + rep(7, (i) => {
+    const y = y0 + i * alto * P;
+    const f = l && mas(l, i);
+    if (f) ir(idDia(f), 0, y, X + P * 6, alto * P);
+    return `${linea(X, y, X2, y, c.a, 0.25)}${txt('LMMJVSD'[i], X - 4.200, y + 4 * K, 3 * K, c.d, 'n', MED)}${f ? txt(f.getUTCDate(), X - 4.200, y + 8 * K, 2.600 * K, c.d, '', MED) : ''}`;
+  }) + pie(c);
+}
+function calendario() {
+  const c = TONOS[0];
+  const [a, al] = [(X2 - X) / 3, (F - 19 * K) / 4];
+  return `${cabeza(ano, c, 'luna')}${MESES.map((t, m) => {
+    const cm = TONOS[m % 4];
+    const [x, y] = [X + a * (m % 3), 22 * K + al * Math.floor(m / 3)];
+    const p = (a - 4) / 7;
+    ir(`m${m + 1}`, x - 1, y - 3, a - 1, al - 2);
+    return `${txt(t, x, y, 2.700 * K, cm.d)}${rep(largo(m), (d) => { const s = dds(fecha(m, 1)) + d; return txt(d + 1, x + p * (s % 7 + 0.5), y + 4 * K + Math.floor(s / 7) * (al - 9 * K) / 5, 1.700 * K, '#000000', '', MED); })}`;
+  }).join('')}${pie(c)}`;
+}
+const meses12 = (c, t, icono) => { const [a, al] = [(COLS - (COLS % 3)) / 3, Math.floor(FILAS / 4)]; return `${cabeza(t, c, icono)}${cuadros(c, X, Y, a * 3, al * 4)}${MESES.map((m, i) => { const [x, y] = [X + (i % 3) * a * P, Y + Math.floor(i / 3) * al * P]; return `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(a * P)}" height="${n2(al * P)}" fill="none" stroke="${c.a}" stroke-width=".18"/><rect x="${n2(x + 0.300)}" y="${n2(y + 0.300)}" width="${n2(a * P - 0.600)}" height="${n2(P * K - 0.300)}" fill="#fff"/>${txt(m, x + 1.200, y + 3 * K, 2.300 * K, c.d)}`; }).join('')}${pie(c)}`; };
+const lista = (c, t, icono) => { const filas = Math.floor(FILAS / 2); return `${cabeza(t, c, icono)}${rep(filas, (i) => aro(X + 1.500, Y + (i + 0.5) * P * 2, 1.200, c.a) + linea(X + 5, Y + (i + 0.5) * P * 2 + 1.500, X2, Y + (i + 0.5) * P * 2 + 1.500, byn ? c.d : c.a, byn ? 0.12 : 0.18))}${pie(c)}`; };
+const notas = (c, tipo, t = 'Notas', icono = 'lapiz') => `${cabeza(t, c, icono)}${tipo === 'renglones' ? rep(Math.floor(FILAS / 2), (i) => linea(X, Y + (i + 1) * P * 2, X2, Y + (i + 1) * P * 2, byn ? c.d : c.a, byn ? 0.12 : 0.18)) : tipo === 'puntos' && !byn ? `<path d="${rep(FILAS + 1, (j) => `M${n2(X)} ${n2(Y + j * P)}h${n2(COLS * P + 0.05)}`)}" stroke="${c.a}" stroke-width=".4" stroke-linecap="round" stroke-dasharray="0 ${P}" fill="none"/>` : cuadros(c, X, Y, COLS, FILAS)}${pie(c)}`;
+
+// Portadas lisas, con la luna y el horizonte de la hora azul en línea fina
+function portada(i) {
+  const c = TONOS[i];
+  const [cx, y] = [w / 2, h * 0.4];
+  const u = w / 105;
+  const t = (s, yy, k, clase, op = MED) => txt(s, cx, yy, k * u, c.d, clase, op);
+  const estrellas = [[-24, -22, 1.600], [20, -27, 1.100], [28, -12, 1.900], [-30, -7, 1]].map(([a, b, r]) => `<path transform="translate(${cx + a * u} ${y + (b - 6) * u}) scale(${r * u})" d="M0-1C.11-.3.3-.11 1 0C.3.11.11.3 0 1C-.11.3-.3.11-1 0C-.3-.11-.11-.3 0-1Z" fill="${c.d}"/>`).join('');
+  const dib = byn && i ? `${linea(cx - 30 * u, y - 8 * u, cx + 30 * u, y - 8 * u, c.d, 0.3)}<path d="M${cx - 13 * u} ${y - 8 * u}a${13 * u} ${13 * u} 0 0 1 ${26 * u} 0" fill="none" stroke="${c.d}" stroke-width=".3"/>${rep(3, (k) => linea(cx - (18 - k * 5) * u, y - (4.500 - k * 3) * u, cx + (18 - k * 5) * u, y - (4.500 - k * 3) * u, c.d, 0.3))}` : dibujo('luna', cx, y - 19 * u, 9.500 * u, c.d, 0.4) + estrellas;
+  return `<rect width="${w}" height="${h}" fill="${c.b}"/>${dib}${ano ? t(ano, y + 19 * u, 17, 'e') : t('Mis días', y + 18 * u, 14, 'e')}${t('Una página por día', y + 27 * u, 3.600, '')}${linea(cx - 22 * u, y + 50 * u, cx + 22 * u, y + 50 * u, c.d, 0.25)}${t('Nombre', y + 55 * u, 2.800, 'n')}${t('@bluehour.study', h - 9 * u, 2.200, '')}`;
+}
+
+const paginas = [];
+const pag = (id, f, t = 0, activo = -1) => { enlaces = []; const o = f(TONOS[t]); paginas.push({ id, o, enlaces, t, activo }); };
+if (q.get('parte') === 'portadas') (byn ? [0, 1] : [0, 1, 2, 3]).forEach((i) => pag('', () => portada(i), i));
+else if (ano) {
+  pag('ano', calendario);
+  pag('cumple', (c) => meses12(c, 'Cumpleaños', 'lazo'), 1);
+  pag('metas', (c) => lista(c, `Mis metas de ${ano}`, 'estrella'), 2);
+  MESES.forEach((_, m) => pag(`m${m + 1}`, (c) => mes(c, m), m % 4, m));
+  for (let l = lunes(fecha(0, 1)); l <= fecha(11, 31); l = mas(l, 7)) { const m = mas(l, 3).getUTCFullYear() < ano ? 0 : mas(l, 3).getUTCFullYear() > ano ? 11 : mas(l, 3).getUTCMonth(); pag(idSem(l), (c) => semana(c, l), m % 4, m); }
+  MESES.forEach((_, m) => { for (let d = 1; d <= largo(m); d += 1) pag(`d${m + 1}-${d}`, (c) => dia(c, fecha(m, d), ICONOS[m]), m % 4, m); });
+  pag('leer', (c) => lista(c, 'Quiero leer y ver', 'corazon'), 0);
+  pag('n1', (c) => notas(c), 1); pag('n2', (c) => notas(c), 2); pag('n3', (c) => notas(c), 3);
+} else {
+  ['corazon', 'flor', 'estrella', 'taza'].forEach((n, i) => pag(`dia${i}`, (c) => dia(c, null, n), i));
+  pag('mes', (c) => mes(c), 0); pag('sem', (c) => semana(c), 1); pag('ano', (c) => meses12(c, 'Mi año', 'luna'), 2); pag('lista', (c) => lista(c, 'Pendientes', 'corazon'), 3);
+  pag('c1', (c) => notas(c), 0); pag('c2', (c) => notas(c, 'puntos', 'Ideas', 'estrella'), 1); pag('c3', (c) => notas(c, 'renglones'), 2); pag('c4', (c) => lista(c, 'Quiero leer y ver', 'lazo'), 3);
+}
+// Pestañas de los meses al costado, solo en la tableta con fechas
+const pestanas = (p) => {
+  if (!tableta || !ano || q.get('parte')) return '';
+  const al = (h - 12) / 13;
+  return rep(13, (i) => {
+    const c = TONOS[i ? (i - 1) % 4 : 0];
+    const y = 6 + al * i;
+    const aqui = i ? p.activo === i - 1 : p.id === 'ano';
+    p.enlaces.push([i ? `m${i}` : 'ano', w - 7, y, 7, al]);
+    return `<path d="M${w} ${n2(y + 0.500)}h-4a2 2 0 0 0-2 2v${n2(al - 5)}a2 2 0 0 0 2 2h4" fill="${aqui ? c.d : c.b}" stroke="${c.d}" stroke-width=".2"/>${txt(i ? MESES[i - 1].slice(0, 3) : 'Año', 0, 0, 2.400, aqui ? '#ffffff' : c.d, 'n', `${MED} transform="translate(${w - 3.700} ${n2(y + al / 2)}) rotate(90)"`)}`;
+  });
+};
+const svg = (o, x = 0, y = 0) => `<svg viewBox="0 0 ${w} ${h}" style="left:${x}mm;top:${y}mm;width:${W}mm;height:${H}mm">${o}</svg>`;
+const [HW, HH] = { a4: [210, 297], carta: [279.4, 215.9] }[hoja] || [W, H];
+document.head.insertAdjacentHTML('beforeend', `<style>@page { size: ${HW}mm ${HH}mm; margin: 0 } .hoja { width: ${HW}mm; height: ${HH - 0.05}mm }</style>`);
+let salida = '';
+if (hoja === 'a4' || hoja === 'carta') {
+  const n = hoja === 'a4' ? 4 : 2;
+  const [x0, y0] = hoja === 'a4' ? [0, 0] : [(HW - W * 2) / 2, (HH - H) / 2];
+  for (let i = 0; i < paginas.length; i += n) {
+    const guia = hoja === 'a4' ? 'M105 0v6M105 291v6M0 148.500h6M204 148.500h6M105 145.500v6M102 148.500h6'
+      : [0, 1, 2].map((k) => `M${x0 + W * k} ${y0 - 9}v6M${x0 + W * k} ${y0 + H + 3}v6`).join('') + [0, 1].map((k) => `M${x0 - 9} ${y0 + H * k}h6M${x0 + W * 2 + 3} ${y0 + H * k}h6`).join('');
+    salida += `<section class="hoja">${paginas.slice(i, i + n).map((p, k) => svg(p.o, x0 + (k % 2) * W, y0 + Math.floor(k / 2) * H)).join('')}<svg viewBox="0 0 ${HW} ${HH}" style="inset:0;width:${HW}mm;height:${HH}mm"><path d="${guia}" stroke="#000" stroke-width=".15" fill="none"/></svg></section>`;
+  }
+} else for (const p of paginas) { const t = pestanas(p); salida += `<section class="hoja" id="${p.id}">${svg(p.o + t)}${p.enlaces.map(([id, x, y, a, al]) => `<a href="#${id}" style="left:${n2(x * E)}mm;top:${n2(y * E)}mm;width:${n2(a * E)}mm;height:${n2(al * E)}mm"></a>`).join('')}</section>`; }
+document.body.innerHTML = salida;
+</script></body></html>
