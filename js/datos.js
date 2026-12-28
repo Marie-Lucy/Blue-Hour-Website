@@ -89,6 +89,18 @@ export const PLANTILLAS = [
     incluye: ['Fechas de parciales, mes y cuenta atrás de 30 días', 'Temario con tres repasos y control de lecturas', 'Semana y día de estudio', 'Entregas y notas, con recuperatorios', 'Sin fechas, para usarlo cualquier año'],
   },
   {
+    slug: 'diario-de-idiomas', titulo: 'Diario de idiomas', categoria: 'estudio', paginas: 17,
+    formatos: ['a4', 'a5', 'carta', 'goodnotes'], hoja: 'tablas', foto: foto('idiomas'), archivos: pdf('diario-de-idiomas', 'a5'),
+    usos: { goodnotes: 'Toca un sello del índice o una pestaña para ir a su página. Se importa en GoodNotes, Notability o Samsung Notes.' },
+    versiones: [
+      { id: 'rosa', nombre: 'Rosa y verde', foto: foto('idiomas') },
+      { id: 'chocolate', nombre: 'Chocolate y azul', foto: foto('idiomas-chocolate'), archivos: pdf('diario-de-idiomas-chocolate-y-azul', 'a5') },
+      { id: 'negro', nombre: 'Blanco y negro', foto: foto('idiomas-negro'), archivos: pdf('diario-de-idiomas-blanco-y-negro', 'a5') },
+    ],
+    desc: 'Palabras, gramática y conversación en un solo cuaderno, para cualquier idioma.',
+    incluye: ['Palabras nuevas con pronunciación, significado y oración', 'Vocabulario por tema, frases y verbos', 'Gramática: cómo se forma, cuándo se usa y ejemplos', 'Escritura con espacio para correcciones y registro de errores', 'Lectura, escucha, conversación y repaso', 'Cuadrícula para practicar otros alfabetos'],
+  },
+  {
     slug: 'agenda-diaria-sin-fechas', titulo: 'Agenda diaria sin fechas', categoria: 'agendas', paginas: 12, pestana: 'lima',
     formatos: AGENDA_LIBRE, hoja: 'cuadricula', foto: foto('agenda-sin-fechas'), archivos: pdfDe('agenda-diaria-sin-fechas', AGENDA_LIBRE),
     extra: { nombre: '4 portadas con luna', archivos: pdfDe('agenda-diaria-sin-fechas-portadas', AGENDA_LIBRE) },
