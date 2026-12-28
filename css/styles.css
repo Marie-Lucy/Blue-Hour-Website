@@ -225,7 +225,6 @@ h2.etiqueta { font-size: clamp(1.5rem, 3.4vw, 2.375rem); }
 .app svg { width: 58%; height: 58%; fill: currentColor; }
 .pinterest { background: #e60023; color: #fff; }
 .instagram { background: radial-gradient(circle at 28% 105%, #fd5 0 10%, #ff543e 48%, #c837ab 82%, #6a48d8); color: #fff; }
-.notion { background: #fff; color: #000; }
 .goodnotes { overflow: hidden; background: #fff; }
 .goodnotes img { width: 100%; height: 100%; }
 .pdf { background: var(--granate); color: #fff; font: 700 calc(var(--w) * .066)/1 Poppins, sans-serif; }
@@ -236,9 +235,8 @@ h2.etiqueta { font-size: clamp(1.5rem, 3.4vw, 2.375rem); }
 [data-paso="1"] .instagram { --x: .17; --y: -.2; --giro: 8deg; transition-delay: .09s, 0s; }
 [data-paso="2"] .pinterest { --x: -.42; --y: -.08; --giro: -14deg; }
 [data-paso="2"] .instagram { --x: .42; --y: -.08; --giro: 14deg; }
-[data-paso="2"] .notion { --x: -.225; --y: -.23; --giro: -6deg; }
-[data-paso="2"] .goodnotes { --x: 0; --y: -.295; --giro: 2deg; transition-delay: .08s, 0s; }
-[data-paso="2"] .pdf { --x: .225; --y: -.23; --giro: 8deg; transition-delay: .16s, 0s; }
+[data-paso="2"] .goodnotes { --x: -.145; --y: -.265; --giro: -5deg; transition-delay: .08s, 0s; }
+[data-paso="2"] .pdf { --x: .145; --y: -.265; --giro: 6deg; transition-delay: .16s, 0s; }
 .app[href]:hover { --escala: 1.1 !important; }
 
 .textos { display: grid; width: 100%; margin-top: calc(var(--w) * (.09 + .19 * var(--a))); text-align: center; }
@@ -279,7 +277,7 @@ h2.etiqueta { font-size: clamp(1.5rem, 3.4vw, 2.375rem); }
 .mundos li:nth-child(even) .flor { animation-direction: alternate-reverse; }
 .objeto { position: relative; width: 80%; height: auto; filter: drop-shadow(0 .7rem .6rem rgb(40 64 31 / .38)); animation: flota 8s ease-in-out infinite alternate; transition: scale .5s ease-out; }
 .mundos li:nth-child(even) .objeto { animation-delay: -3s; }
-.tijeras { width: 36%; } .cuaderno { width: 47%; } .agenda { width: 70%; top: 12%; } .planificador { width: 78%; top: 3%; }
+.tijeras { width: 36%; } .cuaderno { width: 47%; } .planificador { width: 78%; top: 3%; } .parciales { width: 72%; top: 2%; }
 .mundos a:hover .objeto { scale: 1.04; }
 @keyframes gira { from { rotate: -7deg; scale: .985; } to { rotate: 7deg; scale: 1.015; } }
 @keyframes flota { from { transform: translateY(.12rem) rotate(-.6deg); } to { transform: translateY(-.18rem) rotate(.6deg); } }
@@ -512,7 +510,7 @@ tbody img { flex: none; width: 4rem; border-radius: .4rem; }
   /* Los iconos saltan en un arco más bajo para no tocar el texto */
   .app { width: calc(var(--w) * .165); margin: calc(var(--w) * -.0825); }
   [data-paso="2"] .pinterest { --x: -.41; --y: 0; } [data-paso="2"] .instagram { --x: .41; --y: 0; }
-  [data-paso="2"] .notion { --x: -.215; --y: -.12; } [data-paso="2"] .pdf { --x: .215; --y: -.12; } [data-paso="2"] .goodnotes { --y: -.165; }
+  [data-paso="2"] .goodnotes { --x: -.14; --y: -.15; } [data-paso="2"] .pdf { --x: .14; --y: -.15; }
   [data-paso="1"] .pinterest { --y: -.1; } [data-paso="1"] .instagram { --y: -.13; }
   .mensaje .acciones { order: 3; position: relative; width: auto; margin-top: .85rem; justify-self: center; justify-content: center; }
   .mensaje .boton { display: inline-flex; align-items: center; gap: .6rem; padding: .7rem 1.7rem .75rem; font-size: 1.125rem; box-shadow: 0 .25rem .8rem rgb(15 28 8 / .4); }

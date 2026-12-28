@@ -29,13 +29,18 @@ Sale de los posts de @bluehour.study: fondo estampado, un objeto de papelería q
 - Movimiento: los brillos y estrellas de la portada están en `BRILLOS` (`js/portada.js`), y las estrellas dibujadas en `assets/img/estrellas`; en "mundo creativo" la flor (`.flor`) va de fondo y el objeto (`assets/img/mundos`) delante. Se para fuera de la vista y con "reducir movimiento".
 - Recortes (`assets/img/recortes`): gato, estrellas, llave, pinza y demás, sacados de los propios posts.
 
-`propuesta/` guarda la versión 6 y la imagen con la evolución de todas.
+`propuesta/` guarda la versión 6 y la imagen con la evolución de todas. `inicio-con-muestras.webp` es el inicio antes de ocultar las plantillas de muestra.
 
 ## Contenido
 
-- `js/datos.js`: catálogo. Las plantillas son de ejemplo y sus descargas dicen "Muy pronto" hasta que se añade el archivo.
+- `js/datos.js`: catálogo. Solo lleva plantillas con archivo, para que todo lo que se ve se pueda descargar.
+- `js/pendientes.js`: las siete plantillas de muestra sin archivo. Solo se ven en el estudio, como borradores. Al terminar una, se pasa a `datos.js` y se añade su categoría al menú, los filtros y el inicio.
 - `js/ideas-datos.js`: las 80 ideas.
 - Pinterest está sin `href` en `index.html` hasta tener la cuenta.
+
+## Versión pública
+
+`node herramientas/publicar.mjs <carpeta vacía>` arma la copia que se publica: las cinco páginas, su código, las descargas y solo las imágenes que se usan. Deja fuera el estudio, `disenos/` y `propuesta/`, y quita el enlace al estudio del pie.
 
 ## Límites del panel
 

@@ -8,6 +8,8 @@
 
 export const CATEGORIAS = {
   estudio: { nombre: 'Estudio', color: 'rosa' },
+  tarjetas: { nombre: 'Tarjetas', color: 'rosa' },
+  agendas: { nombre: 'Agendas', color: 'rosa' },
   trabajo: { nombre: 'Trabajo', color: 'lila' },
   grupos: { nombre: 'Grupos', color: 'lila' },
   cuadernos: { nombre: 'Cuadernos', color: 'lima' },
@@ -44,7 +46,7 @@ const AGENDA_LIBRE = ['a6', 'a5', 'a4', 'carta', 'goodnotes'];
 
 export const PLANTILLAS = [
   {
-    slug: 'agenda-diaria-2027', titulo: 'Agenda diaria 2027', categoria: 'cuadernos', paginas: 437, pestana: 'rosa',
+    slug: 'agenda-diaria-2027', titulo: 'Agenda diaria 2027', categoria: 'agendas', paginas: 437, pestana: 'rosa',
     formatos: AGENDA, hoja: 'cuadricula', foto: foto('agenda-2027'), archivos: pdfDe('agenda-diaria-2027', AGENDA),
     extra: { nombre: '4 portadas con luna', archivos: pdfDe('agenda-diaria-2027-portadas', AGENDA) },
     usos: {
@@ -60,14 +62,14 @@ export const PLANTILLAS = [
     incluye: ['Los 365 días de 2027', 'Calendario del año, 12 meses y 53 semanas', 'Mañana, hora azul y noche marcadas al costado', 'Cumpleaños, metas, lecturas y notas', 'En blanco y negro, con puntos en vez de cuadros'],
   },
   {
-    slug: 'tarjetas-de-estudio', titulo: 'Tarjetas de estudio', categoria: 'estudio', paginas: 10, tarjetas: 40,
+    slug: 'tarjetas-de-estudio', titulo: 'Tarjetas de estudio', categoria: 'tarjetas', paginas: 10, tarjetas: 40,
     formatos: ['a4', 'carta', 'goodnotes'], hoja: 'recortable', foto: foto('tarjetas-simples'), usos: USOS_TARJETAS,
     archivos: pdf('tarjetas-simples'), archivosNegro: pdf('tarjetas-simples-blanco-y-negro'),
     desc: 'Index cards sencillas en varios colores, con espacio para escribir y sin adornos que distraigan.',
     incluye: ['8 diseños en rosa, pétalo, verde y blanco', 'Los 8 diseños con fondo blanco y líneas negras', 'Con renglones, con puntos y con cuadrícula', 'Miden 12,7 × 7,6 cm'],
   },
   {
-    slug: 'tarjetas-concepto-y-definicion', titulo: 'Tarjetas de concepto y definición', categoria: 'estudio', paginas: 3, tarjetas: 12, pestana: 'lima',
+    slug: 'tarjetas-concepto-y-definicion', titulo: 'Tarjetas de concepto y definición', categoria: 'tarjetas', paginas: 3, tarjetas: 12, pestana: 'lima',
     formatos: ['a4', 'carta', 'goodnotes'], hoja: 'recortable', foto: foto('tarjetas-concepto'), usos: USOS_TARJETAS,
     archivos: pdf('tarjetas-concepto-definicion'), archivosNegro: pdf('tarjetas-concepto-definicion-blanco-y-negro'),
     desc: 'Un concepto por tarjeta, con su definición y una flor en la esquina.',
@@ -87,7 +89,7 @@ export const PLANTILLAS = [
     incluye: ['Fechas de parciales, mes y cuenta atrás de 30 días', 'Temario con tres repasos y control de lecturas', 'Semana y día de estudio', 'Entregas y notas, con recuperatorios', 'Sin fechas, para usarlo cualquier año'],
   },
   {
-    slug: 'agenda-diaria-sin-fechas', titulo: 'Agenda diaria sin fechas', categoria: 'cuadernos', paginas: 12,
+    slug: 'agenda-diaria-sin-fechas', titulo: 'Agenda diaria sin fechas', categoria: 'agendas', paginas: 12, pestana: 'lima',
     formatos: AGENDA_LIBRE, hoja: 'cuadricula', foto: foto('agenda-sin-fechas'), archivos: pdfDe('agenda-diaria-sin-fechas', AGENDA_LIBRE),
     extra: { nombre: '4 portadas con luna', archivos: pdfDe('agenda-diaria-sin-fechas-portadas', AGENDA_LIBRE) },
     usos: {
@@ -105,18 +107,6 @@ export const PLANTILLAS = [
     incluye: ['Página del día en 4 colores', 'Mes, semana y año', 'Pendientes, lecturas e ideas', 'Notas con cuadros, puntos y renglones'],
   },
   {
-    slug: 'organizador-de-trabajo', titulo: 'Organizador de trabajo y proyectos', categoria: 'trabajo', paginas: 24,
-    formatos: ['a4', 'goodnotes', 'notion'], hoja: 'tablas', foto: foto('trabajo'), archivos: {},
-    desc: 'Matriz semanal de prioridades, minutas de reunión y seguimiento de clientes.',
-    incluye: ['Matriz semanal de prioridades', 'Minutas de reunión', 'Seguimiento de clientes'],
-  },
-  {
-    slug: 'agenda-de-boda', titulo: 'Agenda de boda botánica', categoria: 'bodas', paginas: 32,
-    formatos: ['a4', 'carta'], hoja: 'tablas', foto: foto('boda'), archivos: {},
-    desc: 'Lista de invitados, distribución de mesas, proveedores y presupuesto ilustrado.',
-    incluye: ['Lista de invitados', 'Distribución de mesas', 'Contactos de proveedores', 'Presupuesto ilustrado'],
-  },
-  {
     slug: 'cuaderno-cornell', titulo: 'Hojas Cornell y punteadas', categoria: 'cuadernos', paginas: 12,
     formatos: ['a4', 'a5', 'carta', 'goodnotes'], hoja: 'punteado', foto: foto('cornell'), archivos: pdf('cuaderno-cornell', 'a5'),
     extra: { nombre: '4 portadas a rayas', archivos: pdf('cuaderno-cornell-portadas', 'a5') },
@@ -126,24 +116,6 @@ export const PLANTILLAS = [
     ],
     desc: 'Apuntes, ideas clave y resumen en la misma hoja, con rayitas finas y botones pequeños.',
     incluye: ['Hojas Cornell con renglones, puntos, cuadrícula y lisas', 'Una hoja completa de renglones y otra punteada', 'Índice para marcar lo que ya repasaste', 'El método explicado en cinco pasos'],
-  },
-  {
-    slug: 'cuaderno-de-patrones', titulo: 'Cuaderno de manualidades y patrones', categoria: 'manualidades', paginas: 14,
-    formatos: ['a4'], hoja: 'cuadricula', foto: foto('patrones'), archivos: {},
-    desc: 'Cuadrículas para punto cruz, inventario de hilos y fichas de proyectos.',
-    incluye: ['Cuadrículas para punto cruz', 'Inventario de hilos', 'Fichas de proyecto'],
-  },
-  {
-    slug: 'organizador-de-grupos', titulo: 'Organizador de grupos y entregas', categoria: 'grupos', paginas: 12,
-    formatos: ['a4', 'goodnotes', 'notion'], hoja: 'tablas', foto: foto('grupos'), archivos: {},
-    desc: 'Reparto de tareas, actas de reunión y fechas límite para trabajos en equipo.',
-    incluye: ['Reparto de tareas', 'Actas de reunión', 'Fechas límite'],
-  },
-  {
-    slug: 'stickers-botanicos', titulo: 'Stickers botánicos y etiquetas', categoria: 'manualidades', paginas: 8,
-    formatos: ['a4', 'a5'], hoja: 'recortable', foto: foto('stickers'), archivos: {},
-    desc: 'Sellos, etiquetas vintage y marcos florales para imprimir y recortar.',
-    incluye: ['Sellos', 'Etiquetas vintage', 'Marcos florales'],
   },
   {
     slug: 'bullet-journal', titulo: 'Bullet journal y registros de calma', categoria: 'bienestar', paginas: 14,
@@ -157,17 +129,5 @@ export const PLANTILLAS = [
     ],
     desc: 'Tu mes, tus hábitos y tu ánimo, con lacitos y dibujos para colorear.',
     incluye: ['Año, mes, semana y día', 'Flores para el ánimo, lunas para el sueño y gotas para el agua', 'Hábitos, metas y gratitud', 'Ideas para cuidarte y cierre del mes', 'Índice con claves y una hoja punteada', 'Sin fechas, para usarlo cualquier año'],
-  },
-  {
-    slug: 'cajitas-de-regalo', titulo: 'Cajitas de regalo y origami', categoria: 'manualidades', paginas: 10,
-    formatos: ['a4'], hoja: 'recortable', foto: foto('cajitas'), archivos: {},
-    desc: 'Moldes con líneas de pliegue y corte para armar sobres, cajas y detalles.',
-    incluye: ['Moldes de cajas', 'Moldes de sobres', 'Líneas de pliegue y corte marcadas'],
-  },
-  {
-    slug: 'kit-de-papeleria', titulo: 'Kit completo de papelería botánica', categoria: 'bundles', paginas: 36,
-    formatos: ['a4', 'a5', 'goodnotes'], hoja: 'recortable', foto: foto('kit-papeleria'), archivos: {},
-    desc: 'Separadores, notas adhesivas imprimibles, portadas y calendarios.',
-    incluye: ['Separadores', 'Notas adhesivas imprimibles', 'Portadas', 'Calendarios'],
   },
 ];

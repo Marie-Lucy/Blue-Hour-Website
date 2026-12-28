@@ -1,12 +1,13 @@
 import { $, $$, esc, plano, tarjeta } from './comun.js';
 import { FORMATOS } from './datos.js';
+import { PENDIENTES } from './pendientes.js';
 import { todas, guardarPropia } from './almacen.js';
 import { IDEAS } from './ideas-datos.js';
 import { montar, reducir, rutaDeco, sugeridas, MODELOS, DECORACIONES } from './mockup.js';
 
 const form = $('#editor');
 const url = new URLSearchParams(location.search);
-const existentes = await todas({ borradores: true });
+const existentes = await todas({ borradores: true, extra: PENDIENTES });
 const original = existentes.find((p) => p.slug === url.get('p'));
 const idea = IDEAS.find((i) => i.id === Number(url.get('idea')));
 let foto = original?.foto || '';

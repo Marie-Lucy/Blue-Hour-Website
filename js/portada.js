@@ -6,7 +6,7 @@ const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 // Puntos del recorrido (0 = arriba del todo, 1 = final de la escena)
 const ABRE = [0.05, 0.32]; // tramo en el que se levanta la solapa
 const REDES = 0.3;         // saltan Pinterest e Instagram
-const FORMATOS = 0.62;     // saltan Notion, GoodNotes y PDF
+const FORMATOS = 0.62;     // saltan GoodNotes y PDF
 
 function pintar() {
   const caja = recorrido.getBoundingClientRect();

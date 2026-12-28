@@ -39,11 +39,11 @@ async function operar(modo, accion) {
 export const guardarPropia = (p) => operar('readwrite', (s) => s.put({ ...p, propia: true }));
 export const borrarPropia = (slug) => operar('readwrite', (s) => s.delete(slug));
 
-// Une el catálogo con lo creado en el estudio; una propia con el mismo slug sustituye a la original
-export async function todas({ borradores = false } = {}) {
+// Une el catálogo (y lo pendiente, si el estudio lo pide) con lo creado en el estudio; una propia con el mismo slug sustituye a la original
+export async function todas({ borradores = false, extra = [] } = {}) {
   let propias = [];
   try { propias = await operar('readonly', (s) => s.getAll()); } catch { /* sin IndexedDB se ve el catálogo base */ }
-  const mapa = new Map(PLANTILLAS.map((p) => [p.slug, p]));
+  const mapa = new Map([...PLANTILLAS, ...extra].map((p) => [p.slug, p]));
   propias.forEach((p) => mapa.set(p.slug, p));
   return [...mapa.values()].filter((p) => borradores || p.estado !== 'borrador');
 }
