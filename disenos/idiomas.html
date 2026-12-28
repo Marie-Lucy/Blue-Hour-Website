@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Diario de idiomas</title>
+<!-- ?hoja=a5, a4, carta o goodnotes (con pestañas y enlaces). &color=chocolate o byn. Solo páginas, sin portada. Borde de correo aéreo y sellos postales -->
+<style>
+@font-face { font-family: Elsie; src: url(../assets/fonts/elsie-swash-caps-latin-400-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 400; src: url(../assets/fonts/poppins-latin-400-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 600; src: url(../assets/fonts/poppins-latin-600-normal.woff2); }
+* { box-sizing: border-box; margin: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.hoja { position: relative; overflow: hidden; break-after: page; background: #fff; }
+svg { display: block; }
+text { font-family: Poppins; }
+.n { font-weight: 600; }
+.t { font-family: Elsie; }
+.ir { position: absolute; }
+nav { position: absolute; top: 34mm; right: 0; display: grid; gap: 2mm; }
+nav a { display: grid; place-items: center; width: 7.500mm; height: 25mm; border: .3mm solid var(--d); border-right: 0; border-radius: 2.500mm 0 0 2.500mm; background: #fff; color: var(--d); font: 600 2.700mm Poppins; text-decoration: none; writing-mode: vertical-rl; }
+nav a.aqui { background: var(--d); color: #fff; }
+</style></head><body><script>
+const q = new URLSearchParams(location.search);
+const hoja = q.get('hoja') || 'a5';
+const color = q.get('color');
+const byn = color === 'byn';
+// ancho, alto y escala: se dibuja a tamaño A4 o carta y luego se ajusta
+const [W, H, E] = { a4: [210, 297, 1], carta: [215.9, 279.4, 1], a5: [148, 210, 0.7048], goodnotes: [180, 240, 0.87] }[hoja];
+const [w, h] = [W / E, H / E];
+// d tinta, a dibujos, l líneas; borde: los dos tonos del sobre
+const N = { d: '#000000', a: '#000000', l: '#000000' };
+const G = {
+  color: { uno: { d: '#ab3f5f', a: '#e7759c', l: '#efb6cb' }, dos: { d: '#28401f', a: '#8f9b52', l: '#bccb95' }, borde: ['#f2a9c4', '#b9c78a'] },
+  chocolate: { uno: { d: '#4a2c20', a: '#5f97c0', l: '#a3c2d9' }, dos: { d: '#4a2c20', a: '#a87a5b', l: '#d3b9a5' }, borde: ['#a3c8e2', '#c4a188'] },
+  byn: { uno: N, dos: N },
+}[color || 'color'];
+const fino = byn ? 0.16 : 0.28;
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const linea = (x1, y1, x2, y2, c, g = fino) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${g}" fill="none"/>`;
+const marco = (x, y, a, al, c, r = 2.500) => `<rect x="${x}" y="${y}" width="${a}" height="${al}" rx="${r}" fill="none" stroke="${c.l}" stroke-width="${byn ? 0.2 : 0.35}"/>`;
+const txt = (t, x, y, c, k = 3.400, donde = 'start', n = 'n') => `<text class="${n}" x="${x}" y="${y}" fill="${c.d}" text-anchor="${donde}" style="font-size:${k}px">${t}</text>`;
+const casilla = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c.a}" stroke-width="${byn ? 0.2 : 0.3}"/>`;
+const renglones = (x, y, x2, y2, c, paso = 8.500) => rep(Math.floor((y2 - y) / paso + 0.01), (i) => linea(x, y + (i + 1) * paso, x2, y + (i + 1) * paso, c.l));
+const largo = (t, k = 3.400) => t.length * k * 0.59;
+const campo = (t, x, y, x2, c) => `${txt(t, x, y, c)}${linea(x + largo(t) + 2.500, y + 0.8, x2, y + 0.8, c.l)}`;
+const caja = (t, x, y, a, al, c, paso = 8.500) => `${marco(x, y, a, al, c)}${txt(t, x + 4, y + 6.800, c)}${paso ? renglones(x + 4, y + 7.500, x + a - 4, y + al - 2, c, paso) : ''}`;
+
+// Dibujos de los sellos: línea fina dentro de un cuadro de unos 20 por lado
+const DIBUJO = {
+  flor: `${rep(5, (i) => `<path transform="rotate(${i * 72})" d="M0-1.800C-5.600-4.500-4.500-9.400 0-9C4.500-9.400 5.600-4.500 0-1.800"/>`)}<circle r="2.500"/>`,
+  carta: '<rect x="-9" y="-6.300" width="18" height="12.600" rx="1.200"/><path d="M-8.700-5.700L0 1.600L8.700-5.700M-8.700 5.900L-2.600-.6M8.700 5.900L2.600-.6"/>',
+  pasaporte: '<rect x="-6.500" y="-8.800" width="13" height="17.600" rx="1.600"/><circle cy="-1.600" r="3.900"/><path d="M-3.900-1.600H3.900M0-5.500C-2.400-3.200-2.400 0 0 2.300C2.400 0 2.400-3.200 0-5.500M-3 5.900H3"/>',
+  luna: '<path d="M2.600-8.600A8.800 8.800 0 1 0 8.600 3.400A7.600 7.600 0 0 1 2.600-8.600Z"/><path d="M6.200-6.200C6.500-4.200 7.100-3.600 9-3.300C7.100-3 6.500-2.400 6.200-.4C5.900-2.400 5.300-3 3.400-3.300C5.300-3.600 5.900-4.200 6.200-6.200Z"/>',
+  taza: '<path d="M-7.500-3H5C5 3.200 3 7 0 7H-2.500C-5.500 7-7.500 3.200-7.500-3ZM5-1.600C9.500-2.600 9.500 3.600 3.800 3.500M-8.500 9H6M-4-5C-5.400-6.500-2.600-7.400-4-9M-.4-5C-1.800-6.500 1-7.400-.4-9"/>',
+  corazon: '<path d="M0 8.200C-12.500-.4-9.600-8-4.800-8C-1.900-8 0-5.700 0-3.800C0-5.700 1.900-8 4.800-8C9.600-8 12.500-.4 0 8.200Z"/><path d="M-6.400-2.800C-6.400-4.400-5.600-5.300-4.300-5.500"/>',
+  cerezas: '<circle cx="-4.400" cy="4.600" r="3.900"/><circle cx="4.700" cy="3.400" r="3.900"/><path d="M-4 .8C-3.500-3.500-1-6.800 2.500-8.700C2.200-5 2.800-2.300 4.300-.4M2.500-8.700C5.500-9.800 8-8.700 9-6.500C6.500-5.500 3.900-6.300 2.500-8.700Z"/>',
+  sol: `<circle r="4.300"/>${rep(10, (i) => `<path transform="rotate(${i * 36})" d="M0-6.300V${i % 2 ? -8 : -9.300}"/>`)}`,
+  llave: '<circle cx="-4.600" cy="-4.600" r="4"/><circle cx="-4.600" cy="-4.600" r="1.500"/><path d="M-1.700-1.700L7.500 7.500M4 4L1.800 6.200M6.400 6.400L4.200 8.600"/>',
+  libro: '<path d="M0-5C-2.500-7.300-6-7.500-9-6.700V6C-6 5.200-2.500 5.400 0 7.500C2.500 5.400 6 5.200 9 6V-6.700C6-7.500 2.500-7.300 0-5ZM0-5V7.500M-6.700-3.200C-5-3.500-3.600-3.200-2.300-2.400M-6.700 .2C-5-.1-3.600 .2-2.300 1M6.700-3.200C5-3.500 3.600-3.200 2.300-2.400M6.700 .2C5-.1 3.600 .2 2.300 1"/>',
+  pluma: '<path d="M-7.800 8.600C-5.500 1 .5-6.500 8.400-9C8.800-2.500 4.500 4 -3.600 4.200M-5.400 4C-2.600 .3 .6-2.800 4.200-5M-.6 3.700C.4 2.900 1.300 1.800 1.700 .8L.2 .5M4.900 .4L2.600-.9"/>',
+  avion: '<path d="M-9-.4L9-7.600L3.600 8L-.6 2.300ZM9-7.600L-.6 2.300L-1.300 7.200L1.200 4.700M-.6 2.300L-9-.4"/>',
+  musica: '<ellipse cx="-5" cy="5.700" rx="3" ry="2.300" transform="rotate(-18-5 5.700)"/><ellipse cx="5.200" cy="3.700" rx="3" ry="2.300" transform="rotate(-18 5.200 3.700)"/><path d="M-2.200 5V-6L8-8.200V3M-2.200-2.800L8-5"/>',
+  lazo: '<path d="M-1.300 1.200C-3 4-4.500 6-7.200 8L-4.500 8L-4 9.800C-1.800 7.300-.5 4.500-.2 1.700M1.300 1.200C3 4 4.500 6 7.200 8L4.500 8L4 9.800C1.800 7.300 .5 4.500 .2 1.700M-1.300-.6C-4-4.600-8.700-6-9.300-3.600C-9.700-1.300-9.500 1.300-8.700 2.600C-7.400 4.500-3.300-.2-1.300 .7ZM1.300-.6C4-4.600 8.700-6 9.300-3.600C9.700-1.300 9.500 1.300 8.700 2.600C7.400 4.500 3.300-.2 1.300 .7Z"/><rect x="-1.800" y="-1.800" width="3.600" height="3.700" rx="1.400"/>',
+  estrella: '<path d="M0-9.500C.9-3 3-.9 9.500 0C3 .9 .9 3 0 9.500C-.9 3-3 .9-9.500 0C-3-.9-.9-3 0-9.500Z"/><path d="M6.500-8.500V-5.100M4.800-6.800H8.200M-6.500 5.100V8.500M-8.200 6.800H-4.800"/>',
+  mariposa: '<path d="M0-2.500C-2.500-8-9-9-9-4.600C-9-1-5.500 .8-1 .6C-5 1.300-7 3.600-5.800 6.200C-4.500 8.600-1 6.500 0 2C1 6.500 4.500 8.600 5.800 6.200C7 3.600 5 1.300 1 .6C5.500 .8 9-1 9-4.600C9-9 2.500-8 0-2.500ZM0-3V3.500M0-3C-.5-5.300-1.600-6.900-3-7.800M0-3C.5-5.300 1.600-6.900 3-7.800"/>',
+  hoja: '<path d="M-6.500 8.500C-9-2 -1.500-8.800 8.500-8.500C9.500 1.500 3 8.500-5 5.700M-6.500 8.500C-3.500 2.500 .5-1.800 5-5M-1.800 1.800L-2-3M1.500-1.900L6 .3M-3.500 4L1.500 4.800"/>',
+};
+// Sello postal: borde con mordiscos redondos y un marco fino dentro
+function filo(x, y, a, al, paso) {
+  const [n, m] = [Math.round(a / paso), Math.round(al / paso)];
+  const [p, k] = [a / n, al / m];
+  const [r, s] = [p * 0.27, k * 0.27];
+  return `M${x} ${y}${rep(n, () => `h${p / 2 - r}a${r} ${r} 0 0 0 ${r * 2} 0h${p / 2 - r}`)}${rep(m, () => `v${k / 2 - s}a${s} ${s} 0 0 0 0 ${s * 2}v${k / 2 - s}`)}${rep(n, () => `h${r - p / 2}a${r} ${r} 0 0 0 ${-r * 2} 0h${r - p / 2}`)}${rep(m, () => `v${s - k / 2}a${s} ${s} 0 0 0 0 ${-s * 2}v${s - k / 2}`)}Z`;
+}
+const sello = (x, y, a, al, c, { d, e = 1, paso = 3, m = 2.200, dy = 0 } = {}) => `<path d="${filo(x, y, a, al, paso)}" fill="#fff" stroke="${c.a}" stroke-width="${byn ? 0.2 : 0.3}"/>${m ? `<rect x="${x + m}" y="${y + m}" width="${a - m * 2}" height="${al - m * 2}" fill="none" stroke="${c.l}" stroke-width="${byn ? 0.15 : 0.25}"/>` : ''}${d ? `<g transform="translate(${x + a / 2} ${y + al / 2 + dy}) scale(${e})" fill="none" stroke="${c.d}" stroke-width="${(byn ? 0.22 : 0.32) / e}" stroke-linejoin="round" stroke-linecap="round">${DIBUJO[d]}</g>` : ''}`;
+// Borde de sobre aéreo: rombos en dos tonos; en blanco y negro solo su contorno
+function aereo() {
+  const [al, p] = [5, w / 16];
+  return rep(18, (i) => { const x = (i - 1) * p + p * 0.2; return `<path d="M${x + 3} 0h${p * 0.6}l-3 ${al}h${-p * 0.6}Z" ${byn ? 'fill="none" stroke="#000000" stroke-width=".2"' : `fill="${G.borde[i % 2]}"`}/>`; });
+}
+
+const [I, D, Y, F] = [18, w - 18, 52, h - 14];
+const an = D - I;
+// Tabla: cada columna es [título, parte del ancho, casillas]. Las filas se reparten hasta el pie
+function tabla(c, cols, { y = Y, y2 = F, paso = 9.200, numero } = {}) {
+  const total = cols.reduce((s, k) => s + k[1], 0);
+  const n = Math.floor((y2 - y - 4) / paso);
+  const al = (y2 - y - 4) / n;
+  let x = I;
+  return `${linea(I, y + 4, D, y + 4, c.d, byn ? 0.35 : 0.4)}${rep(n, (j) => linea(I, y + 4 + (j + 1) * al, D, y + 4 + (j + 1) * al, c.l))}${cols.map(([t, p, que], i) => {
+    const a = an * p / total;
+    const o = `${i ? linea(x, y + 4, x, y2, c.l) : ''}${que ? txt(t, x + a / 2, y, c, 3.200, 'middle') + rep(n, (j) => casilla(x + a / 2, y + 4 + (j + 0.5) * al, 1.900, c)) : txt(t, x + (i ? 3 : 0), y, c)}${numero && !i ? rep(n, (j) => txt(j + 1, x + a / 2 - 1, y + 4 + (j + 0.5) * al + 1.100, c, 3, 'middle', '')) : ''}`;
+    x += a;
+    return o;
+  }).join('')}`;
+}
+const MESES_DIAS = 31;
+
+const PAG = [
+  { id: 'indice', t: 'uno', s: 'carta', n: 'Diario de idiomas', p: 'Todo lo que hay dentro, para volver cuando quieras.', f: (c) => {
+    const [a, al] = [(an - 15) / 4, (F - Y + 4 - 18) / 4];
+    return OTRAS().map((o, i) => { const [x, y] = [I + (i % 4) * (a + 5), Y - 4 + Math.floor(i / 4) * (al + 6)]; return `${sello(x, y, a, al, G[o.t], { d: o.s, e: 1.050, paso: 3.400, dy: -5.500 })}${txt(o.corto || o.n, x + a / 2, y + al - 8, G[o.t], 3, 'middle')}`; }).join('');
+  } },
+  { id: 'pasaporte', t: 'dos', s: 'pasaporte', n: 'Mi pasaporte', p: 'Para recordar por qué empezaste y hasta dónde quieres llegar.', f: (c) => {
+    const y2 = Y + 47; const a = (an - 5) / 2; const al = (F - y2 - 5) / 2;
+    return `${campo('Idioma', I, Y, I + an * 0.56, c)}${campo('Empecé el', I + an * 0.6, Y, D, c)}
+      ${txt('Mi nivel', I, Y + 14, c)}${txt('Marca dónde estás y pon la fecha cuando llegues al siguiente', D, Y + 14, c, 2.900, 'end', '')}
+      ${['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((t, i) => { const p = (an - 15) / 6; const x = I + i * (p + 3); return `${sello(x, Y + 18, p, 22, c, { paso: 2.800, m: 0 })}${txt(t, x + p / 2, Y + 28.500, c, 5, 'middle')}${linea(x + 4.500, Y + 35, x + p - 4.500, Y + 35, c.l)}`; }).join('')}
+      ${[['Por qué lo aprendo', I, y2], ['Quiero poder', I + a + 5, y2], ['Mi rato de cada semana', I, y2 + al + 5], ['Mis libros, series y cuentas', I + a + 5, y2 + al + 5]].map(([t, x, y]) => caja(t, x, y, a, al, c)).join('')}`;
+  } },
+  { id: 'semana', t: 'uno', s: 'sol', n: 'Mi semana', p: 'Reparte un poquito de todo. Marca lo que hagas y deja huecos para descansar.', f: (c) => {
+    const y = Y + 15; const y2 = F - 45; const al = (y2 - y) / 7; const x1 = I + 24; const k = 20; const x2 = x1 + k * 5; const a = (an - 5) / 2;
+    return `${campo('Semana del', I, Y, I + an * 0.5, c)}${campo('Mi meta', I + an * 0.55, Y, D, c)}
+      ${['Leer', 'Escuchar', 'Hablar', 'Escribir', 'Repasar'].map((t, i) => txt(t, x1 + k * (i + 0.5), y - 3.500, c, 3, 'middle') + linea(x1 + k * i, y, x1 + k * i, y2, c.l) + rep(7, (j) => casilla(x1 + k * (i + 0.5), y + al * (j + 0.5), 2.600, c))).join('')}${linea(x2, y, x2, y2, c.l)}${txt('Qué haré', x2 + 3, y - 3.500, c, 3)}
+      ${linea(I, y, D, y, c.d, byn ? 0.35 : 0.4)}${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map((d, j) => txt(d, I, y + al * (j + 0.5) + 1.200, c, 3.200) + linea(I, y + al * (j + 1), D, y + al * (j + 1), c.l)).join('')}
+      ${caja('Lo que ya me sale', I, F - 37, a, 37, c)}${caja('Para la próxima', I + a + 5, F - 37, a, 37, c)}`;
+  } },
+  { id: 'sellos', t: 'dos', s: 'estrella', n: 'Un sello por día', corto: 'Mis días', p: 'Colorea uno cada día que practiques, aunque sean cinco minutos.', f: (c) => {
+    const y0 = Y + 6; const [cx, cy] = [an / 7, (F - 34 - y0) / 5]; const [a, al] = [cx - 4, cy - 4];
+    const de = ['flor', 'corazon', 'luna', 'cerezas', 'estrella', 'mariposa', 'lazo'];
+    return `${campo('Mes', I, Y, I + an * 0.45, c)}${campo('Mi meta', I + an * 0.5, Y, D, c)}
+      ${rep(MESES_DIAS, (i) => { const x = I + cx * (i % 7) + 2 + (i > 27 ? cx * 2 : 0); const y = y0 + cy * Math.floor(i / 7) + 2; return `${sello(x, y, a, al, c, { d: de[(i + Math.floor(i / 7) * 2) % 7], e: Math.min(a, al) / 31, paso: 2.600, m: 1.500, dy: -2.200 })}${txt(i + 1, x + a / 2, y + al - 3.200, c, 2.800, 'middle')}`; })}
+      ${caja('Lo que más me ayudó', I, F - 28, an, 28, c)}`;
+  } },
+  { id: 'repaso', t: 'uno', s: 'luna', n: 'Repaso espaciado', corto: 'Repaso', p: 'Anota lo que aprendiste y vuelve a verlo cuando toque: 1, 3, 7, 14, 30 y 60 días después.', f: (c) => tabla(c, [['', 7], ['Fecha', 18], ['Lo que aprendí', 73], ...[1, 3, 7, 14, 30, 60].map((d) => [d, 9, 1])], { numero: 1 }) },
+  { id: 'palabras', t: 'dos', s: 'flor', n: 'Palabras nuevas', corto: 'Palabras', p: 'Marca el círculo cuando te salga sin mirar.', f: (c) => `${campo('Tema', I, Y, I + an * 0.6, c)}${campo('Fecha', I + an * 0.65, Y, D, c)}${tabla(c, [['Palabra', 38], ['Cómo suena', 32], ['Qué significa', 50], ['La sé', 14, 1]], { y: Y + 13 })}` },
+  { id: 'frases', t: 'uno', s: 'taza', n: 'Frases útiles', corto: 'Frases', p: 'Las que sirven para pedir un café, presentarte o salir del paso.', f: (c) => {
+    const [n, y0] = [7, Y - 4]; const al = (F - y0 - 4 * (n - 1)) / n;
+    return rep(n, (i) => { const y = y0 + i * (al + 4); const p = (al - 5) / 3; return `${marco(I, y, an, al, c)}${['Frase', 'Significa', 'La uso para'].map((t, k) => campo(t, I + 5, y + p * (k + 0.75) + 1.500, D - 5, c)).join('')}`; });
+  } },
+  { id: 'sinonimos', t: 'dos', s: 'cerezas', n: 'Parecidas y contrarias', corto: 'Sinónimos', p: 'Sinónimos y antónimos, para no repetir siempre la misma.', f: (c) => tabla(c, [['Palabra', 40], ['Parecidas', 55], ['Contrarias', 55]]) },
+  { id: 'verbos', t: 'uno', s: 'llave', n: 'Verbos', p: 'Escribe arriba los tiempos que estés viendo y a la izquierda las personas.', f: (c) => {
+    const [m, y0] = [3, Y - 4]; const al = (F - y0 - 5 * (m - 1)) / m;
+    return rep(m, (i) => { const y = y0 + i * (al + 5); const [t, x1] = [y + 13, I + 30]; const [f, k] = [(al - 13) / 7, (an - 30) / 3];
+      return `${marco(I, y, an, al, c)}${campo('Verbo', I + 5, y + 8.200, I + an * 0.46, c)}${campo('Significa', I + an * 0.5, y + 8.200, D - 5, c)}${rep(7, (j) => linea(I, t + j * f, D, t + j * f, c.l))}${rep(3, (j) => linea(x1 + j * k, t, x1 + j * k, y + al, c.l))}`; });
+  } },
+  { id: 'gramatica', t: 'dos', s: 'hoja', n: 'Gramática', p: 'Una regla por página, contada con tus palabras.', f: (c) => {
+    const y = Y + 8; const a = (an - 5) / 2; const t = F - y - 10; const [p, s] = [t * 0.34, t * 0.36]; const r = t - p - s;
+    return `${campo('Regla', I, Y, D, c)}${caja('Cómo se forma', I, y, a, p, c)}${caja('Cuándo se usa', I + a + 5, y, a, p, c)}${caja('Ejemplos', I, y + p + 5, an, s, c)}${caja('Ojo con esto', I, y + p + s + 10, an, r, c)}`;
+  } },
+  { id: 'errores', t: 'uno', s: 'corazon', n: 'Errores que enseñan', corto: 'Errores', p: 'Equivocarse también es practicar. Marca el círculo cuando ya no te pase.', f: (c) => tabla(c, [['Lo que escribí', 50], ['Cómo era', 50], ['Por qué', 42], ['Ya', 11, 1]], { paso: 12 }) },
+  { id: 'lectura', t: 'dos', s: 'libro', n: 'Lo que leí', corto: 'Lectura', p: 'Un cuento, una noticia o la etiqueta del champú: todo cuenta.', f: (c) => {
+    const y = Y + 18; const [b, s] = [an * 0.4, F - y]; const x = I + an - b; const a = an - b - 5; const m = (s - 5) * 0.62;
+    return `${campo('Título', I, Y, I + an * 0.62, c)}${campo('Fecha', I + an * 0.66, Y, D, c)}${campo('Autor o página', I, Y + 10, I + an * 0.62, c)}${txt('Me costó', I + an * 0.66, Y + 10, c)}${rep(5, (i) => casilla(D - 2 - (4 - i) * 6, Y + 9, 1.900, c))}
+      ${caja('De qué trata', I, y, a, m, c)}${caja('Palabras que busqué', x, y, b, s, c)}${caja('Lo que me gustó', I, y + m + 5, a, s - m - 5, c)}`;
+  } },
+  { id: 'escucha', t: 'uno', s: 'musica', n: 'Lo que escuché', corto: 'Escucha', p: 'Canciones, series, pódcast o una conversación en el autobús.', f: (c) => { const y = F - 62; return `${tabla(c, [['Fecha', 17], ['Qué escuché', 70], ['Minutos', 20], ['Entendí', 22]], { y2: y - 8 })}${caja('Frases que pesqué', I, y, an, 62, c)}`; } },
+  { id: 'escritura', t: 'dos', s: 'pluma', n: 'Escribo yo', corto: 'Escritura', p: 'Primero suéltate a un lado; las correcciones van al otro.', f: (c) => { const [y, a] = [Y + 13, an * 0.62]; return `${campo('Tema', I, Y, I + an * 0.6, c)}${campo('Fecha', I + an * 0.65, Y, D, c)}${txt('Mi texto', I, y, c)}${txt('Correcciones', I + a + 4, y, c)}${linea(I, y + 4, D, y + 4, c.d, byn ? 0.35 : 0.4)}${linea(I + a, y + 4, I + a, F, c.l)}${renglones(I, y + 4, D, F, c, (F - y - 4) / Math.floor((F - y - 4) / 9))}`; } },
+  { id: 'traduccion', t: 'uno', s: 'avion', n: 'De ida y vuelta', corto: 'Traducción', p: 'Traduce a tu idioma, tapa el original e intenta volver.', f: (c) => {
+    const [y0, n] = [Y + 6, 4]; const al = (F - y0 - 5 * (n - 1)) / n; const k = al / 3;
+    return `${campo('De dónde sale', I, Y, D, c)}${rep(n, (i) => { const y = y0 + i * (al + 5); return `${marco(I, y, an, al, c)}${['Original', 'Mi idioma', 'De vuelta'].map((t, j) => `${j ? linea(I, y + j * k, D, y + j * k, c.l) : ''}${txt(t, I + 5, y + j * k + 6.500, c, 3)}`).join('')}${linea(I + 30, y, I + 30, y + al, c.l)}`; })}`;
+  } },
+  { id: 'trazos', t: 'dos', s: 'mariposa', n: 'Trazos', p: 'Para practicar hangul, kana, kanji o cualquier alfabeto nuevo.', f: (c) => {
+    const n = 10; const k = an / n; const m = Math.floor((F - Y + 4) / k); const y0 = Y - 4;
+    const guia = (x1, y1, x2, y2) => { const t = Math.hypot(x2 - x1, y2 - y1); const p = Math.round(t / 2.200); return rep(p, (i) => { const [a, b] = [(i + 0.3) / p, (i + 0.7) / p]; return `M${(x1 + (x2 - x1) * a).toFixed(2)} ${(y1 + (y2 - y1) * a).toFixed(2)}L${(x1 + (x2 - x1) * b).toFixed(2)} ${(y1 + (y2 - y1) * b).toFixed(2)}`; }); };
+    return `<path d="${rep(m, (j) => guia(I, y0 + (j + 0.5) * k, D, y0 + (j + 0.5) * k))}${rep(n, (i) => guia(I + (i + 0.5) * k, y0, I + (i + 0.5) * k, y0 + m * k))}" stroke="${c.l}" stroke-width="${byn ? 0.12 : 0.22}" fill="none"/>
+      ${rep(m + 1, (j) => linea(I, y0 + j * k, D, y0 + j * k, c.a, byn ? 0.25 : 0.3))}${rep(n + 1, (i) => linea(I + i * k, y0, I + i * k, y0 + m * k, c.a, byn ? 0.25 : 0.3))}`;
+  } },
+  { id: 'notas', t: 'uno', s: 'lazo', n: 'Notas', p: '', f: (c) => { const y = Y - 10; const [n, m] = [Math.floor(an / 5), Math.floor((F - y) / 5)]; const x = (w - n * 5) / 2; return `<path d="${rep(m + 1, (j) => rep(n + 1, (i) => `M${x + i * 5} ${y + j * 5}h.01`))}" stroke="${c.a}" stroke-width=".55" stroke-linecap="round"/>`; } },
+];
+const OTRAS = () => PAG.slice(1);
+// Matasellos: las ondas pasan por el borde del sello
+const ondas = (x, y, c) => rep(4, (i) => `<path d="M${x} ${y + i * 2.600}q2.500-1.800 5 0t5 0t5 0t5 0" stroke="${c.l}" stroke-width="${byn ? 0.2 : 0.35}" fill="none"/>`);
+const CON_NOMBRE = ['indice', 'pasaporte'];
+function pagina(p) {
+  const c = G[p.t];
+  return `${aereo()}${txt(p.n, I, 28, c, 12, 'start', 't')}${p.p ? txt(p.p, I, 36.500, c, 3, 'start', '') : ''}${ondas(D - 38, 17.500, c)}${sello(D - 21, 12, 21, 25, c, { d: p.s, e: 0.68, paso: 2.900, m: 1.900 })}${p.f(c)}${CON_NOMBRE.includes(p.id) ? txt('@bluehour.study', w / 2, h - 5.500, c, 2.500, 'middle', '') : ''}`;
+}
+const digital = hoja === 'goodnotes';
+const PESTANAS = [['indice', 'Índice'], ['repaso', 'Repaso'], ['palabras', 'Palabras'], ['frases', 'Frases'], ['gramatica', 'Gramática'], ['lectura', 'Lectura'], ['escucha', 'Escucha']];
+const nav = (id, c) => (digital ? `<nav style="--d:${c.d}">${PESTANAS.map(([a, t]) => `<a href="#${a}" class="${a === id ? 'aqui' : ''}">${t}</a>`).join('')}</nav>` : '');
+// En la versión digital cada sello del índice abre su página
+function enlaces(id) {
+  if (!digital || id !== 'indice') return '';
+  const [a, al] = [(an - 15) / 4, (F - Y + 4 - 18) / 4];
+  return OTRAS().map((o, i) => `<a class="ir" href="#${o.id}" aria-label="${o.n}" style="left:${(I + (i % 4) * (a + 5)) * E}mm;top:${(Y - 4 + Math.floor(i / 4) * (al + 6)) * E}mm;width:${a * E}mm;height:${al * E}mm"></a>`).join('');
+}
+document.head.insertAdjacentHTML('beforeend', `<style>@page { size: ${W}mm ${H}mm; margin: 0 } .hoja, svg { width: ${W}mm; height: ${H - 0.05}mm }</style>`);
+document.body.innerHTML = PAG.map((p) => `<section class="hoja" id="${p.id}"><svg viewBox="0 0 ${w} ${h}">${pagina(p)}</svg>${nav(p.id, G[p.t])}${enlaces(p.id)}</section>`).join('');
+</script></body></html>
