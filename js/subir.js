@@ -36,7 +36,7 @@ if (original) {
   form.categoria.value = idea.categoria;
   form.desc.value = idea.desc;
 }
-const ideaFormatos = idea ? Object.entries({ a4: /A4/, a5: /A5/, carta: /Carta/, goodnotes: /GoodNotes|Tablet/, notion: /Notion/ }).filter(([, r]) => r.test(idea.formatos)).map(([f]) => f) : ['a4'];
+const ideaFormatos = idea ? Object.entries({ a6: /A6/, a4: /A4/, a5: /A5/, carta: /Carta/, goodnotes: /GoodNotes|Tablet/, notion: /Notion/ }).filter(([, r]) => r.test(idea.formatos)).map(([f]) => f) : ['a4'];
 const marcados = original?.formatos || ideaFormatos;
 
 $('#formatos').innerHTML = Object.entries(FORMATOS).map(([f, x]) => `<li>

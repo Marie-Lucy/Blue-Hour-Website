@@ -43,6 +43,7 @@ const boton = (x, y, r, c) => {
   return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${c.b}" ${byn ? 'stroke="#000000" stroke-width=".35"' : ''}/><circle r="${r * 0.72}" fill="none" stroke="${claro}" stroke-width="${r * 0.07}" opacity="${byn ? 1 : 0.75}"/>${[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => `<circle cx="${a * r * 0.24}" cy="${b * r * 0.24}" r="${r * 0.13}" fill="${claro}"/>`).join('')}</g>`;
 };
 const campo = (t, x, y, hasta, c, k = 3.400) => `<text class="n" x="${x}" y="${y}" fill="${c.d}" style="font-size:${k}px">${t}</text>${linea(x + t.length * k * 0.62 + 3.500, y + 0.8, hasta, y + 0.8, c.l, byn ? 0.2 : 0.3)}`;
+// El nombre va solo en las portadas, el índice y la página del método
 const pie = (c) => `<text x="${w / 2}" y="${h - 7}" text-anchor="middle" fill="${c.d}" style="font-size:2.500px">@bluehour.study</text>`;
 const titulo = (t, x, y, k, c, medio = '') => `<text class="t" x="${x}" y="${y}" ${medio} fill="${c.d}" stroke="${c.d}" stroke-width="${k * 0.03}" style="font-size:${k}px">${t}</text>`;
 
@@ -89,12 +90,12 @@ function cornell(t, tipo) {
     ${trama(tipo, x, y1, DER, y2, c)}
     ${linea(x, y1, x, y2, c.d, 0.4, costura)}${linea(IZQ, y2, DER, y2, c.d, 0.4, costura)}
     ${rot('Resumen', IZQ, y2 + 7)}${rep(Math.floor(38 / RENGLON), (i) => linea(IZQ, y2 + 8 + (i + 1) * RENGLON, DER, y2 + 8 + (i + 1) * RENGLON, c.l))}
-    ${boton(x, y1, 2.600, c)}${boton(x, y2, 2.600, c)}${pie(c)}`;
+    ${boton(x, y1, 2.600, c)}${boton(x, y2, 2.600, c)}`;
 }
 const cabeza = (texto, c) => `${tira(c)}${titulo(texto, IZQ, 28, 13, c)}${boton(DER - 3, 24, 2.600, c)}`;
 function entera(t, tipo, texto) {
   const c = tono(t);
-  return `${cabeza(texto, c)}${linea(IZQ, 35, DER, 35, c.d, 0.35)}${trama(tipo, IZQ - (tipo === 'puntos' ? PUNTO : 0), 35, DER, FIN, c)}${pie(c)}`;
+  return `${cabeza(texto, c)}${linea(IZQ, 35, DER, 35, c.d, 0.35)}${trama(tipo, IZQ - (tipo === 'puntos' ? PUNTO : 0), 35, DER, FIN, c)}`;
 }
 function indice() {
   const c = tono('rosa');

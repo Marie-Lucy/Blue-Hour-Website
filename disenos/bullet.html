@@ -128,7 +128,9 @@ const PAG = [
 const ondas = (n, p) => Array.from({ length: n }, () => `q${p / 2} ${p * 0.7} ${p} 0`).join('');
 const borde = (c) => (byn ? `<path d="M0 3.500${ondas(30, w / 30)}" stroke="#000000" stroke-width=".3" fill="none"/>` : `${vichy(c, w, 7.500, 2.500)}${linea(0, 7.500, w, 7.500, c.l)}`);
 const cabeza = (p, c) => `${borde(c)}${p.n ? `<text class="t" x="${w / 2}" y="28" text-anchor="middle" fill="${c.d}" stroke="${c.d}" stroke-width=".25" style="font-size:17px">${p.n}</text>${lazo(w / 2, 36, 0.62, c, byn ? '#fff' : c.m)}${linea(w / 2 - 26, 36, w / 2 - 6, 36, c.l)}${linea(w / 2 + 6, 36, w / 2 + 26, 36, c.l)}` : ''}`;
-const pagina = (p) => { const c = G[p.t]; return `${cabeza(p, c)}${p.f(c)}${txt('@bluehour.study', w / 2, h - 6, c, 2.500, 1, '')}`; };
+// El nombre va solo en las portadas y en las páginas principales
+const CON_NOMBRE = ['indice', 'ano', 'mes'];
+const pagina = (p) => { const c = G[p.t]; return `${cabeza(p, c)}${p.f(c)}${CON_NOMBRE.includes(p.id) ? txt('@bluehour.study', w / 2, h - 6, c, 2.500, 1, '') : ''}`; };
 
 // Portadas: vichy de varios tamaños, un lazo y una etiqueta blanca
 function portada(t, s, base) {

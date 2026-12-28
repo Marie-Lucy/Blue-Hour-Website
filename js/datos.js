@@ -19,6 +19,7 @@ export const CATEGORIAS = {
 
 export const FORMATOS = {
   a4: { nombre: 'PDF A4', medida: '21 × 29,7 cm', uso: 'Para carpetas con anillas, apuntes y calendarios de pared.' },
+  a6: { nombre: 'PDF A6', medida: '10,5 × 14,8 cm', uso: 'Para agendas de bolsillo. Caben cuatro páginas en una hoja A4.' },
   a5: { nombre: 'PDF A5', medida: '14,8 × 21 cm', uso: 'Para agendas y cuadernos pequeños. Caben dos páginas en una hoja A4.' },
   carta: { nombre: 'PDF Carta', medida: '21,6 × 27,9 cm', uso: 'El tamaño de hoja habitual en buena parte de América.' },
   goodnotes: { nombre: 'GoodNotes', medida: 'PDF para tableta', uso: 'Se importa en GoodNotes, Notability o Samsung Notes y se escribe encima.' },
@@ -29,14 +30,35 @@ export const HOJAS = { punteado: 'Punteada', cuadricula: 'Cuadrícula', recortab
 
 const foto = (n) => `assets/img/plantillas/${n}.webp`;
 
-const pdf = (n, ...mas) => Object.fromEntries(['a4', 'carta', 'goodnotes', ...mas].map((f) => [f, `descargas/${n}-${f}.pdf`]));
+const pdfDe = (n, formatos) => Object.fromEntries(formatos.map((f) => [f, `descargas/${n}-${f}.pdf`]));
+const pdf = (n, ...mas) => pdfDe(n, ['a4', 'carta', 'goodnotes', ...mas]);
 const USOS_TARJETAS = {
   a4: 'Cuatro tarjetas por hoja, con marcas de corte. Imprime al 100 %.',
   carta: 'Cuatro tarjetas por hoja, con marcas de corte. Imprime al 100 %.',
   goodnotes: 'Una tarjeta por página, para escribir encima en GoodNotes o Notability.',
 };
 
+// La agenda con fechas solo va por páginas sueltas; la que no lleva fechas también viene varias por hoja
+const AGENDA = ['a6', 'a5', 'goodnotes'];
+const AGENDA_LIBRE = ['a6', 'a5', 'a4', 'carta', 'goodnotes'];
+
 export const PLANTILLAS = [
+  {
+    slug: 'agenda-diaria-2027', titulo: 'Agenda diaria 2027', categoria: 'cuadernos', paginas: 437, pestana: 'rosa',
+    formatos: AGENDA, hoja: 'cuadricula', foto: foto('agenda-2027'), archivos: pdfDe('agenda-diaria-2027', AGENDA),
+    extra: { nombre: '4 portadas con luna', archivos: pdfDe('agenda-diaria-2027-portadas', AGENDA) },
+    usos: {
+      a6: 'Tamaño de bolsillo. Imprime al 100 % para que los cuadros midan 3,7 mm.',
+      a5: 'Más espacio para escribir. Imprime al 100 % para que los cuadros midan 3,7 mm.',
+      goodnotes: 'Con pestañas por mes. Toca un día en el calendario y vas a su página. Se importa en GoodNotes, Notability o Samsung Notes.',
+    },
+    versiones: [
+      { id: 'color', nombre: 'A color', foto: foto('agenda-2027') },
+      { id: 'negro', nombre: 'Blanco y negro', foto: foto('agenda-2027-negro'), archivos: pdfDe('agenda-diaria-2027-blanco-y-negro', AGENDA), extra: pdfDe('agenda-diaria-2027-portadas-blanco-y-negro', AGENDA), extraNombre: '2 portadas sencillas' },
+    ],
+    desc: 'Una página para cada día del año, con cuadrícula fina y tres pendientes arriba.',
+    incluye: ['Los 365 días de 2027', 'Calendario del año, 12 meses y 53 semanas', 'Mañana, hora azul y noche marcadas al costado', 'Cumpleaños, metas, lecturas y notas', 'En blanco y negro, con puntos en vez de cuadros'],
+  },
   {
     slug: 'tarjetas-de-estudio', titulo: 'Tarjetas de estudio', categoria: 'estudio', paginas: 10, tarjetas: 40,
     formatos: ['a4', 'carta', 'goodnotes'], hoja: 'recortable', foto: foto('tarjetas-simples'), usos: USOS_TARJETAS,
@@ -63,6 +85,24 @@ export const PLANTILLAS = [
     ],
     desc: 'Tus fechas, el temario y las notas de cada materia, en páginas limpias para escribir.',
     incluye: ['Fechas de parciales, mes y cuenta atrás de 30 días', 'Temario con tres repasos y control de lecturas', 'Semana y día de estudio', 'Entregas y notas, con recuperatorios', 'Sin fechas, para usarlo cualquier año'],
+  },
+  {
+    slug: 'agenda-diaria-sin-fechas', titulo: 'Agenda diaria sin fechas', categoria: 'cuadernos', paginas: 12,
+    formatos: AGENDA_LIBRE, hoja: 'cuadricula', foto: foto('agenda-sin-fechas'), archivos: pdfDe('agenda-diaria-sin-fechas', AGENDA_LIBRE),
+    extra: { nombre: '4 portadas con luna', archivos: pdfDe('agenda-diaria-sin-fechas-portadas', AGENDA_LIBRE) },
+    usos: {
+      a6: 'Tamaño de bolsillo. Imprime al 100 % para que los cuadros midan 3,7 mm.',
+      a5: 'Más espacio para escribir. Imprime al 100 % para que los cuadros midan 3,7 mm.',
+      a4: 'Cuatro páginas por hoja, para cortar. Imprime al 100 %.',
+      carta: 'Dos páginas por hoja, con marcas de corte. Imprime al 100 %.',
+      goodnotes: 'Copia la página que necesites las veces que quieras. Se importa en GoodNotes, Notability o Samsung Notes.',
+    },
+    versiones: [
+      { id: 'color', nombre: 'A color', foto: foto('agenda-sin-fechas') },
+      { id: 'negro', nombre: 'Blanco y negro', foto: foto('agenda-sin-fechas-negro'), archivos: pdfDe('agenda-diaria-sin-fechas-blanco-y-negro', AGENDA_LIBRE), extra: pdfDe('agenda-diaria-sin-fechas-portadas-blanco-y-negro', AGENDA_LIBRE), extraNombre: '2 portadas sencillas' },
+    ],
+    desc: 'La página diaria para empezar cuando quieras e imprimir las veces que haga falta.',
+    incluye: ['Página del día en 4 colores', 'Mes, semana y año', 'Pendientes, lecturas e ideas', 'Notas con cuadros, puntos y renglones'],
   },
   {
     slug: 'organizador-de-trabajo', titulo: 'Organizador de trabajo y proyectos', categoria: 'trabajo', paginas: 24,

@@ -204,6 +204,8 @@ const PAGINAS = [
   { id: 'despues', t: 'rosa', titulo: 'Después del parcial', alterno: 'Cómo me fue', html: `${datos('Materia', 'Fecha', 'Nota')}<div class="rejilla crece" style="grid-template-rows:repeat(4,1fr)">${['Qué me salió bien', 'Qué me faltó estudiar', 'Qué cambio para el próximo', 'Cómo lo voy a celebrar'].map((t) => caja(t, lineas(4))).join('')}</div>` },
   { id: 'apuntes', t: 'brote', titulo: 'Apuntes', puntos: true },
 ];
+// El nombre va solo en las portadas y en las páginas principales
+const CON_NOMBRE = ['parciales', 'mes'];
 const PESTANAS = [['parciales', 'Parciales'], ['mes', 'Mes'], ['temario', 'Temario'], ['semana', 'Semana'], ['dia', 'Día'], ['notas', 'Notas']];
 const nav = (id) => (hoja === 'goodnotes' ? `<nav class="pestanas">${PESTANAS.map(([a, t]) => `<a href="#${a}" class="${a === id ? 'aqui' : ''}">${t}</a>`).join('')}</nav>` : '');
 // Hoja punteada de 5 mm
@@ -218,7 +220,7 @@ css.textContent = `@page { size: ${W}mm ${H}mm; margin: 0 } .hoja { width: ${W}m
 document.head.append(css);
 document.body.className = `${byn ? 'byn' : ''} ${nuevo ? 'nuevo' : ''} ${hoja === 'goodnotes' ? 'tableta' : ''}`;
 document.body.innerHTML = PAGINAS.filter((p) => !!p.portada === (q.get('parte') === 'portadas')).map((p) => `<section class="hoja" ${p.id ? `id="${p.id}"` : ''} style="${estilo(p.t)}"><div class="dentro${p.portada ? ' portada' : ''}">${p.portada ? p.html
-  : `${nuevo ? '' : lunares(p.t, 32, 10.667, 1.900)}<header class="cabeza"><h1>${titulo(p)}</h1></header>${p.puntos ? punteado() : p.html}<p class="pie">@bluehour.study</p>${nav(p.id)}`}</div></section>`).join('');
+  : `${nuevo ? '' : lunares(p.t, 32, 10.667, 1.900)}<header class="cabeza"><h1>${titulo(p)}</h1></header>${p.puntos ? punteado() : p.html}<p class="pie">${CON_NOMBRE.includes(p.id) ? '@bluehour.study' : '&nbsp;'}</p>${nav(p.id)}`}</div></section>`).join('');
 // Un destello grande y uno chico a cada lado del título, medidos según el largo de la palabra
 if (nuevo) document.fonts.load('17px League').then(() => document.querySelectorAll('.cabeza .letra').forEach((e) => {
   const c = T[tema(PAGINAS.find((p) => p.id === e.closest('.hoja').id).t)];
