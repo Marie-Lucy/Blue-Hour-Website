@@ -3,7 +3,7 @@ import { $, $$, esc, plano, cuenta, color, tamano, tarjeta, opciones, activarOpc
 import { CATEGORIAS, FORMATOS } from './datos.js';
 import { todas, guardadas } from './almacen.js';
 
-const PRIMERAS = matchMedia('(max-width: 34rem)').matches ? 4 : 8;
+const PRIMERAS = matchMedia('(max-width: 34rem)').matches ? 4 : 12;
 const plantillas = await todas();
 const cajas = $$('#chips [name=cat]');
 const boton = $('#solo-guardadas');

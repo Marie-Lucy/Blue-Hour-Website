@@ -44,7 +44,7 @@ $('#formatos').innerHTML = Object.entries(FORMATOS).map(([f, x]) => `<li>
   <label class="marca-formato"><input type="checkbox" name="formatos" value="${f}" ${marcados.includes(f) ? 'checked' : ''}><span><strong>${x.nombre}</strong><small>${x.medida}</small></span></label>
   ${f === 'notion'
     ? `<label class="campo"><span>Enlace para duplicar</span><input type="url" name="notion" placeholder="https://" pattern="https://.*" value="${esc(typeof archivos.notion === 'string' ? archivos.notion : '')}"></label>`
-    : `<label class="boton claro subir"><input type="file" data-formato="${f}" accept="${f === 'goodnotes' ? '.pdf,.goodnotes' : '.pdf'}"><span>${archivos[f] ? 'Cambiar archivo' : 'Subir archivo'}</span></label><small data-nombre="${f}">${esc(archivos[f] ? archivos[f].name || String(archivos[f]).split('/').pop() : 'Sin archivo')}</small>`}
+    : `<label class="boton claro subir"><input type="file" data-formato="${f}" accept="${f === 'goodnotes' ? '.pdf,.goodnotes' : f === 'png' ? '.zip' : '.pdf'}"><span>${archivos[f] ? 'Cambiar archivo' : 'Subir archivo'}</span></label><small data-nombre="${f}">${esc(archivos[f] ? archivos[f].name || String(archivos[f]).split('/').pop() : 'Sin archivo')}</small>`}
 </li>`).join('');
 
 const slugDe = (t) => plano(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'plantilla';

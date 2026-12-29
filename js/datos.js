@@ -9,6 +9,7 @@
 export const CATEGORIAS = {
   estudio: { nombre: 'Estudio', color: 'rosa' },
   tarjetas: { nombre: 'Tarjetas', color: 'rosa' },
+  stickers: { nombre: 'Stickers', color: 'lima' },
   agendas: { nombre: 'Agendas', color: 'rosa' },
   trabajo: { nombre: 'Trabajo', color: 'lila' },
   grupos: { nombre: 'Grupos', color: 'lila' },
@@ -25,6 +26,7 @@ export const FORMATOS = {
   a5: { nombre: 'PDF A5', medida: '14,8 × 21 cm', uso: 'Para agendas y cuadernos pequeños. Caben dos páginas en una hoja A4.' },
   carta: { nombre: 'PDF Carta', medida: '21,6 × 27,9 cm', uso: 'El tamaño de hoja habitual en buena parte de América.' },
   goodnotes: { nombre: 'GoodNotes', medida: 'PDF para tableta', uso: 'Se importa en GoodNotes, Notability o Samsung Notes y se escribe encima.' },
+  png: { nombre: 'PNG sueltos', medida: 'Imágenes sin fondo', uso: 'Un ZIP con cada pieza por separado, para arrastrarla a tus apuntes digitales.' },
   notion: { nombre: 'Notion', medida: 'Página para duplicar', uso: 'Se duplica en tu espacio de Notion y se edita desde cualquier dispositivo.' },
 };
 
@@ -43,6 +45,10 @@ const USOS_TARJETAS = {
 // La agenda con fechas solo va por páginas sueltas; la que no lleva fechas también viene varias por hoja
 const AGENDA = ['a6', 'a5', 'goodnotes'];
 const AGENDA_LIBRE = ['a6', 'a5', 'a4', 'carta', 'goodnotes'];
+
+// Los stickers también van sueltos, en un ZIP de imágenes sin fondo
+const STICKERS = ['a4', 'a5', 'carta', 'goodnotes', 'png'];
+const stickers = (n) => ({ ...pdf(n, 'a5'), png: `descargas/${n}-png.zip` });
 
 export const PLANTILLAS = [
   {
@@ -69,6 +75,24 @@ export const PLANTILLAS = [
     incluye: ['8 diseños en rosa, pétalo, verde y blanco', 'Los 8 diseños con fondo blanco y líneas negras', 'Con renglones, con puntos y con cuadrícula', 'Miden 12,7 × 7,6 cm'],
   },
   {
+    slug: 'stickers-de-estudio', titulo: 'Stickers de estudio y memo pads', categoria: 'stickers', paginas: 8, stickers: 337, pestana: 'lima',
+    formatos: STICKERS, hoja: 'recortable', foto: foto('stickers-estudio'), archivos: stickers('stickers-de-estudio'),
+    usos: {
+      a4: 'Imprime al 100 % en papel adhesivo y recorta por la línea fina.',
+      a5: 'Los mismos stickers, más pequeños. Imprime en papel adhesivo y recorta por la línea fina.',
+      carta: 'Imprime al 100 % en papel adhesivo y recorta por la línea fina.',
+      goodnotes: 'Las 8 hojas en PDF, para recortar cada pieza con el lazo. Si prefieres arrastrarlas ya recortadas, elige PNG sueltos.',
+      png: 'Un ZIP con los 337 stickers sin fondo, en carpetas. Descomprímelo y arrástralos a GoodNotes, Notability o Samsung Notes.',
+    },
+    versiones: [
+      { id: 'rosa', nombre: 'Rosa y verde', foto: foto('stickers-estudio') },
+      { id: 'chocolate', nombre: 'Chocolate y azul', foto: foto('stickers-estudio-chocolate'), archivos: stickers('stickers-de-estudio-chocolate-y-azul') },
+      { id: 'negro', nombre: 'Blanco y negro', foto: foto('stickers-estudio-negro'), archivos: stickers('stickers-de-estudio-blanco-y-negro') },
+    ],
+    desc: 'Etiquetas, dibujos, abecedario y notas para tu agenda y tus apuntes.',
+    incluye: ['Etiquetas para parciales, entregas y pendientes', 'Frases de ánimo y 25 dibujos', 'Abecedario con ñ, tildes y números', 'Días, meses, listas y casillas', 'Cintas, marcos y 10 memo pads', 'En blanco y negro, para colorear'],
+  },
+  {
     slug: 'tarjetas-concepto-y-definicion', titulo: 'Tarjetas de concepto y definición', categoria: 'tarjetas', paginas: 3, tarjetas: 12, pestana: 'lima',
     formatos: ['a4', 'carta', 'goodnotes'], hoja: 'recortable', foto: foto('tarjetas-concepto'), usos: USOS_TARJETAS,
     archivos: pdf('tarjetas-concepto-definicion'), archivosNegro: pdf('tarjetas-concepto-definicion-blanco-y-negro'),
@@ -86,7 +110,7 @@ export const PLANTILLAS = [
       { id: 'negro', nombre: 'Blanco y negro', foto: foto('parciales-negro'), archivos: pdf('planificador-de-parciales-blanco-y-negro', 'a5'), extra: pdf('planificador-de-parciales-portadas-blanco-y-negro', 'a5'), extraNombre: '2 portadas sencillas' },
     ],
     desc: 'Tus fechas, el temario y las notas de cada materia, en páginas limpias para escribir.',
-    incluye: ['Fechas de parciales, mes y cuenta atrás de 30 días', 'Temario con tres repasos y control de lecturas', 'Semana y día de estudio', 'Entregas y notas, con recuperatorios', 'Sin fechas, para usarlo cualquier año'],
+    incluye: ['Fechas de parciales, mes y cuenta atrás de 30 días', 'Temario con tres repasos y control de lecturas', 'Semana y día de estudio', 'Entregas y notas, con recuperatorios', 'Botones, lazos y estrellas en las versiones a color', 'Sin fechas, para usarlo cualquier año'],
   },
   {
     slug: 'diario-de-idiomas', titulo: 'Diario de idiomas', categoria: 'estudio', paginas: 17,

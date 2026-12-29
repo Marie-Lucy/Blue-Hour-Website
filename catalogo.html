@@ -21,6 +21,7 @@
       <a href="catalogo.html" aria-current="page">Catálogo</a>
       <a href="catalogo.html?cat=estudio">Estudio</a>
       <a href="catalogo.html?cat=tarjetas">Tarjetas</a>
+      <a href="catalogo.html?cat=stickers">Stickers</a>
       <a href="catalogo.html?cat=cuadernos,bienestar">Cuadernos</a>
       <a href="catalogo.html?cat=agendas">Agendas</a>
       <a href="guia.html">Guía</a>
@@ -37,10 +38,11 @@
     <div class="banda fondo-estrellas"><div class="etiqueta"><h1>Todas las <span class="letra">plantillas</span></h1><p>Filtra por lo que necesitas hoy.</p></div><img class="recorte b-izq" src="assets/img/recortes/mochila.webp" width="164" height="196" alt=""><img class="recorte b-der" src="assets/img/recortes/estrella.webp" width="215" height="270" alt=""></div>
     <div class="pagina catalogo">
       <form id="filtros" aria-label="Filtros"><details class="panel" id="panel-filtros" open><summary>Filtros</summary>
-        <label class="campo"><span>Buscar</span><input type="search" id="buscar-catalogo" placeholder="Agenda, tarjetas, punteado"></label>
+        <label class="campo"><span>Buscar</span><input type="search" id="buscar-catalogo" placeholder="Agenda, stickers, punteado"></label>
         <fieldset class="casillas"><legend>Categoría</legend>
           <label><input type="checkbox" name="cat" value="estudio"> Estudio</label>
           <label><input type="checkbox" name="cat" value="tarjetas"> Tarjetas</label>
+          <label><input type="checkbox" name="cat" value="stickers"> Stickers</label>
           <label><input type="checkbox" name="cat" value="agendas"> Agendas</label>
           <label><input type="checkbox" name="cat" value="cuadernos"> Cuadernos</label>
           <label><input type="checkbox" name="cat" value="bienestar"> Bienestar</label>
@@ -52,6 +54,7 @@
             <label><input type="radio" name="formato" value="a5"><span>A5</span></label>
             <label><input type="radio" name="formato" value="carta"><span>Carta</span></label>
             <label><input type="radio" name="formato" value="goodnotes"><span>GoodNotes</span></label>
+            <label><input type="radio" name="formato" value="png"><span>PNG sueltos</span></label>
         </fieldset>
         <fieldset class="opciones"><legend>Tipo de hoja</legend>
             <label><input type="radio" name="hoja" value="" checked><span>Todas</span></label>

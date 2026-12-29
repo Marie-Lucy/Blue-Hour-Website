@@ -4,7 +4,7 @@ const ALTO = 1200;
 const FONDOS = { lila: '#ffedf8', rosa: '#f6c3d6', lima: '#ced9a8', ocre: '#9ea767' };
 const FLORES = {
   estudio: 'organizacion', tarjetas: 'manualidades', agendas: 'bodas', trabajo: 'organizacion', grupos: 'organizacion', manualidades: 'manualidades',
-  cuadernos: 'cuadernos', bienestar: 'cuadernos', bodas: 'bodas', bundles: 'bodas',
+  stickers: 'tarjetas', cuadernos: 'cuadernos', bienestar: 'cuadernos', bodas: 'bodas', bundles: 'bodas',
 };
 // Mockups para elegir. Cada decoración: [cuál, x, y, ancho, giro] sobre un lienzo de 1600 × 1200
 export const MODELOS = {

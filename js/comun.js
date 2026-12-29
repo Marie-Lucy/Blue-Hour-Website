@@ -7,8 +7,8 @@ export const $$ = (s, raiz = document) => [...raiz.querySelectorAll(s)];
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const plano = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 export const cuenta = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
-// Cuánto trae: tarjetas, si la plantilla son fichas recortables, o páginas
-export const tamano = (p) => (p.tarjetas ? cuenta(p.tarjetas, 'tarjeta', 'tarjetas') : cuenta(p.paginas, 'página', 'páginas'));
+// Cuánto trae: stickers o tarjetas, si la plantilla es para recortar, o páginas
+export const tamano = (p) => (p.stickers ? cuenta(p.stickers, 'sticker', 'stickers') : p.tarjetas ? cuenta(p.tarjetas, 'tarjeta', 'tarjetas') : cuenta(p.paginas, 'página', 'páginas'));
 export const formatosDe = (p) => p.formatos.map((f) => FORMATOS[f].nombre).join(', ');
 
 const COLORES = ['rosa', 'lila', 'lima', 'ocre', 'blanco'];
