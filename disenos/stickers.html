@@ -48,9 +48,9 @@ const LAZO = ['M0 0C-3-6-13-9-14-4S-13 6-9 6 -2 3 0 0ZM0 0C3-6 13-9 14-4S13 6 9 
 const lazo = (c1, c2, k = 1, x = 0, y = 0) => { const m = `translate(${x} ${y}) scale(${k})`; return [s(LAZO[1], c2, { m, e: k }), s(LAZO[0], c1, { m, e: k }), s('M-3-.8C-6-2.500-8-3-10-2.500M3-.8C6-2.500 8-3 10-2.500', 0, { k: c2, g: 0.6, m, e: k }), s(LAZO[2], c2, { m, e: k })]; };
 
 // ---- Una pieza: trazo, color de relleno y, si lleva línea, su color (k) y grosor (g). m es la posición, e su escala
-// e i marca un detalle interior, que no cuenta para el recorte
+// i marca un detalle interior, que no cuenta para el recorte, y z afina la línea en blanco y negro
 const s = (d, f, o = {}) => ({ d, f, ...o });
-const pinta = ({ d, f, k, g = 0.6, m, e = 1 }) => `<path d="${d}" ${m ? `transform="${m}"` : ''} fill="${f ? (byn ? '#fff' : C[f]) : 'none'}" ${byn ? `stroke="#000" stroke-width="${0.32 / e}"` : k ? `stroke="${C[k]}" stroke-width="${g}"` : ''} stroke-linecap="round" stroke-linejoin="round"/>`;
+const pinta = ({ d, f, k, g = 0.6, m, e = 1, z = 0.32 }) => `<path d="${d}" ${m ? `transform="${m}"` : ''} fill="${f ? (byn ? '#fff' : C[f]) : 'none'}" ${byn ? `stroke="#000" stroke-width="${z / e}"` : k ? `stroke="${C[k]}" stroke-width="${g}"` : ''} stroke-linecap="round" stroke-linejoin="round"/>`;
 // Texto en líneas: clase de letra, tamaño, color. En las líneas gruesas la misma tinta hace de borde
 const txt = (t, k, c, cl = 'p', { y = 0, x = 0, alto = 1.08, gordo = 0, ls = 0, a = 'middle' } = {}) => { const L = t.split('|'); const alta = { p: 0.7, e: 0.7, n: 0.62 }[cl]; return L.map((l, i) => `<text class="${cl}" x="${x}" y="${n(y + (i - (L.length - 1) / 2) * k * alto + k * alta / 2)}" font-size="${k}" text-anchor="${a}" letter-spacing="${ls}" fill="${byn ? '#000' : C[c]}" ${gordo ? `stroke="${byn ? '#000' : C[c]}" stroke-width="${gordo}" stroke-linejoin="round"` : ''}>${l}</text>`).join(''); };
 // Un sticker: ancho, alto, piezas y texto. El borde blanco sale de sus propias piezas
@@ -58,7 +58,7 @@ const BORDE = 1.5;
 let total = 0;
 const st = (a, b, piezas, texto = '', { hueco = '', borde = BORDE } = {}) => ({ a: a + borde * 2, b: b + borde * 2, svg: () => {
   total += 1;
-  const contorno = (g, c) => piezas.filter((p) => !p.i).map(({ d, m, e = 1, f, g: gr = 0 }) => `<path d="${d}" ${m ? `transform="${m}"` : ''} fill="${f ? c : 'none'}" stroke="${c}" stroke-width="${n((g + (f ? 0 : gr)) / e)}" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  const contorno = (g, c) => piezas.filter((p) => !p.i).map(({ d, m, e = 1, f, g: gr = 0 }) => `<path d="${d}" ${m ? `transform="${m}"` : ''} fill="${f ? c : 'none'}" stroke="${c}" stroke-width="${n(g / e + (f ? 0 : gr))}" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
   return `${suelto ? '' : contorno(borde * 2 + (byn ? 0.3 : 0.5), byn ? '#000' : C.corte)}${contorno(borde * 2, '#fff')}${piezas.map(pinta).join('')}${texto}${hueco}`;
 } });
 const cara = (x, y, k = 1, c = 'bo') => [s(`${circ(x - 3.2 * k, y, 0.55 * k)}${circ(x + 3.2 * k, y, 0.55 * k)}`, byn ? 0 : c), s(`M${x - 1.3 * k} ${y + 0.7 * k}q${1.3 * k} ${1.5 * k} ${2.6 * k} 0`, 0, { k: c, g: 0.5 * k })];
@@ -164,6 +164,11 @@ const CINTAS = [
   cinta('ro', [s(rep(19, (i) => corazon(i % 2 ? 2 : 3, -L + 5 + i * 9.800, 0)).join(''), 'fr')]),
   cinta('b', [s(rep(16, (i) => `M${-L + i * 12} 0L${-L + 6 + i * 12}-6L${-L + 12 + i * 12} 0L${-L + 6 + i * 12} 6Z`).join(''), 'pr'), s(rep(16, (i) => circ(-L + i * 12, -4.500, 0.700) + circ(-L + i * 12, 4.500, 0.700)).join(''), 'fr')]),
 ];
+// Silueta y hojitas de la fresa, en tamaño de memo
+function DIBUJOS_FRESA() {
+  return [s('M0 36C-20 25.500-31-1-30-16C-28-30-10-27 0-22C10-27 28-30 30-16C31-1 20 25.500 0 36Z', 'fl'), s('M0-20C-6-15-13-13-20-16C-16-23-13-25-7-26C-9-31-7-35-3-37H3C4-32 4-28 7-26C13-25 16-23 20-16C13-13 6-15 0-20Z', 'ho')];
+}
+const s2 = (forma, f) => pinta(s(forma, f));
 const nota = (forma, f, linea, a, b, arriba) => [s(forma, f), s(rep(4, (i) => `M${-a / 2 + 9} ${-b / 2 + 21 + i * ((b - 30) / 3.4)}H${a / 2 - 9}`).join(''), 0, { k: linea, g: 0.4 }), ...arriba];
 const hueco = (d1, d2, f) => [s(d1, f), s(d2, 'b')];
 const MARCOS = [
@@ -175,6 +180,32 @@ const MARCOS = [
     st(52, 50, nota(flor(26, 14, 0.07), 'ro', 'fr', 52, 50, []), txt('IDEAS', 5, 'fr', 'p', { y: -14 }))],
 ];
 
+// ---- Memo pads: silueta con estampado, un panel claro para escribir y encima el adorno
+const ren = (x, y, a, k, paso, c = 'ro') => s(rep(k, (i) => `M${x} ${n(y + i * paso)}h${a}`).join(''), 0, { k: c, g: 0.4 });
+const casillas = (x, y, k, paso, c) => s(rep(k, (i) => circ(x, y + i * paso, 1.9)).join(''), 'b', { k: c, g: 0.5 });
+const memo = (a, b, sil, estampado, dentro, texto, fuera = []) => st(a, b, [...sil, ...fuera], `<clipPath id="c${clip += 1}"><path d="${sil[0].d}"/></clipPath><g clip-path="url(#c${clip})">${estampado.map(pinta).join('')}</g>${pinta(s(sil[0].d, 0))}${dentro.map(pinta).join('')}${fuera.map(pinta).join('')}${texto}`);
+const [ma, mb] = [90, 108];
+const cuadros = (a, b, p = 6) => { const [i, j] = [Math.ceil(a / p / 2), Math.ceil(b / p / 2)]; const [x, y] = [-i * p, -j * p]; return [s(rep(i, (k) => rec(x + k * 2 * p, y, p, 2 * j * p)).join(''), 'ro', { z: 0.14 }), s(rep(j, (k) => rec(x, y + k * 2 * p, 2 * i * p, p)).join(''), 'ro', { z: 0.14 }), s(rep(i * j, (k) => rec(x + (k % i) * 2 * p, y + Math.floor(k / i) * 2 * p, p, p)).join(''), 'fl', { z: 0.14 })]; };
+const topos = (a, b, c, p = 7, rr = 1.500) => [s(rep(Math.ceil(b / p * 2) + 1, (j) => rep(Math.ceil(a / p) + 1, (i) => circ(-a / 2 + i * p + (j % 2) * p / 2, -b / 2 + j * p / 2, rr)).join('')).join(''), c)];
+// Toldo de k franjas con el borde en ondas
+const toldo = (a, y, alto, k) => { const p = a / k; const f = (i) => `M${n(-a / 2 + i * p)} ${y}h${n(p)}v${alto}a${n(p / 2)} ${n(p / 2)} 0 0 1 ${n(-p)} 0Z`; return [s(rep(k, (i) => (i % 2 ? '' : f(i))).join(''), 'fl'), s(rep(k, (i) => (i % 2 ? f(i) : '')).join(''), 'pe')]; };
+const MEMOS = [
+  [memo(ma, mb, [s(rec(-45, -52, 90, 106, 6), 'pe')], cuadros(90, 108), [s(rec(-37.500, -40, 75, 86.500, 4), 'b'), casillas(-30, -11.500, 6, 9.800, 'fr'), ren(-25, -9, 56, 6, 9.800)], txt('Para hoy', 9, 'fr', 'e', { y: -24 }), lazo('fl', 'fr', 1.050, 0, -49.500)),
+    memo(ma, mb, [s(rec(-45, -54, 90, 108, 5), 'b', { k: 'ro', g: 0.7 })], toldo(90, -54, 15, 9), [ren(-37, -13, 74, 7, 9.500), ...florcita(36, 45, 5, 'fl', 'pe'), ...florcita(27.500, 47.500, 3, 'ro', 'fr')], txt('Notas', 10, 'fr', 'e', { y: -25 }))],
+  [memo(ma, mb, [s(suave(90, 108, 16, 0.035), 'br')], topos(94, 112, 'b'), [s(suave(72, 89, 16, 0.03), 'b'), ren(-27, -17, 54, 6, 9.500, 'pr')], txt('No olvidar', 9, 'bo', 'e', { y: -29 })),
+    memo(ma, mb, [s(rec(-45, -50, 90, 104, 5), 'b', { k: 'pr', g: 0.7 })], [s(`${rep(17, (i) => `M${-40 + i * 5}-32V54`).join('')}${rep(17, (i) => `M-45 ${-28 + i * 5}H45`).join('')}`, 0, { k: 'br', g: 0.3, z: 0.14 }), s('M-45-54H45V-32H-45Z', 'ho')], [s(rep(9, (i) => circ(-36 + i * 9, -44.500, 1.700)).join(''), 'b')], txt('Ideas', 8, 'pe', 'e', { y: -37.300 }), [s(rep(9, (i) => `M${-36 + i * 9}-45V-52`).join(''), 0, { k: 'bo', g: 1.500 })])],
+];
+const grande = (piezas, k, m = '') => piezas.map((o) => ({ ...o, m: `${m} scale(${k}) ${o.m || ''}`, e: (o.e || 1) * k }));
+const fresa = DIBUJOS_FRESA();
+const FORMAS = [
+  [memo(88, 72, [s(corazon(39.500), 'fl')], [], [s(corazon(33.500, 0, 0.500), 'pe'), ren(-24, 1, 48, 1, 9, 'fl'), ren(-18.500, 9.500, 37, 1, 9, 'fl'), ren(-11, 18, 22, 1, 9, 'fl')], txt('Me gustó', 7, 'fr', 'n', { y: -7.500 })),
+    memo(88, 72, [s(rec(-44, -35, 88, 70, 5), 'b', { k: 'ro', g: 0.7 })], [s('M-44-35H44V-22H-44Z', 'ro')], [s(circ(-37, -28.500, 2) + circ(-24, -28.500, 2), 'b'), s(circ(-30.500, -28.500, 2), 'fl'), ren(-36, -10, 72, 5, 9)], txt('Mensaje para mí', 5.400, 'fr', 'p', { y: -28.500, x: 8 }))],
+  [st(88, 72, grande(taza('br', 'br'), 2.450, 'translate(-8 2)'), [ren(-32, -9, 48, 4, 9, 'ho')].map(pinta).join('') + s2(corazon(2.600, -8, 27), 'fl')),
+    memo(88, 72, [s(rec(-44, -8, 88, 44, 4), 'fl'), s(rec(-36, -36, 72, 60, 3), 'pe')], [], [s(rec(-36, -36, 72, 60, 3), 'pe'), ren(-29, -14, 58, 3, 8.500, 'fl'), s('M-44-4V32Q-44 36-40 36H40Q44 36 44 32V-4L3 21Q0 23 -3 21Z', 'fl'), s(corazon(4, 0, 27), 'pe')], txt('Querida yo', 8, 'fr', 'n', { y: -26 }))],
+  [memo(64, 74, fresa, [], [s(rec(-18, -9, 36, 26, 5), 'pe'), ren(-13.500, -2, 27, 3, 7.500, 'fl'), fresa[1], s(rep(6, (i) => elip([-24.500, 24.500, -23, 23, -5, 5][i], [-10, -10, 1, 1, 24, 24][i], 0.900, 1.600)).join(''), 'pe')], ''),
+    memo(90, 70, [s(nube(90, 68, 5, 0.055), 'pe')], [], [s(nube(80, 58, 5, 0.055), 0, { k: 'fl', g: 0.6 }), ren(-28, -4, 56, 3, 9, 'fl')], txt('REPASAR', 6, 'fr', 'p', { y: -15 }))],
+];
+
 const HOJAS = [
   { t: 'Etiquetas', p: 'Para marcar fechas, tareas y pendientes en tu agenda.', filas: ETIQUETAS },
   { t: 'Frases', p: 'Ánimo para los días de estudio.', filas: FRASES },
@@ -182,6 +213,8 @@ const HOJAS = [
   { t: 'Abecedario', p: 'Para armar títulos, nombres y fechas.', filas: ABC },
   { t: 'Fechas y listas', p: 'Días, meses, números y casillas para marcar.', filas: FECHAS },
   { t: 'Cintas y marcos', p: 'Las cintas separan secciones. Pega tus fotos en los marcos.', filas: [...CINTAS.map((c) => [c]), ...MARCOS] },
+  { t: 'Memo pads', p: 'Notas grandes para escribir y pegar.', filas: MEMOS },
+  { t: 'Memo pads con forma', p: 'Para mensajes cortos y recordatorios.', filas: FORMAS },
 ];
 // Reparte los stickers: el mismo aire entre filas y entre piezas
 function pagina({ t, p, filas }, i) {
