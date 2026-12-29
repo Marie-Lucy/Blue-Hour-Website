@@ -63,6 +63,11 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .encaje p::after { content: ''; flex: 1; margin-bottom: 1mm; border-bottom: .5mm dotted var(--h); }
 .nuevo .firma { bottom: 3.600mm; color: var(--d); box-shadow: none; }
 .nuevo .cuenta b { font: 400 10.5mm League; -webkit-text-stroke: .32mm var(--d); padding-right: .8mm; }
+/* Adornos: botones, lazos y estrellas */
+.caja { position: relative; }
+.adorno { position: absolute; object-fit: contain; }
+.caja > .adorno { right: -3.5mm; top: -4.5mm; }
+.encaje > .prenda { position: relative; display: block; height: 19mm; width: 42mm; object-fit: contain; margin: 0 auto 4mm; }
 /* Cuenta atrás */
 .cuenta { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); place-items: center; }
 .cuenta b { display: grid; place-items: center; width: 23.5mm; height: 23.5mm; border: .5mm solid var(--d); border-radius: 50%; font: 900 7.5mm Elsie; }
@@ -133,6 +138,22 @@ const titulo = (p) => {
 const destello = (x, y, r, color, extra = '') => `<path d="M${x} ${y - r}Q${x + r * 0.12} ${y - r * 0.12} ${x + r * 0.78} ${y}Q${x + r * 0.12} ${y + r * 0.12} ${x} ${y + r}Q${x - r * 0.12} ${y + r * 0.12} ${x - r * 0.78} ${y}Q${x - r * 0.12} ${y - r * 0.12} ${x} ${y - r}Z" fill="${color}" ${extra}/>`;
 const LAZO = '<svg viewBox="-10 -5.500 20 12.500" fill="none" stroke="var(--d)" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0C-3-3.800-8.500-4.200-8.500-.8S-3 2.600 0 0C3-3.800 8.500-4.200 8.500-.8S3 2.600 0 0ZM-.4.600C-1.500 3-3 4.600-5 5.600M.4.600C1.500 3 3 4.600 5 5.600"/></svg>';
 
+// Adornos recortados, solo en las versiones a color. En cada página, uno grande y uno chico a los lados del título: [pieza, ancho en mm, giro]
+const adorno = (n) => `../assets/img/lunares/${n}.webp`;
+const ADORNOS = choco ? {
+  parciales: [['lazo-chocolate', 19, -8], ['boton-margarita', 11, 10]], cuenta: [['estrella-lunares', 14, -10], ['boton-crema', 9, 0]], mes: [['boton-lunares-blanco', 12, 0], ['estrella-fieltro', 11, 12]],
+  temario: [['boton-margarita', 13, 0], ['boton-chocolate', 9, 0]], lecturas: [['boton-chocolate', 11, 0], ['estrella-lunares', 11, 10]], semana: [['boton-crema', 11, 0], ['boton-lunares-blanco', 9, 0]],
+  dia: [['estrella-fieltro', 14, -10], ['boton-crema', 9, 0]], entregas: [['boton-lunares-blanco', 11, 0], ['boton-margarita', 10, 0]], notas: [['estrella-lunares', 13, -8], ['boton-chocolate', 9, 0]],
+  vispera: [['boton-margarita', 13, 0], ['estrella-fieltro', 11, 10]], despues: [['lazo-chocolate', 19, -8], ['boton-crema', 10, 0]], apuntes: [['boton-chocolate', 12, 0], ['boton-margarita', 11, 0]],
+} : {
+  parciales: [['lazo-rosa', 19, -8], ['boton-lunares-rosa', 10, 0]], cuenta: [['estrella-rosa', 14, -10], ['boton-flor', 10, 0]], mes: [['boton-rosa', 12, 0], ['estrella-brillo', 11, 12]],
+  temario: [['boton-flor', 13, 0], ['boton-crema', 9, 0]], lecturas: [['boton-lunares-rosa', 11, 0], ['estrella-rosa', 11, 10]], semana: [['boton-crema', 11, 0], ['boton-nacar', 9, 0]],
+  dia: [['estrella-brillo', 14, -10], ['boton-lunares-rosa', 9, 0]], entregas: [['boton-nacar', 11, 0], ['boton-flor', 10, 0]], notas: [['estrella-rosa', 13, -8], ['boton-rosa', 9, 0]],
+  vispera: [['boton-rosa', 12, 0], ['estrella-brillo', 11, 10]], despues: [['lazo-rosa', 19, -8], ['boton-flor', 10, 0]], apuntes: [['boton-flor', 13, 0], ['boton-lunares-rosa', 10, 0]],
+};
+// Un botón cosido a la esquina de una caja
+const cosido = (rosa, cacao, k = 10) => (nuevo ? `<img class="adorno" src="${adorno(choco ? cacao : rosa)}" alt="" style="width:${k}mm;height:${k}mm">` : '');
+
 const datos = (...x) => `<div class="datos">${x.map((t) => `<span>${t}</span>`).join('')}</div>`;
 // tabla: columnas [título, ancho, 'o' si es un lunar para marcar]
 const tabla = (cols, filas, alto = 1) => `<div class="tabla" style="--c:${cols.map((c) => `${c[1]}fr`).join(' ')};flex:${alto};grid-template-rows:10mm repeat(${filas},1fr)"><div class="t">${cols.map((c) => `<span class="${c[2] || ''}">${c[0]}</span>`).join('')}</div>${rep(filas, `<div>${cols.map((c) => (c[2] ? '<span class="o"><i></i></span>' : '<span></span>')).join('')}</div>`)}</div>`;
@@ -146,18 +167,18 @@ const portada = (t, paso, radio, chico) => ({ t, portada: true, html: lunares(t,
 // Portadas a color. l letra, s sombra, m marco y destellos, e calados del encaje, h hilo
 const LUCES = [[20, 84, 4.600], [28.500, 75, 2], [192.500, 80, 4.200], [196, 90, 2], [196.500, 73, 1.700], [74, 25, 2.200], [150, 22, 3.600], [157.500, 28, 1.800], [46, 117, 2.800], [142, 116, 2.200]].map(([x, y, r]) => [x + (w - 210) / 2, y, r]);
 const ROTULOS = {
-  rosa: { l: '#ab3f5f', s: '#ffffff', m: '#ab3f5f', e: '#e7759c', h: '#e7759c' },
-  brote: { l: '#28401f', s: '#ffffff', m: '#28401f', e: '#8b9a4f', h: '#9ea767' },
-  petalo: { l: '#5f7a35', s: '#f2a9c4', m: '#ab3f5f', e: '#e7759c', h: '#e7759c' },
-  frambuesa: { l: '#fff3f9', s: '#ced9a8', m: '#ffd9e8', e: '#ab3f5f', h: '#e7759c' },
-  cacao: { l: '#fdf3e3', s: '#8ab4d5', m: '#f3dcb8', e: '#5b3826' },
-  celeste: { l: '#4a2c20', s: '#ffffff', m: '#5b3826', e: '#7fa9ca' },
-  leche: { l: '#2a6594', s: '#c79d78', m: '#5b3826', e: '#b98a66' },
-  azul: { l: '#fdf3e3', s: '#3b2218', m: '#fdf3e3', e: '#4c7ea8' },
+  rosa: { v: 'lazo-rosa', l: '#ab3f5f', s: '#ffffff', m: '#ab3f5f', e: '#e7759c', h: '#e7759c' },
+  brote: { v: 'lazo-saten', l: '#28401f', s: '#ffffff', m: '#28401f', e: '#8b9a4f', h: '#9ea767' },
+  petalo: { v: 'boton-lunares-rosa', l: '#5f7a35', s: '#f2a9c4', m: '#ab3f5f', e: '#e7759c', h: '#e7759c' },
+  frambuesa: { v: 'lazo-vichy', l: '#fff3f9', s: '#ced9a8', m: '#ffd9e8', e: '#ab3f5f', h: '#e7759c' },
+  cacao: { v: 'boton-margarita', l: '#fdf3e3', s: '#8ab4d5', m: '#f3dcb8', e: '#5b3826' },
+  celeste: { v: 'lazo-chocolate', l: '#4a2c20', s: '#ffffff', m: '#5b3826', e: '#7fa9ca' },
+  leche: { v: 'estrella-lunares', l: '#2a6594', s: '#c79d78', m: '#5b3826', e: '#b98a66' },
+  azul: { v: 'estrella-fieltro', l: '#fdf3e3', s: '#3b2218', m: '#fdf3e3', e: '#4c7ea8' },
 };
 // Marco con las esquinas recortadas hacia adentro, a d mm del borde
 const marco = (d, r, extra) => `<path d="M${d + r} ${d}H${w - d - r}a${r} ${r} 0 0 0 ${r} ${r}V${h - d - r}a${r} ${r} 0 0 0 ${-r} ${r}H${d + r}a${r} ${r} 0 0 0 ${-r} ${-r}V${d + r}a${r} ${r} 0 0 0 ${r} ${-r}Z" fill="none" ${extra}/>`;
-function encaje({ e, h: hilo = '#a87a5b' }, n, m) {
+function encaje({ e, v: prenda, h: hilo = '#a87a5b' }, n, m) {
   const p = 8.200;
   const [an, al] = [n * p, m * p];
   // Una onda en cada paso del borde, con su abanico de calados mirando hacia afuera
@@ -165,7 +186,7 @@ function encaje({ e, h: hilo = '#a87a5b' }, n, m) {
   for (let i = 0; i <= n; i += 1) ondas.push([i * p, 0, i === 0 ? -45 : i === n ? 45 : 0], [i * p, al, i === 0 ? -135 : i === n ? 135 : 180]);
   for (let j = 1; j < m; j += 1) ondas.push([0, j * p, -90], [an, j * p, 90]);
   const abanico = [-64, -32, 0, 32, 64].map((g) => `<ellipse cy="-2.300" rx=".5" ry="1.300" transform="rotate(${g})"/>`).join('') + [-75, -45, -15, 15, 45, 75].map((g) => `<circle cy="-4.300" r=".27" transform="rotate(${g})"/>`).join('');
-  return `<div class="encaje" style="--h:${hilo};width:${an}mm;height:${al}mm;top:${h * 0.655}mm"><svg viewBox="0 0 ${an} ${al}" style="width:${an}mm;height:${al}mm"><g fill="#fff">${ondas.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}<rect width="${an}" height="${al}"/></g><g fill="${e}">${ondas.map(([x, y, g]) => `<g transform="translate(${x} ${y})rotate(${g})">${abanico}</g>`).join('')}</g><rect x="4" y="4" width="${an - 8}" height="${al - 8}" rx="3.500" fill="none" stroke="${hilo}" stroke-width=".5" stroke-dasharray=".01 1.150" stroke-linecap="round"/></svg>${LAZO}<p>Nombre:</p><p>Año:</p></div>`;
+  return `<div class="encaje" style="--h:${hilo};width:${an}mm;height:${al}mm;top:${h * 0.655}mm"><svg viewBox="0 0 ${an} ${al}" style="width:${an}mm;height:${al}mm"><g fill="#fff">${ondas.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}<rect width="${an}" height="${al}"/></g><g fill="${e}">${ondas.map(([x, y, g]) => `<g transform="translate(${x} ${y})rotate(${g})">${abanico}</g>`).join('')}</g><rect x="4" y="4" width="${an - 8}" height="${al - 8}" rx="3.500" fill="none" stroke="${hilo}" stroke-width=".5" stroke-dasharray=".01 1.150" stroke-linecap="round"/></svg><img class="prenda" src="${adorno(prenda)}" alt=""><p>Nombre:</p><p>Año:</p></div>`;
 }
 function portadaNueva(c, o) {
   const [k, y1, y2] = [39, 62, 101];
@@ -196,12 +217,12 @@ const PAGINAS = [
   { id: 'mes', t: 'rosa', titulo: 'Mes de parciales', html: `${datos('Mes')}<div class="mes">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((d) => `<b>${d}</b>`).join('')}${rep(42, '<i></i>')}</div><div class="crece" style="display:flex;flex-direction:column;padding-top:6mm"><h2>Fechas clave</h2>${lineas(4)}</div>` },
   { id: 'temario', t: 'brote', titulo: 'Temario', html: `${datos('Materia', 'Fecha del parcial')}${tabla([['Tema', 4.4], ['Leído', 1.05, 'o'], ['Resumido', 1.3, 'o'], ['Repaso 1', 1.1, 'o'], ['Repaso 2', 1.1, 'o'], ['Repaso 3', 1.1, 'o']], 18)}` },
   { id: 'lecturas', t: 'brote', titulo: 'Control de lecturas', html: tabla([['Texto o capítulo', 4], ['Materia', 2], ['Páginas', 1.2], ['Leído', 1, 'o'], ['Resumen', 1.200, 'o']], 18) },
-  { id: 'semana', t: 'brote', titulo: 'Semana de estudio', html: `${datos('Semana del', 'Parcial que se acerca')}<div class="rejilla crece" style="grid-template:repeat(4,1fr)/1fr 1fr">${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo', 'Para no olvidar'].map((d) => caja(d, lineas(4))).join('')}</div>` },
-  { id: 'dia', t: 'brote', titulo: 'Día de estudio', alterno: 'Mi día de estudio', html: `${datos('Fecha', 'Materia')}<div class="rejilla crece" style="grid-template-columns:1fr 1fr;gap:9mm"><div class="horas">${rep(16, (i) => `<div>${i + 7}:00</div>`)}</div><div style="display:flex;flex-direction:column;gap:5mm">${caja('Tres prioridades', marcas(['', '', '']), 'flex:1')}${caja('Temas de hoy', lineas(6), 'flex:1.700')}${caja('Bloques de estudio', `<div class="puntos">${rep(8, '<i></i>')}</div>`)}${caja('Mañana sigo con', lineas(3), 'flex:1')}</div></div>` },
+  { id: 'semana', t: 'brote', titulo: 'Semana de estudio', html: `${datos('Semana del', 'Parcial que se acerca')}<div class="rejilla crece" style="grid-template:repeat(4,1fr)/1fr 1fr">${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo', 'Para no olvidar'].map((d, i) => caja(d, lineas(4) + (i === 7 ? cosido('boton-rosa', 'boton-chocolate') : ''))).join('')}</div>` },
+  { id: 'dia', t: 'brote', titulo: 'Día de estudio', alterno: 'Mi día de estudio', html: `${datos('Fecha', 'Materia')}<div class="rejilla crece" style="grid-template-columns:1fr 1fr;gap:9mm"><div class="horas">${rep(16, (i) => `<div>${i + 7}:00</div>`)}</div><div style="display:flex;flex-direction:column;gap:5mm">${caja('Tres prioridades', marcas(['', '', '']) + cosido('boton-flor', 'boton-margarita'), 'flex:1')}${caja('Temas de hoy', lineas(6), 'flex:1.700')}${caja('Bloques de estudio', `<div class="puntos">${rep(8, '<i></i>')}</div>`)}${caja('Mañana sigo con', lineas(3), 'flex:1')}</div></div>` },
   { id: 'entregas', t: 'petalo', titulo: 'Trabajos y entregas', html: tabla([['Trabajo práctico', 3.6], ['Materia', 2.2], ['Entrega', 1.4], ['Nota', 1], ['Entregado', 1.4, 'o']], 16) },
   { id: 'notas', t: 'petalo', titulo: 'Registro de notas', html: tabla([['Materia', 2.700], ['Parcial 1', 1.1], ['Parcial 2', 1.1], ['Trabajos', 1.2], ['Recuperatorio', 1.650], ['Final', .9], ['Promedio', 1.25]], 14) },
-  { id: 'vispera', t: 'rosa', titulo: 'El día antes', html: `${datos('Materia', 'Hora y aula')}<div class="rejilla crece" style="grid-template:1.150fr 1fr/1fr 1fr">${caja('Preparo mis cosas', marcas(['Documento o libreta', 'Lapiceras y lápiz', 'Calculadora', 'Agua y algo para comer', 'Cómo llego y a qué hora', '', '']))}${caja('Último repaso', marcas(['', '', '', '', '', '', '']))}${caja('Lo que más me cuesta', lineas(6))}${caja('Preguntas que pueden caer', lineas(6))}</div>` },
-  { id: 'despues', t: 'rosa', titulo: 'Después del parcial', alterno: 'Cómo me fue', html: `${datos('Materia', 'Fecha', 'Nota')}<div class="rejilla crece" style="grid-template-rows:repeat(4,1fr)">${['Qué me salió bien', 'Qué me faltó estudiar', 'Qué cambio para el próximo', 'Cómo lo voy a celebrar'].map((t) => caja(t, lineas(4))).join('')}</div>` },
+  { id: 'vispera', t: 'rosa', titulo: 'El día antes', html: `${datos('Materia', 'Hora y aula')}<div class="rejilla crece" style="grid-template:1.150fr 1fr/1fr 1fr">${caja('Preparo mis cosas', marcas(['Documento o libreta', 'Lapiceras y lápiz', 'Calculadora', 'Agua y algo para comer', 'Cómo llego y a qué hora', '', '']))}${caja('Último repaso', marcas(['', '', '', '', '', '', '']))}${caja('Lo que más me cuesta', lineas(6))}${caja('Preguntas que pueden caer', lineas(6) + cosido('boton-crema', 'boton-lunares-blanco'))}</div>` },
+  { id: 'despues', t: 'rosa', titulo: 'Después del parcial', alterno: 'Cómo me fue', html: `${datos('Materia', 'Fecha', 'Nota')}<div class="rejilla crece" style="grid-template-rows:repeat(4,1fr)">${['Qué me salió bien', 'Qué me faltó estudiar', 'Qué cambio para el próximo', 'Cómo lo voy a celebrar'].map((t, i) => caja(t, lineas(4) + (i === 3 ? cosido('galleta', 'estrella-lunares', 13) : ''))).join('')}</div>` },
   { id: 'apuntes', t: 'brote', titulo: 'Apuntes', puntos: true },
 ];
 // El nombre va solo en las portadas y en las páginas principales
@@ -221,10 +242,15 @@ document.head.append(css);
 document.body.className = `${byn ? 'byn' : ''} ${nuevo ? 'nuevo' : ''} ${hoja === 'goodnotes' ? 'tableta' : ''}`;
 document.body.innerHTML = PAGINAS.filter((p) => !!p.portada === (q.get('parte') === 'portadas')).map((p) => `<section class="hoja" ${p.id ? `id="${p.id}"` : ''} style="${estilo(p.t)}"><div class="dentro${p.portada ? ' portada' : ''}">${p.portada ? p.html
   : `${nuevo ? '' : lunares(p.t, 32, 10.667, 1.900)}<header class="cabeza"><h1>${titulo(p)}</h1></header>${p.puntos ? punteado() : p.html}<p class="pie">${CON_NOMBRE.includes(p.id) ? '@bluehour.study' : '&nbsp;'}</p>${nav(p.id)}`}</div></section>`).join('');
-// Un destello grande y uno chico a cada lado del título, medidos según el largo de la palabra
+// Los adornos se colocan según el largo del título, sin salirse de la hoja
 if (nuevo) document.fonts.load('17px League').then(() => document.querySelectorAll('.cabeza .letra').forEach((e) => {
-  const c = T[tema(PAGINAS.find((p) => p.id === e.closest('.hoja').id).t)];
-  const m = e.querySelector('text').getComputedTextLength() / 2 + 9;
-  e.insertAdjacentHTML('beforeend', destello(2 - m, 8, 4, c.f) + destello(3 - m, -0.500, 1.900, c.t) + destello(5 + m, 1.500, 4, c.f) + destello(5 + m - 1, 10, 1.900, c.t));
+  const m = e.querySelector('text').getComputedTextLength() / 2 + 5;
+  e.insertAdjacentHTML('beforeend', ADORNOS[e.closest('.hoja').id].map(([n, k, giro], i) => {
+    // La M y la S empiezan antes de su lugar: la pieza de la izquierda se corre un poco
+    const aire = !i && /^[MS]/.test(e.querySelector('text').textContent) ? 7 : 0;
+    const x = Math.min(m + aire + k / 2, w / 2 - (hoja === 'goodnotes' ? 12 : 8) - k / 2) * (i ? 1 : -1) + 5;
+    const y = i ? 0 : 7;
+    return `<image href="${adorno(n)}" x="${x - k / 2}" y="${y - k / 2}" width="${k}" height="${k}" transform="rotate(${giro} ${x} ${y})"/>`;
+  }).join(''));
 }));
 </script></body></html>
