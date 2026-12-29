@@ -25,4 +25,7 @@ const usado = (f) => texto.includes(path.basename(f)) || f.startsWith('assets/im
 guardar('.nojekyll', '');
 const sobra = paginas.concat(codigo.map((f) => [f, leer(f)])).filter(([, t]) => /estudio(-\w+)?\.html/.test(t)).map(([f]) => f);
 if (sobra.length) { console.error('Todavía enlazan al estudio:', sobra); process.exit(1); }
+// Las imágenes exportadas de Canva o Photoshop pueden traer el nombre de quien las hizo
+const conAutor = [...listar('assets')].filter(usado).filter((f) => /\.(webp|png|jpe?g)$/.test(f) && /<x:xmpmeta|Exif\0\0|EXIF/.test(fs.readFileSync(path.join(raiz, f), 'latin1')));
+if (conAutor.length) { console.error('Tienen datos internos de autoría, quítalos antes de publicar:', conAutor); process.exit(1); }
 console.log('Listo en', destino);
