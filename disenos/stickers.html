@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Stickers de estudio</title>
+<!-- ?hoja=a4, carta, a5 o goodnotes, y &color=chocolate o byn. Cada sticker lleva borde blanco y una línea fina para recortar.
+     Con &suelto=1 no salen las líneas de corte: así se exportan los PNG transparentes, uno por cada <g class="st"> -->
+<style>
+@font-face { font-family: Elsie; font-weight: 900; src: url(../assets/fonts/elsie-swash-caps-latin-900-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 400; src: url(../assets/fonts/poppins-latin-400-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 600; src: url(../assets/fonts/poppins-latin-600-normal.woff2); }
+@font-face { font-family: Norican; src: url(../assets/fonts/norican-latin-400-normal.woff2); }
+* { margin: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+svg { display: block; break-after: page; }
+.e { font-family: Elsie; font-weight: 900; }
+.p { font-family: Poppins; font-weight: 600; }
+.n { font-family: Norican; }
+</style></head><body><script>
+const q = new URLSearchParams(location.search);
+const hoja = q.get('hoja') || 'a4';
+const byn = q.get('color') === 'byn';
+const suelto = q.get('suelto') === '1';
+const [W, H] = { a4: [210, 297], carta: [215.9, 279.4], a5: [148, 210], goodnotes: [180, 240] }[hoja];
+// Todo se dibuja en un ancho de 210 y se ajusta a la hoja; en Carta entra por el alto
+const E = { a4: 1, carta: 0.955, a5: 0.7048, goodnotes: 0.8333 }[hoja];
+const [w, h] = [W / E, H / E];
+// Bosque, Hoja, Pradera, Brote, Pétalo, Rosa, Flor y Frambuesa, con su equivalente en chocolates y azules
+const C = q.get('color') === 'chocolate'
+  ? { bo: '#4a2c20', ho: '#8a5a3e', pr: '#c79d78', br: '#f3dcb8', pe: '#e9f3fa', ro: '#b9d5e9', fl: '#8ab4d5', fr: '#2a6594', b: '#ffffff', corte: '#d9c3ae' }
+  : { bo: '#28401f', ho: '#5f7a35', pr: '#9ea767', br: '#ced9a8', pe: '#ffedf8', ro: '#f6c3d6', fl: '#e7759c', fr: '#ab3f5f', b: '#ffffff', corte: '#eab9cc' };
+const n = (v) => +v.toFixed(3);
+const rep = (k, f) => Array.from({ length: k }, (_, i) => f(i));
+
+// ---- Formas (devuelven el trazo, centrado en 0,0)
+const poli = (p) => `M${p.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z`;
+const circ = (x, y, r) => elip(x, y, r, r);
+const elip = (x, y, a, b) => `M${n(x - a)} ${n(y)}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0Z`;
+const rec = (x, y, a, b, r = 0) => `M${n(x + r)} ${n(y)}h${n(a - 2 * r)}a${r} ${r} 0 0 1 ${r} ${r}v${n(b - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${r}h${n(2 * r - a)}a${r} ${r} 0 0 1 ${-r} ${-r}v${n(2 * r - b)}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
+// Etiqueta con k ondas arriba y abajo
+const nube = (a, b, k, amp = 0.13) => { const m = 120; const y = (x) => (b / 2) * (1 - Math.abs(2 * x / a) ** 3.4) ** (1 / 2.6) * (1 - amp + amp * Math.cos(2 * Math.PI * k * x / a * 0.94 + (k % 2 ? 0 : Math.PI))); const xs = rep(m + 1, (i) => -a / 2 * Math.cos(Math.PI * i / m)); return poli([...xs.map((x) => [x, -y(x)]), ...xs.slice(1, -1).reverse().map((x) => [x, y(x)])]); };
+// Flor de k pétalos redondos y flor de borde suave
+const flor = (r, k, amp = 0.2, g = 0, x = 0, y = 0) => poli(rep(k * 24, (i) => { const t = i / (k * 24) * 2 * Math.PI; const d = r * (1 - amp + amp * Math.abs(Math.cos(k * t / 2)) ** 0.8); return [x + d * Math.cos(t + g), y + d * Math.sin(t + g)]; }));
+const suave = (a, b, k, amp = 0.07) => poli(rep(180, (i) => { const t = i / 90 * Math.PI; const d = 1 - amp + amp * Math.cos(k * t); const s = (v) => Math.sign(v) * Math.abs(v) ** 0.72; return [a / 2 * d * s(Math.cos(t)), b / 2 * d * s(Math.sin(t))]; }));
+const estrella = (r, k = 5, x = 0, y = 0, d = 0.24) => poli(rep(200, (i) => { const t = i / 100 * Math.PI - Math.PI / 2; const e = r * (1 - d + d * Math.cos(k * (t + Math.PI / 2))); return [x + e * Math.cos(t), y + e * Math.sin(t)]; }));
+const corazon = (r, x = 0, y = 0) => `M${x} ${n(y + r * 0.95)}C${n(x - r * 1.5)} ${n(y + r * 0.05)} ${n(x - r * 1.05)} ${n(y - r * 0.95)} ${n(x - r * 0.5)} ${n(y - r * 0.85)}C${n(x - r * 0.2)} ${n(y - r * 0.8)} ${x} ${n(y - r * 0.6)} ${x} ${n(y - r * 0.4)}C${x} ${n(y - r * 0.6)} ${n(x + r * 0.2)} ${n(y - r * 0.8)} ${n(x + r * 0.5)} ${n(y - r * 0.85)}C${n(x + r * 1.05)} ${n(y - r * 0.95)} ${n(x + r * 1.5)} ${n(y + r * 0.05)} ${x} ${n(y + r * 0.95)}Z`;
+// Estampilla con a × b ondas hacia adentro
+const estampilla = (i, j, p = 4) => { const [a, b] = [i * p, j * p]; const r = p * 0.29; const t = (dx, dy, v) => `l${dx * (p / 2 - r)} ${dy * (p / 2 - r)}a${r} ${r} 0 0 0 ${n(dx * 2 * r)} ${n(dy * 2 * r)}l${dx * (p / 2 - r)} ${dy * (p / 2 - r)}`.repeat(v); return `M${-a / 2} ${-b / 2}${t(1, 0, i)}${t(0, 1, j)}${t(-1, 0, i)}${t(0, -1, j)}Z`; };
+const arco = (R, r) => `M${-R} ${R / 2}A${R} ${R} 0 0 1 ${R} ${R / 2}Q${R} ${R / 2 + 2} ${R - 2} ${R / 2 + 2}H${r + 2}Q${r} ${R / 2 + 2} ${r} ${R / 2}A${r} ${r} 0 0 0 ${-r} ${R / 2}Q${-r} ${R / 2 + 2} ${-r - 2} ${R / 2 + 2}H${-R + 2}Q${-R} ${R / 2 + 2} ${-R} ${R / 2}Z`;
+const LAZO = ['M0 0C-3-6-13-9-14-4S-13 6-9 6 -2 3 0 0ZM0 0C3-6 13-9 14-4S13 6 9 6 2 3 0 0Z', 'M-1 1C-3 6-6 10-10 14L-5 14.500-3 17C-1 12 0 6 1 1ZM1 1C3 6 6 10 10 14L5 14.500 3 17C1 12 0 6-1 1Z', rec(-2.6, -3, 5.2, 6, 2.2)];
+const lazo = (c1, c2, k = 1, x = 0, y = 0) => { const m = `translate(${x} ${y}) scale(${k})`; return [s(LAZO[1], c2, { m, e: k }), s(LAZO[0], c1, { m, e: k }), s('M-3-.8C-6-2.500-8-3-10-2.500M3-.8C6-2.500 8-3 10-2.500', 0, { k: c2, g: 0.6, m, e: k }), s(LAZO[2], c2, { m, e: k })]; };
+
+// ---- Una pieza: trazo, color de relleno y, si lleva línea, su color (k) y grosor (g). m es la posición, e su escala
+// e i marca un detalle interior, que no cuenta para el recorte
+const s = (d, f, o = {}) => ({ d, f, ...o });
+const pinta = ({ d, f, k, g = 0.6, m, e = 1 }) => `<path d="${d}" ${m ? `transform="${m}"` : ''} fill="${f ? (byn ? '#fff' : C[f]) : 'none'}" ${byn ? `stroke="#000" stroke-width="${0.32 / e}"` : k ? `stroke="${C[k]}" stroke-width="${g}"` : ''} stroke-linecap="round" stroke-linejoin="round"/>`;
+// Texto en líneas: clase de letra, tamaño, color. En las líneas gruesas la misma tinta hace de borde
+const txt = (t, k, c, cl = 'p', { y = 0, x = 0, alto = 1.08, gordo = 0, ls = 0, a = 'middle' } = {}) => { const L = t.split('|'); const alta = { p: 0.7, e: 0.7, n: 0.62 }[cl]; return L.map((l, i) => `<text class="${cl}" x="${x}" y="${n(y + (i - (L.length - 1) / 2) * k * alto + k * alta / 2)}" font-size="${k}" text-anchor="${a}" letter-spacing="${ls}" fill="${byn ? '#000' : C[c]}" ${gordo ? `stroke="${byn ? '#000' : C[c]}" stroke-width="${gordo}" stroke-linejoin="round"` : ''}>${l}</text>`).join(''); };
+// Un sticker: ancho, alto, piezas y texto. El borde blanco sale de sus propias piezas
+const BORDE = 1.5;
+let total = 0;
+const st = (a, b, piezas, texto = '', { hueco = '', borde = BORDE } = {}) => ({ a: a + borde * 2, b: b + borde * 2, svg: () => {
+  total += 1;
+  const contorno = (g, c) => piezas.filter((p) => !p.i).map(({ d, m, e = 1, f, g: gr = 0 }) => `<path d="${d}" ${m ? `transform="${m}"` : ''} fill="${f ? c : 'none'}" stroke="${c}" stroke-width="${n((g + (f ? 0 : gr)) / e)}" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  return `${suelto ? '' : contorno(borde * 2 + (byn ? 0.3 : 0.5), byn ? '#000' : C.corte)}${contorno(borde * 2, '#fff')}${piezas.map(pinta).join('')}${texto}${hueco}`;
+} });
+const cara = (x, y, k = 1, c = 'bo') => [s(`${circ(x - 3.2 * k, y, 0.55 * k)}${circ(x + 3.2 * k, y, 0.55 * k)}`, byn ? 0 : c), s(`M${x - 1.3 * k} ${y + 0.7 * k}q${1.3 * k} ${1.5 * k} ${2.6 * k} 0`, 0, { k: c, g: 0.5 * k })];
+const rubor = (x, y, k = 1, c = 'fl') => s(`${elip(x - 5.4 * k, y + 1.5 * k, 1.3 * k, 0.8 * k)}${elip(x + 5.4 * k, y + 1.5 * k, 1.3 * k, 0.8 * k)}`, c);
+const florcita = (x, y, r, c, centro = 'pe') => [s(flor(r, 5, 0.42, -Math.PI / 2, x, y), c), s(circ(x, y, r * 0.26), centro)];
+
+// ---- Etiquetas
+const et = (t, a, b, ondas, f, c, k = 5.4, cl = 'p', o = {}) => st(a, b, [s(nube(a, b, ondas), f)], txt(t, k, c, cl, o));
+const fl = (t, r, k, f, c, kt = 4, dentro, cl = 'p', amp = 0.16) => st(2 * r, 2 * r, [s(flor(r, k, amp, -Math.PI / 2), f), ...(dentro ? [s(circ(0, 0, r * 0.66), dentro)] : [])], txt(t, kt, c, cl));
+const su = (t, a, b, k, f, c, kt, cl = 'p', o = {}) => st(a, b, [s(suave(a, b, k), f)], txt(t, kt, c, cl, o));
+const ov = (t, a, b, f, c, kt = 7) => st(a, b, [s(elip(0, 0, a / 2, b / 2), f)], txt(t, kt, c, 'e'));
+const es = (t, i, j, f, c, cf, kt = 4) => { const [x, y] = [i * 2 - 4.600, j * 2 - 4.600]; return st(i * 4, j * 4, [s(estampilla(i, j), f), ...[[-x, -y], [x, -y], [-x, y], [x, y]].flatMap(([p, r]) => florcita(p, r, 3.4, cf, f))], txt(t, kt, c)); };
+const ar = (t, R, r, f, c, k, ls = 0.3) => { const id = `ar${t.length}${R}`; const m = (R + r) / 2 - k * 0.34; return { ...st(2 * R, R + 2, [s(arco(R, r), f, { m: `translate(0 ${-R / 4 + R / 4 - 0})` })], `<path id="${id}" d="M${-m} ${R / 2}A${m} ${m} 0 0 1 ${m} ${R / 2}" fill="none"/><text class="p" font-size="${k}" letter-spacing="${ls}" text-anchor="middle" fill="${byn ? '#000' : C[c]}"><textPath href="#${id}" startOffset="50%">${t}</textPath></text>`), dy: 0 }; };
+const banda = (t, a, b, f, c, kt = 5) => st(a, b, [s(`M${-a / 2} ${-b / 2}H${a / 2}L${a / 2 - 4} 0L${a / 2} ${b / 2}H${-a / 2}L${-a / 2 + 4} 0Z`, f)], txt(t, kt, c));
+const co = (t, r, f, c, kt = 4) => st(r * 2.2, r * 1.85, [s(corazon(r), f)], txt(t, kt, c, 'p', { y: -r * 0.12 }));
+
+const ETIQUETAS = [
+  [ar('RECORDATORIO', 23, 10.500, 'ro', 'fr', 5.4), et('PARCIAL', 42, 19, 3, 'br', 'bo', 6.4), fl('NO|OLVIDAR', 14, 10, 'fr', 'pe', 4), et('ENTREGA', 42, 17, 3, 'pe', 'fr', 5.8)],
+  [su('PARA|HOY', 32, 27, 4, 'fl', 'pe', 8.4, 'e'), et('TRABAJO PRÁCTICO', 60, 18, 4, 'br', 'bo', 5), ov('Hecho', 40, 21, 'fr', 'ro', 9), fl('REPASO', 14, 8, 'pr', 'bo', 4.6, undefined, 'p', 0.2)],
+  [banda('PENDIENTE', 46, 14, 'ro', 'fr', 5.4), es('IMPORTANTE', 10, 7, 'br', 'bo', 'fl', 4.6), su('EXAMEN|FINAL', 41, 24, 6, 'bo', 'br', 6.2), co('CITA', 13, 'fl', 'pe', 5)],
+  [fl('CLASE', 13, 12, 'pe', 'fr', 4.2, 'ro'), et('ESTUDIAR', 44, 17, 3, 'pr', 'bo', 5.8), su('Día|libre', 32, 27, 4, 'ro', 'fr', 8.6, 'e'), et('LECTURA', 42, 17, 3, 'fr', 'pe', 5.8), ],
+  [et('Cumpleaños', 46, 19, 3, 'pe', 'fr', 8.6, 'n'), su('DÍA DE|PAGO', 34, 24, 4, 'ho', 'br', 5.6), banda('PRIORIDAD', 46, 14, 'br', 'bo', 5.4), fl('TURNO', 13.500, 9, 'ro', 'fr', 4.2, 'pe')],
+  [ov('Hoy', 32, 19, 'ho', 'pe', 9), et('REUNIÓN', 42, 17, 3, 'ro', 'fr', 5.8), fl('PLAZO', 13.500, 14, 'fl', 'pe', 4.6, undefined, 'p', 0.12), et('GRUPO DE ESTUDIO', 58, 17, 4, 'pe', 'ho', 4.8)],
+  [banda('RECUPERATORIO', 56, 14, 'fr', 'pe', 5), co('PAUSA', 13.500, 'ro', 'fr', 4.6), et('TURNO MÉDICO', 50, 17, 4, 'br', 'bo', 4.8), ov('Listo', 34, 19, 'fl', 'pe', 8.6)],
+];
+
+const laptop = [s(rec(-18, -14, 36, 24, 3), 'fl'), s(rec(-15.500, -11.500, 31, 19, 1.6), 'pe'), s('M-22 10H22Q22 14 18 14H-18Q-22 14-22 10Z', 'fr')];
+const taza = (f, r) => [s('M11-6H16Q21-6 21 0T15 6.500H10', 0, { k: r, g: 2.6 }), s('M-13-11H13V4Q13 13 4 13H-4Q-13 13-13 4Z', f), s(elip(0, -11, 13, 2.6), byn ? 'b' : 'bo')];
+const FRASES = [
+  [fl('UN PASO|A LA VEZ', 21, 12, 'ro', 'fr', 5.6), st(44, 42, [...laptop.map((p) => ({ ...p }))].map((p) => ({ ...p, m: 'translate(0 0)' })), txt('En proceso', 6.4, 'fr', 'n', { y: -2 })), su('VAS|MUY|BIEN', 40, 38, 6, 'pr', 'pe', 9.4, 'e', { alto: 0.95 }), es('PUEDES|CON ESTO', 10, 10, 'pe', 'fr', 'fl', 4.8)],
+  [et('¡VAMOS!', 50, 21, 3, 'fl', 'pe', 8, 'e'), et('Hola, semana', 62, 23, 4, 'br', 'bo', 9.6, 'n'), fl('NOTA|PARA MÍ', 17, 9, 'pe', 'ho', 4.6, 'br')],
+  [st(42, 30, [s('M-21-15H21Q14 0 21 15H-21Q-14 0-21-15Z', 'br'), ...florcita(0, 0, 4.4, 'fl'), s('M-4.500 .5Q-8 3-11 0M4.500 .5Q8 3 11 0', 0, { k: 'ho', g: 0.7 })], txt('Buena', 7.6, 'bo', 'n', { y: -9 }) + txt('semana', 7.6, 'bo', 'n', { y: 9.5 })), ar('PASO A PASITO', 21, 9.500, 'fl', 'pe', 4.8), ov('Pequeño logro', 53, 21, 'fr', 'ro', 6.4), co('CONFÍO|EN MÍ', 15.500, 'ro', 'fr', 4.4)],
+  [su('DESCANSAR|TAMBIÉN|CUENTA', 50, 33, 6, 'bo', 'br', 5.2), st(40, 26, taza('ro', 'ro'), txt('Con|calma', 7, 'fr', 'n', { y: 1.500, alto: 0.95 })), et('Hoy sí', 44, 21, 3, 'pe', 'fr', 9, 'e'), fl('RESPIRA', 17, 16, 'br', 'bo', 5, undefined, 'p', 0.1)],
+  [es('LO|INTENTÉ', 9, 9, 'fr', 'pe', 'ro', 4.8), et('MODO PARCIALES', 54, 19, 4, 'ro', 'fr', 4.9), fl('Orgullo', 17, 8, 'fl', 'pe', 7.6, undefined, 'n', 0.2), et('UNA MÁS|Y DESCANSO', 44, 23, 3, 'pr', 'bo', 4.6)],
+  [banda('Para quienes lo intentan', 78, 17, 'pe', 'fr', 6), su('SIN|PRISA', 34, 26, 4, 'fr', 'ro', 7.6, 'e'), et('Hora azul', 48, 20, 3, 'ho', 'pe', 9, 'n')],
+];
+FRASES[0][1].b = 32; FRASES[5][0] = st(78, 17, [s('M-39-8.500H39L35 0L39 8.500H-39L-35 0Z', 'pe')], txt('Para quienes lo intentan', 7.6, 'fr', 'n'));
+
+// ---- Dibujos
+const d = (a, b, ...p) => st(a, b, p.flat());
+const DIBUJOS = [
+  [d(39, 34, s('M-4-14q-2-2.500 0-4.500t0-4M3-14q-2-2.500 0-4.500t0-4', 0, { k: 'fl', g: 0.9, m: 'translate(-2.500 4)' }), taza('ro', 'ro').map((p) => ({ ...p, m: 'translate(-4.500 4)' })), rubor(-4.500, 6.500), cara(-4.500, 6.500)),
+    d(41, 28, s('M0-9C-6-14-14-14-20-12V11C-14 9-6 9 0 14C6 9 14 9 20 11V-12C14-14 6-14 0-9Z', 'fr'), s('M0-9C-5-12-12-12.500-17-11V8C-12 7-5 7.500 0 11C5 7.500 12 7 17 8V-11C12-12.500 5-12 0-9Z', 'pe'), s('M0-9V11M-13-6Q-8-7-4-5M-13-1.500Q-8-2.500-4-.5M-13 3Q-8 2-4 4M13-6Q8-7 4-5M13-1.500Q8-2.500 4-.5M13 3Q8 2 4 4', 0, { k: 'fl' })),
+    d(34, 38, s('M-10 15L-13 19M10 15L13 19', 0, { k: 'fr', g: 2.2 }), s(`${elip(-9.500, -12.500, 5.500, 4)}`, 'fr', { m: 'rotate(-18 -9.500 -12.500)' }), s(`${elip(9.500, -12.500, 5.500, 4)}`, 'fr', { m: 'rotate(18 9.500 -12.500)' }), s(circ(0, 3, 15.500), 'fl'), s(circ(0, 3, 12), 'pe'), s('M0 3V-4.500M0 3L5 6', 0, { k: 'fr', g: 1.1 }), s(corazon(1.8, 0, 3), 'fr'), s('M0-7V-6M10 3H9M0 13V12M-10 3H-9', 0, { k: 'fr', g: 0.7 })),
+    d(30, 34, s('M-15-5C-17-13-8-13-7-14C-5-20 6-20 7-14C9-13 17-13 15-5Q0 0-15-5Z', 'fl', { m: 'translate(0 1)' }), s('M-12.500-3H12.500L9 17H-9Z', 'br'), s('M-6-2.500L-4.500 16.500M0-2.500V16.500M6-2.500L4.500 16.500', 0, { k: 'pr', g: 0.7, i: 1 }), s(`${corazon(1.2, -7, -7)}${corazon(1.2, 0, -10)}${corazon(1.2, 7, -7)}`, 'pe'), s(circ(0, -16.500, 2.8), 'fr')),
+    d(28, 32, s('M0 17C-9 12-14 3-13-4C-12-11-4-10 0-8C4-10 12-11 13-4C14 3 9 12 0 17Z', 'fl'), s('M0-8C-3-6-6-5-9-6C-7-9-6-10-3-10.500C-4-13-3-15-1-16.500L1-16.500C1-14 1.500-12 3-10.500C6-10 7-9 9-6C6-5 3-6 0-8Z', 'ho'), s(rep(7, (i) => elip([-7, 7, -9, 9, 0, -4, 4][i], [8, 8, 0, 0, 12.500, -2.500, -2.500][i], 0.5, 0.9)).join(''), 'pe'), rubor(0, 3.5, 0.95, 'ro'), cara(0, 3.5, 0.95))],
+  [d(36, 25, s(rec(-18, -12.500, 36, 25, 2.5), 'ro'), s('M-17-11.500L-3 1Q0 3.500 3 1L17-11.500', 0, { k: 'fr', g: 0.9 }), s('M-17 11.500L-6 1.500M17 11.500L6 1.500', 0, { k: 'fr', g: 0.9 }), s(corazon(4, 0, 1.500), 'fr')),
+    d(30, 26, lazo('fl', 'fr', 1.05, 0, -4)),
+    d(30, 30, s(circ(0, 0, 14.500), 'fr'), s(circ(0, 0, 10.500), 'fr', { k: 'ro', g: 0.6 }), s([[-3, -3], [3, -3], [-3, 3], [3, 3]].map(([x, y]) => circ(x, y, 1.5)).join(''), 'b'), s('M-3-3L3 3M3-3L-3 3', 0, { k: 'ro', g: 1.1 }), s(rep(10, (i) => circ(12.500 * Math.cos(i * 0.6283), 12.500 * Math.sin(i * 0.6283), 0.8)).join(''), 'pe')),
+    d(27, 32, s('M4-15A15.500 15.500 0 1 0 13 9A13 13 0 0 1 4-15Z', 'pr'), s(estrella(4.4, 5, 6.800, -3.500), 'fl'), rubor(-5.500, 3, 0.62), cara(-5.500, 3, 0.62)),
+    d(40, 16, s('M-20 0L-12-6.500H13V6.500H-12Z', 'br'), s('M-12-6.500H11V6.500H-12Q-14 3.500-11.500 2.200Q-14 0-11.500-2.200Q-14-3.500-12-6.500Z', 'fl'), s('M-11.500-2.200H11M-11.500 2.200H11', 0, { k: 'fr' }), s('M-20 0L-17-2.400V2.400Z', 'bo'), s(rec(10, -6.500, 3.4, 13), 'pr'), s('M13.400-6.500H16Q20-6.500 20-2.500V2.500Q20 6.500 16 6.500H13.400Z', 'ro'))],
+  [d(30, 40, s('M0 4V20', 0, { k: 'ho', g: 1.4 }), s('M0 17C-3 9-9 7-13 7C-12 13-7 18 0 17ZM0 20C3 12 9 10 13 10C12 16 7 21 0 20Z', 'pr'), florcita(0, -7, 12.5, 'fl', 'br')),
+    d(30, 38, s('M0 0C1 8 0 12 0 19', 0, { k: 'ho', g: 1.4 }), s('M0 19C-9 15-11 7-9 1C-4 6-1 12 0 19ZM0 19C9 15 11 8 9 3C4 7 1 12 0 19Z', 'ho'), s('M-9-15C-5-13-3-11-2-9C-2-13-1-16 0-18C1-16 2-13 2-9C3-11 5-13 9-15C11-5 7 1 0 1S-11-5-9-15Z', 'fl'), s('M-2-9C-4-5-3-2-1 .5M2-9C4-5 3-2 1 .5', 0, { k: 'fr' })),
+    d(26, 38, s('M0-17C3-13 4-11 4-9A4 4 0 0 1-4-9C-4-11-2-13 0-17Z', 'fl'), s('M0-7V-3', 0, { k: 'bo', g: 0.8 }), s(rec(-11, -3, 22, 21, 3), 'ro'), s(rec(-8, 2.5, 16, 10, 1.5), 'pe'), s(florcita(0, 7.5, 3.4, 'fr')[0].d, 'fr')),
+    d(38, 34, s('M-14 4V-1A14 14 0 0 1 14-1V4', 0, { k: 'fr', g: 3 }), s(rec(-18, 0, 9, 15, 4), 'fl'), s(rec(9, 0, 9, 15, 4), 'fl'), s(rec(-10.500, 2, 3, 11, 1.4), 'ro'), s(rec(7.500, 2, 3, 11, 1.4), 'ro')),
+    d(32, 38, s('M-5-14V-16Q-5-19 0-19T5-16V-14', 0, { k: 'bo', g: 1.8 }), s('M-14 0Q-14-15 0-15T14 0V15Q14 18 11 18H-11Q-14 18-14 15Z', 'pr'), s(rec(-10, 3, 20, 12, 3), 'br'), s('M-10 7H10', 0, { k: 'ho' }), s(circ(0, 7, 1.2), 'fr'), s(corazon(3.6, 0, -5), 'fl'))],
+  [d(27, 36, s(rec(-13, -17.500, 26, 35, 4), 'fl'), s(rec(-9.500, -14, 19, 8, 1.6), 'br'), s(rep(12, (i) => rec(-9.500 + (i % 3) * 7, -2.500 + Math.floor(i / 3) * 4.600, 5, 3, 1)).join(''), 'pe')),
+    d(34, 34, s(rec(-16, -13, 32, 29, 3), 'pe'), s('M-16-6V-10Q-16-13-13-13H13Q16-13 16-10V-6Z', 'fr'), s('M-9-16V-10M9-16V-10', 0, { k: 'bo', g: 1.6 }), s(rep(10, (i) => circ(-10 + ((i + 1) % 4) * 6.700, -1 + Math.floor((i + 1) / 4) * 6, 1.1)).join(''), 'ro'), s(corazon(2.4, 3.400, 5), 'fl')),
+    d(38, 30, s('M-19 7H19V14H-19Z', 'fr'), s('M-16 0H17V7H-16Z', 'pr'), s('M-18-7H15V0H-18Z', 'ro'), s('M-13 7V14M12 7V14M-11 0V7M-13-7V0M10-7V0', 0, { k: 'pe', g: 0.9, i: 1 }), s('M-5-7C-7-10-8-13-6-15C-3-14-1-11-1-7ZM1-7C1-11 3-14 7-14C8-11 6-8 4-7Z', 'ho')),
+    d(32, 34, s('M-2-15Q3-6-7 3M-2-15Q9-9 8 1', 0, { k: 'ho', g: 1.2 }), s('M-2-15C4-19 10-18 13-14C8-11 2-11-2-15Z', 'pr'), s(circ(-7.500, 8.5, 7.6), 'fr'), s(circ(8, 7, 7.6), 'fl'), s('M-11.500 7A4 4 0 0 1-8.500 4.500M4 5.500A4 4 0 0 1 7 3', 0, { k: 'pe', g: 0.9 })),
+    d(32, 32, s(rec(-13, -5, 26, 20, 2), 'pe'), s(rec(-15, -9, 30, 7, 1.6), 'ro'), s(rec(-2.500, -9, 5, 24), 'fr'), lazo('fl', 'fr', 0.62, 0, -10).filter((_, i) => i !== 0))],
+  [d(34, 32, s(estrella(17, 5, 0, 2), 'br'), rubor(0, 2), cara(0, 2)),
+    d(36, 34, s(circ(0, 0, 16), 'pr'), s(flor(14, 11, 0.12), 'ro'), s(circ(0, 0, 4.6), 'b'), s(rep(9, (i) => { const t = i * 0.698; return `M${n(9 * Math.cos(t) - 0.8)} ${n(9 * Math.sin(t) - 0.5)}l1.600 1`; }).join(''), 0, { k: 'fr', g: 0.9 })),
+    d(45, 32, laptop, s(corazon(4, 0, -2), 'fl')),
+    d(24, 40, s('M4-13L8-21', 0, { k: 'fr', g: 1.5 }), s('M-10-9H10L7.500 19H-7.500Z', 'pe'), s('M-9.300-2H9.300L7.500 19H-7.500Z', 'ro'), s(rec(-12, -13, 24, 4.500, 2), 'fr'), s(corazon(3.4, 0, 8), 'fr')),
+    d(34, 34, s(flor(16.500, 12, 0.14), 'pe'), s(flor(12.500, 12, 0.1), 0, { k: 'fl', g: 0.5 }), lazo('fl', 'fr', 0.6, 0, -2.5))],
+];
+
+// ---- Abecedario
+const CUENTA = { A: 8, B: 3, C: 5, D: 5, E: 9, F: 3, G: 3, H: 3, I: 7, J: 3, K: 2, L: 6, M: 4, N: 6, 'Ñ': 2, O: 8, P: 4, Q: 2, R: 6, S: 7, T: 5, U: 5, V: 3, W: 1, X: 2, Y: 3, Z: 2, 'Á': 1, 'É': 1, 'Í': 1, 'Ó': 1, 'Ú': 1, 0: 2, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2, 7: 2, 8: 2, 9: 2, '¡': 2, '!': 2, '¿': 1, '?': 1, '♥': 6 };
+const ORDEN = [...'AÁBCDEÉFGHIÍJKLMNÑOÓPQRSTUÚVWXYZ0123456789¡!¿?♥'];
+const PARES = [['fr', 'pe'], ['ro', 'fr'], ['ho', 'pe'], ['fl', 'b'], ['br', 'bo']];
+const LETRAS = ORDEN.flatMap((l) => rep(CUENTA[l], () => l)).map((l, i) => { const [f, c] = PARES[(i + Math.floor(i / 11) * 2) % 5]; return st(12.4, 12.4, [s(i % 3 === 1 ? flor(6.6, 9, 0.13) : circ(0, 0, 6.2), f), ...(l === '♥' ? [s(corazon(2.8), c)] : [])], l === '♥' ? '' : /[0-9¡!¿?]/.test(l) ? txt(l, 7, c, 'p', { y: /[¡¿]/.test(l) ? -1.300 : 0 }) : txt(l, 7.6, c, 'e', { gordo: /[ÁÉÍÓÚÑ]/.test(l) ? 0.22 : 0 }), { borde: 0.9 }); });
+const ABC = rep(14, (i) => LETRAS.slice(i * 11, i * 11 + 11));
+
+// ---- Fechas: días, números, meses y casillas
+const peq = (t, a, b, f, c, k, cl = 'p') => st(a, b, [s(rec(-a / 2, -b / 2, a, b, b / 2), f)], txt(t, k, c, cl), { borde: 1 });
+const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const lista = (t, f, c, l = f) => st(56, 42, [s(rec(-28, -21, 56, 42, 4), 'b', { k: l, g: 0.7 }), s('M-28-10V-17Q-28-21-24-21H24Q28-21 28-17V-10Z', f), s(rep(4, (i) => circ(-22.500, -4 + i * 7, 1.6)).join(''), 'b', { k: c, g: 0.5 }), s(rep(4, (i) => `M-18 ${-2.4 + i * 7}H23`).join(''), 0, { k: l, g: 0.4 })], txt(t, 5, c, 'p', { y: -15.500 }));
+const FECHAS = [
+  DIAS.map((t, i) => { const [f, c] = PARES[i % 5]; return st(22, 13, [s(nube(22, 13, 2, 0.1), f)], txt(t, 5.4, c, 'e'), { borde: 1 }); }),
+  DIAS.map((t, i) => { const [f, c] = PARES[(i + 2) % 5]; return st(21, 13, [s(`M-10.500-6.500H10.500V6.500L7 3.800L3.500 6.500L0 3.800L-3.500 6.500L-7 3.800L-10.500 6.500Z`, f)], txt(t, 4.4, c, 'p', { y: -1.4 }), { borde: 1 }); }),
+  ...[0, 16].map((k) => rep(k ? 15 : 16, (i) => { const [f, c] = PARES[(i + (k ? 3 : 0)) % 5]; return st(9, 9, [s(circ(0, 0, 4.5), f)], txt(`${k + i + 1}`, 4.2, c), { borde: 0.8 }); })),
+  ...[0, 6].map((k) => ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'].slice(k, k + 6).map((t, i) => { const [f, c] = PARES[(i + (k ? 2 : 0)) % 5]; return peq(t, 27, 10, f, c, 5.2, 'n'); })),
+  [lista('PARA HOY', 'ro', 'fr'), lista('TEMAS DEL PARCIAL', 'br', 'bo'), lista('COMPRAS', 'pe', 'fr', 'ro')],
+  [st(56, 15, [s(rec(-28, -7.500, 56, 15, 5), 'pe'), s(rep(8, (i) => `M${-22.750 + i * 6.500}-3.500C${-20.500 + i * 6.500}-.5 ${-20.800 + i * 6.500} 3.600 ${-22.750 + i * 6.500} 3.600S${-25 + i * 6.500}-.5 ${-22.750 + i * 6.500}-3.500Z`).join(''), 'b', { k: 'fl', g: 0.5 })]),
+    st(56, 15, [s(rec(-28, -7.500, 56, 15, 5), 'br'), s(rep(6, (i) => corazon(2.700, -21 + i * 8.400, 0)).join(''), 'b', { k: 'ho', g: 0.5 })]),
+    st(56, 15, [s(rec(-28, -7.500, 56, 15, 5), 'ro'), s(rep(5, (i) => estrella(3.4, 5, -20 + i * 10, 0.3)).join(''), 'b', { k: 'fr', g: 0.5 })])],
+  rep(8, (i) => { const [f, c] = PARES[i % 5]; return st(20, 9, [s('M-10-4.500H5.500L10 0L5.500 4.500H-10Z', f)], txt(['Leer', 'Clase', 'Estudiar', 'Entrega', 'Pago', 'Gym', 'Llamar', 'Salida'][i], 3.300, c, 'p', { x: -1.500 }), { borde: 0.9 }); }),
+  rep(14, (i) => { const [f] = PARES[i % 5]; return st(9, 9, [s([corazon(4.2), estrella(5, 5, 0, 0.4), flor(4.8, 5, 0.4, -Math.PI / 2), circ(0, 0, 4), flor(4.6, 8, 0.2)][i % 5], f), ...(i % 5 === 2 ? [s(circ(0, 0, 1.2), 'pe')] : [])], '', { borde: 0.9 }); }),
+];
+
+// ---- Cintas y marcos
+let clip = 0;
+const cinta = (f, dibujo, a = 186, b = 12) => st(a, b, [s(rec(-a / 2, -b / 2, a, b), f)], '', { hueco: `<clipPath id="c${clip += 1}"><rect x="${-a / 2}" y="${-b / 2}" width="${a}" height="${b}"/></clipPath><g clip-path="url(#c${clip})">${dibujo.map(pinta).join('')}</g>`, borde: 0.8 });
+const L = 93;
+const CINTAS = [
+  cinta('pe', rep(24, (i) => s(rec(-L + i * 8, -6, 4, 12), 'fl'))),
+  cinta('br', [s(rep(58, (i) => circ(-L + 1.600 + i * 3.250, i % 2 ? 2.700 : -2.700, 1.200)).join(''), 'b')]),
+  cinta('fl', rep(16, (i) => florcita(-L + 6 + i * 11.600, i % 2 ? 1.300 : -1.300, 4, 'pe', 'fr')).flat()),
+  cinta('pe', [s(rep(24, (i) => `M${-L + i * 8}-6h4v12h-4Z`).join(''), 'ro'), s(`M${-L}-2H${L}V2H${-L}Z`, byn ? 0 : 'ro'), ...(byn ? [] : [s(rep(24, (i) => rec(-L + i * 8, -2, 4, 4)).join(''), 'fl')])]),
+  cinta('ho', rep(12, (i) => lazo('ro', 'pe', 0.34, -L + 8 + i * 15.500, -1.200)).flat()),
+  cinta('ro', [s(rep(19, (i) => corazon(i % 2 ? 2 : 3, -L + 5 + i * 9.800, 0)).join(''), 'fr')]),
+  cinta('b', [s(rep(16, (i) => `M${-L + i * 12} 0L${-L + 6 + i * 12}-6L${-L + 12 + i * 12} 0L${-L + 6 + i * 12} 6Z`).join(''), 'pr'), s(rep(16, (i) => circ(-L + i * 12, -4.500, 0.700) + circ(-L + i * 12, 4.500, 0.700)).join(''), 'fr')]),
+];
+const nota = (forma, f, linea, a, b, arriba) => [s(forma, f), s(rep(4, (i) => `M${-a / 2 + 9} ${-b / 2 + 21 + i * ((b - 30) / 3.4)}H${a / 2 - 9}`).join(''), 0, { k: linea, g: 0.4 }), ...arriba];
+const hueco = (d1, d2, f) => [s(d1, f), s(d2, 'b')];
+const MARCOS = [
+  [st(54, 60, [...hueco(suave(54, 60, 14, 0.05), rec(-15, -18, 30, 36, 1.5), 'ro'), ...rep(14, (i) => { const t = i / 14 * 2 * Math.PI; return florcita(20.700 * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.7, 23.700 * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** 0.7, 3, 'pe', 'fr'); }).flat()]),
+    st(58, 56, [...hueco(estampilla(14, 14, 4.100), rec(-22, -23, 44, 36, 1.5), 'br')], txt('Un buen día', 7.4, 'bo', 'n', { y: 20 })),
+    st(54, 58, [...hueco(rec(-27, -26, 54, 55, 5), rec(-20, -14, 40, 36, 2), 'fl'), ...lazo('pe', 'ro', 0.8, 0, -23.500)])],
+  [st(58, 50, nota(nube(58, 50, 5, 0.05), 'pe', 'fl', 58, 50, []), txt('NOTAS', 5, 'fr', 'p', { y: -15 })),
+    st(56, 48, nota(rec(-28, -24, 56, 48, 4), 'br', 'ho', 56, 48, []), txt('Lo que aprendí hoy', 6.4, 'bo', 'n', { y: -16 })),
+    st(52, 50, nota(flor(26, 14, 0.07), 'ro', 'fr', 52, 50, []), txt('IDEAS', 5, 'fr', 'p', { y: -14 }))],
+];
+
+const HOJAS = [
+  { t: 'Etiquetas', p: 'Para marcar fechas, tareas y pendientes en tu agenda.', filas: ETIQUETAS },
+  { t: 'Frases', p: 'Ánimo para los días de estudio.', filas: FRASES },
+  { t: 'Dibujos', p: 'Para decorar tus apuntes y tu agenda.', filas: DIBUJOS },
+  { t: 'Abecedario', p: 'Para armar títulos, nombres y fechas.', filas: ABC },
+  { t: 'Fechas y listas', p: 'Días, meses, números y casillas para marcar.', filas: FECHAS },
+  { t: 'Cintas y marcos', p: 'Las cintas separan secciones. Pega tus fotos en los marcos.', filas: [...CINTAS.map((c) => [c]), ...MARCOS] },
+];
+// Reparte los stickers: el mismo aire entre filas y entre piezas
+function pagina({ t, p, filas }, i) {
+  const [x0, y0, y1] = [(w - 194) / 2, 27, h - (i ? 7 : 11)];
+  const altos = filas.map((f) => Math.max(...f.map((e) => e.b)));
+  const aire = (y1 - y0 - altos.reduce((a, b) => a + b, 0)) / filas.length;
+  if (aire < 1) console.error('No cabe', t, aire);
+  let y = y0 + aire / 2;
+  const cuerpo = filas.map((f, j) => {
+    const libre = (194 - f.reduce((a, e) => a + e.a, 0)) / f.length;
+    if (libre < 0.6) console.error('Fila ancha', t, j, libre);
+    let x = x0 + libre / 2;
+    const o = f.map((e) => { const g = `<g class="st" transform="translate(${n(x + e.a / 2)} ${n(y + altos[j] / 2)})">${e.svg()}</g>`; x += e.a + libre; return g; }).join('');
+    y += altos[j] + aire;
+    return o;
+  }).join('');
+  return `<svg viewBox="0 0 ${n(w)} ${n(h)}" style="width:${W}mm;height:${H - 0.05}mm"><g class="cab">${txt(t, 10, 'fr', 'e', { x: x0 + 2, y: 14, a: 'start' })}<text x="${x0 + 2}" y="24" font-size="3.4" font-family="Poppins" fill="${byn ? '#000' : C.bo}">${p}</text><text x="${n(w - x0 - 2)}" y="24" text-anchor="end" font-size="3" font-family="Poppins" fill="${byn ? '#000' : C.bo}">${hoja === 'goodnotes' ? '' : 'Imprime en papel adhesivo y recorta por la línea'}</text>${i ? '' : `<text x="${n(w / 2)}" y="${n(h - 5)}" text-anchor="middle" font-size="2.8" font-family="Poppins" fill="${byn ? '#000' : C.bo}">@bluehour.study</text>`}</g>${cuerpo}</svg>`;
+}
+const css = document.createElement('style');
+css.textContent = `@page { size: ${W}mm ${H}mm; margin: 0 }`;
+document.head.append(css);
+document.body.innerHTML = HOJAS.map(pagina).join('');
+document.body.dataset.total = total;
+</script></body></html>
