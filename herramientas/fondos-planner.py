@@ -1,5 +1,5 @@
 # Hace los fondos de las portadas nuevas del planner: dibujo plano + textura de tela arrugada + objetos con sombra.
-# Uso: python3 herramientas/fondos-planner.py <carpeta con noche-fondo.png, noche-objetos.png...>
+# Uso: python3 herramientas/fondos-planner.py <carpeta con fresas-fondo.png, fresas-objetos.png...>
 # Las capturas salen de disenos/planner/fondos.html a 816 x 1056 y escala 2.
 import sys
 import numpy as np
@@ -15,7 +15,7 @@ x, y = np.meshgrid(np.arange(ancho), np.arange(alto))
 azar = np.random.default_rng(7)
 trama = np.sin(x * 1.05) + np.sin(y * 1.05) + azar.normal(0, .5, (alto, ancho))
 luz = arrugas * .3 + trama * .016
-for n in ('noche', 'fresas', 'lunares', 'orquideas'):
+for n in ('fresas', 'lunares'):
     f = np.asarray(Image.open(f'{capturas}/{n}-fondo.png').convert('RGB').resize((ancho, alto)), float) / 255
     l = luz[..., None]
     # La sombra oscurece sin volver gris el color: cada canal baja según lo que ya tiene

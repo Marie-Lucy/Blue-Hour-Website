@@ -54,7 +54,7 @@ export const PLANTILLAS = [
   {
     slug: 'student-planner', titulo: 'Student planner', categoria: 'agendas', paginas: 34, pestana: 'rosa',
     formatos: ['a4', 'a5', 'carta', 'goodnotes'], hoja: 'tablas', foto: foto('student-planner'), archivos: pdf('student-planner', 'a5'),
-    extra: { nombre: '8 portadas para elegir', archivos: pdf('student-planner-portadas', 'a5') },
+    extra: { nombre: '4 portadas para elegir', archivos: pdf('student-planner-portadas', 'a5') },
     usos: { goodnotes: 'Toca el índice o una pestaña para ir a cada sección. Se importa en GoodNotes, Notability o Samsung Notes.' },
     desc: 'Tu semestre completo en un planner: clases, entregas, exámenes, hábitos y gastos.',
     incluye: ['Año, mes, semana, día y horario de clases', 'Ficha de materia, entregas, proyectos y notas', 'Plan para el examen, apuntes Cornell y cuaderno de errores', 'Check-in semanal, hábitos y brain dump', 'Metas, presupuesto, contactos y logros para el CV', 'Hojas rayada, cuadriculada y de puntos', 'Sin fechas, para usarlo cualquier semestre'],
