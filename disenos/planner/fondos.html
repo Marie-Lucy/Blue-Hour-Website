@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Fondos de portada del planner</title>
+<!-- ?f=noche, fresas, lunares u orquideas. &capa=fondo (se le pone textura de tela) o &capa=objetos (sin fondo, va encima) -->
+<style>
+* { box-sizing: border-box; margin: 0 }
+body { width: 816px; height: 1056px; position: relative; overflow: hidden }
+body > * { position: absolute }
+svg { display: block; overflow: visible }
+.o { filter: drop-shadow(0 5px 7px rgb(40 20 20 / .32)) }
+</style></head><body><script>
+const q = new URLSearchParams(location.search), f = q.get('f'), fondo = q.get('capa') !== 'objetos';
+const R = '../../assets/img/';
+const img = (n, x, y, w, g = 0, c = 'o') => `<img class="${c}" src="${R}${n}.webp" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${g}deg)">`;
+const svg = (o) => `<svg viewBox="0 0 816 1056" style="left:0;top:0;width:816px;height:1056px">${o}</svg>`;
+const rep = (n, g) => Array.from({ length: n }, (_, i) => g(i)).join('');
+// Borde de ondas alrededor de una elipse o de un rectángulo redondeado
+const ondas = (cx, cy, a, b, n, r, c) => rep(n, (i) => { const t = i / n * Math.PI * 2; return `<circle cx="${cx + a * Math.cos(t)}" cy="${cy + b * Math.sin(t)}" r="${r}" fill="${c}"/>`; });
+const lacito = (x, y, e, g, c) => `<g transform="translate(${x} ${y}) rotate(${g}) scale(${e})" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0C-9-14-28-18-29-8C-30 3-12 7 0 0C9-14 28-18 29-8C30 3 12 7 0 0M0 0C-3 10-9 20-15 27M0 0C4 10 8 19 16 25"/></g>`;
+const brillo = (x, y, r, c) => `<path transform="translate(${x} ${y}) scale(${r})" d="M0-1C.12-.25 .25-.12 1 0C.25 .12 .12 .25 0 1C-.12 .25-.25 .12-1 0C-.25-.12-.12-.25 0-1Z" fill="${c}"/>`;
+const estrella = (x, y, r, g, c) => `<path transform="translate(${x} ${y}) rotate(${g})" d="M${rep(10, (i) => { const t = i * Math.PI / 5 - Math.PI / 2, k = i % 2 ? r * 0.45 : r; return `${i ? 'L' : ''}${k * Math.cos(t)} ${k * Math.sin(t)}`; })}Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+const F = {
+  noche: [
+    () => `<div style="inset:0;background:#28401f"></div>${svg(`${rep(21, (i) => `<path d="M${i * 41 - 2} 0V1056" stroke="#9ea767" stroke-opacity=".3"/>`)}${rep(27, (i) => `<path d="M0 ${i * 41 - 5}H816" stroke="#9ea767" stroke-opacity=".3"/>`)}
+      ${[[92, 128, 13], [214, 232, 8], [650, 250, 9], [738, 388, 15], [70, 430, 9], [112, 742, 15], [700, 690, 9], [748, 846, 13], [196, 890, 9], [600, 930, 11], [88, 968, 8], [486, 86, 8], [330, 966, 7]].map(([x, y, r]) => brillo(x, y, r, '#ffedf8')).join('')}
+      ${[[150, 330, 15, 12], [676, 128, 17, -10], [560, 872, 15, 14], [60, 590, 12, -14], [742, 560, 13, 8]].map(([x, y, r, g]) => estrella(x, y, r, g, '#f6c3d6')).join('')}`)}`,
+    () => `<img class="o" src="${R}luna.svg" style="left:318px;top:118px;width:180px">${img('recortes/estrella', 106, 168, 92, -8)}${img('recortes/estrella2', 636, 300, 70, 10)}${img('recortes/estrella2', 120, 812, 66, 8)}${img('recortes/estrella', 612, 790, 104, 6)}`,
+  ],
+  fresas: [
+    () => { const s = 48; return `<div style="inset:0;background:#fdeaf1"></div>${svg(`${rep(9, (i) => `<rect x="${i * s * 2 - 24}" width="${s}" height="1056" fill="#e98fae" fill-opacity=".5"/>`)}${rep(12, (i) => `<rect y="${i * s * 2 - 24}" width="816" height="${s}" fill="#e98fae" fill-opacity=".5"/>`)}
+      <g filter="drop-shadow(0 8px 10px rgb(90 20 45 / .35))">${ondas(408, 470, 292, 292, 56, 21, '#ab3f5f')}<circle cx="408" cy="470" r="296" fill="#ab3f5f"/></g><circle cx="408" cy="470" r="278" fill="#fbf4e8"/><circle cx="408" cy="470" r="262" fill="none" stroke="#e7759c" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+      ${[[84, 96, -14], [724, 104, 12], [66, 866, 10], [214, 966, -10], [744, 772, -12]].map(([x, y, g]) => lacito(x, y, 1.1, g, '#ab3f5f')).join('')}`)}`; },
+    () => `${img('lunares/lazo-saten', 288, 72, 240)}${img('recortes/fresa', 548, 672, 168, 10)}${img('recortes/fresa', 452, 800, 106, -14)}`,
+  ],
+  lunares: [
+    () => `<div style="inset:0;background:#ced9a8"></div>${svg(`${rep(15, (j) => rep(9, (i) => `<circle cx="${i * 102 + (j % 2 ? 51 : 0)}" cy="${j * 76}" r="21" fill="#f6c3d6"/>`))}
+      <g filter="drop-shadow(0 8px 10px rgb(40 50 20 / .32))">${rep(18, (i) => `<circle cx="${153 + i * 30}" cy="250" r="19" fill="#5f7a35"/><circle cx="${153 + i * 30}" cy="790" r="19" fill="#5f7a35"/>`)}${rep(19, (i) => `<circle cx="153" cy="${250 + i * 30}" r="19" fill="#5f7a35"/><circle cx="663" cy="${250 + i * 30}" r="19" fill="#5f7a35"/>`)}<rect x="150" y="247" width="516" height="546" fill="#5f7a35"/></g>
+      <rect x="164" y="261" width="488" height="518" rx="10" fill="#fff6fa"/><rect x="178" y="275" width="460" height="490" rx="6" fill="none" stroke="#e7759c" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`)}`,
+    () => `${img('lunares/lazo-vichy', 274, 150, 268)}${img('lunares/boton-flor', 74, 846, 92, -10)}${img('lunares/boton-lunares-rosa', 178, 880, 66, 14)}${img('lunares/boton-flor', 660, 88, 80, 12)}${img('lunares/boton-crema', 592, 62, 54, 0)}${img('lunares/boton-lunares-rosa', 690, 866, 72, -8)}`,
+  ],
+  orquideas: [
+    () => `<div style="inset:0;background:url(${R}fondos/papel-pintado.webp) 0 0/1056px"></div>${svg(`<g filter="drop-shadow(0 8px 12px rgb(40 50 20 / .3))"><path d="M188 742V366A220 220 0 0 1 628 366V742Z" fill="#f6c3d6"/></g><path d="M204 726V366A204 204 0 0 1 612 366V726Z" fill="none" stroke="#fff6fa" stroke-width="3"/>
+      <path d="M0 1056V${790}q34-26 68 0${rep(11, () => 't68 0')}V1056Z" fill="#28401f"/>
+      ${[[104, 180, 12], [700, 196, 14], [110, 520, 10], [722, 560, 10], [690, 360, 8], [132, 352, 8]].map(([x, y, r]) => brillo(x, y, r, '#fff6fa')).join('')}`)}`,
+    () => `${img('flores/orquidea-a6', 206, 214, 404, 0)}`,
+  ],
+};
+document.body.innerHTML = F[f][fondo ? 0 : 1]();
+</script></body></html>

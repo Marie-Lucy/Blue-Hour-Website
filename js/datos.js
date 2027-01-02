@@ -113,6 +113,16 @@ export const PLANTILLAS = [
     incluye: ['Fechas de parciales, mes y cuenta atrás de 30 días', 'Temario con tres repasos y control de lecturas', 'Semana y día de estudio', 'Entregas y notas, con recuperatorios', 'Botones, lazos y estrellas en las versiones a color', 'Sin fechas, para usarlo cualquier año'],
   },
   {
+    slug: 'cierre-de-ciclo', titulo: 'Cierre de ciclo y apuntes', categoria: 'estudio', paginas: 1, pestana: 'lima',
+    formatos: ['a4', 'a5', 'carta', 'goodnotes'], hoja: 'tablas', foto: foto('cierre-de-ciclo'), archivos: pdf('cierre-de-ciclo', 'a5'),
+    versiones: [
+      { id: 'color', nombre: 'A color', foto: foto('cierre-de-ciclo') },
+      { id: 'negro', nombre: 'Blanco y negro', foto: foto('cierre-de-ciclo-negro'), archivos: pdf('cierre-de-ciclo-blanco-y-negro', 'a5') },
+    ],
+    desc: 'Una hoja para ordenar tus apuntes y cerrar el semestre antes de las vacaciones.',
+    incluye: ['Tabla para 8 materias: digitalizado, en físico o reciclado', 'Listas de cierre digital, físico y mental', 'Seis ideas para usar las hojas que te sobraron'],
+  },
+  {
     slug: 'diario-de-idiomas', titulo: 'Diario de idiomas', categoria: 'estudio', paginas: 17,
     formatos: ['a4', 'a5', 'carta', 'goodnotes'], hoja: 'tablas', foto: foto('idiomas'), archivos: pdf('diario-de-idiomas', 'a5'),
     usos: { goodnotes: 'Toca un sello del índice o una pestaña para ir a su página. Se importa en GoodNotes, Notability o Samsung Notes.' },
