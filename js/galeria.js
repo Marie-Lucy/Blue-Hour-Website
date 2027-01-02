@@ -35,7 +35,7 @@ export function activarGaleria(p, raiz) {
         for (let f = 1; f <= Math.ceil(minis.length / c); f += 1) {
           mostrar(c * f);
           const sobra = libre - lista.offsetHeight;
-          const nota = Math.abs(sobra) + Math.max(0, meta - c * f) * 60 + Math.max(0, c * f - minis.length) * 60 + (sobra < -160 ? 400 : 0);
+          const nota = Math.abs(sobra) + Math.max(0, meta - c * f) * 60 + Math.max(0, c * f - minis.length) * 120 + (sobra < -160 ? 400 : 0);
           if (!mejor || nota < mejor.nota) mejor = { c, f, nota };
           if (sobra < 0) break;
         }
