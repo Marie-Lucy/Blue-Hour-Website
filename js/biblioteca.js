@@ -1,6 +1,7 @@
 // Biblioteca del inicio: busca, filtra, ordena, guarda y abre cada ficha sin salir de la página
 import { $, $$, esc, plano, cuenta, color, tamano, tarjeta, opciones, activarOpciones, lugarExtra, botonGuardar, fotoDe } from './comun.js';
 import { CATEGORIAS, FORMATOS } from './datos.js';
+import { vistasDe, textoVer } from './vistas.js';
 import { todas, guardadas } from './almacen.js';
 
 const PRIMERAS = matchMedia('(max-width: 34rem)').matches ? 4 : 12;
@@ -120,6 +121,7 @@ function abrir(p) {
         <h2 id="t-rapida">${esc(p.titulo)}</h2>
         <p>${esc(p.desc)}</p>
         ${p.incluye?.length ? `<h3>Qué incluye</h3><ul class="incluye">${p.incluye.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
+        ${vistasDe(p).length ? `<p class="ver-dentro"><a href="plantilla.html?p=${encodeURIComponent(p.slug)}#paginas">${textoVer(p)}</a></p>` : ''}
         ${opciones(p, elegido)}
         <p data-detalle aria-live="polite"></p>
         <div class="acciones"><span data-descarga></span>${botonGuardar(p, true)}</div>

@@ -19,8 +19,8 @@ const paginas = PAGINAS.map((p) => [p, leer(p).replace(/ *<li><a href="estudio\.
 const texto = [...paginas.map(([, t]) => t), ...codigo.map(leer), JSON.stringify(PLANTILLAS)].join('\n');
 paginas.forEach(([p, t]) => guardar(p, t));
 codigo.forEach((f) => guardar(f));
-// Las estrellas de la portada se nombran con un número en portada.js
-const usado = (f) => texto.includes(path.basename(f)) || f.startsWith('assets/img/estrellas/');
+// Las estrellas de la portada se nombran con un número en portada.js, y las páginas de cada ficha en vistas.js
+const usado = (f) => texto.includes(path.basename(f)) || f.startsWith('assets/img/estrellas/') || PLANTILLAS.some((p) => f.startsWith(`assets/img/vistas/${p.slug}/`));
 [...listar('assets'), ...listar('descargas')].filter(usado).forEach((f) => guardar(f));
 guardar('.nojekyll', '');
 const sobra = paginas.concat(codigo.map((f) => [f, leer(f)])).filter(([, t]) => /estudio(-\w+)?\.html/.test(t)).map(([f]) => f);
