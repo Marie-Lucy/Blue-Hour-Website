@@ -52,6 +52,14 @@ const stickers = (n) => ({ ...pdf(n, 'a5'), png: `descargas/${n}-png.zip` });
 
 export const PLANTILLAS = [
   {
+    slug: 'student-planner', titulo: 'Student planner', categoria: 'agendas', paginas: 34, pestana: 'rosa',
+    formatos: ['a4', 'a5', 'carta', 'goodnotes'], hoja: 'tablas', foto: foto('student-planner'), archivos: pdf('student-planner', 'a5'),
+    extra: { nombre: '8 portadas para elegir', archivos: pdf('student-planner-portadas', 'a5') },
+    usos: { goodnotes: 'Toca el índice o una pestaña para ir a cada sección. Se importa en GoodNotes, Notability o Samsung Notes.' },
+    desc: 'Tu semestre completo en un planner: clases, entregas, exámenes, hábitos y gastos.',
+    incluye: ['Año, mes, semana, día y horario de clases', 'Ficha de materia, entregas, proyectos y notas', 'Plan para el examen, apuntes Cornell y cuaderno de errores', 'Check-in semanal, hábitos y brain dump', 'Metas, presupuesto, contactos y logros para el CV', 'Hojas rayada, cuadriculada y de puntos', 'Sin fechas, para usarlo cualquier semestre'],
+  },
+  {
     slug: 'agenda-diaria-2027', titulo: 'Agenda diaria 2027', categoria: 'agendas', paginas: 437, pestana: 'rosa',
     formatos: AGENDA, hoja: 'cuadricula', foto: foto('agenda-2027'), archivos: pdfDe('agenda-diaria-2027', AGENDA),
     extra: { nombre: '4 portadas con luna', archivos: pdfDe('agenda-diaria-2027-portadas', AGENDA) },
