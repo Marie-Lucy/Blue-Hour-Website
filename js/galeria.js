@@ -20,13 +20,19 @@ export function activarGaleria(p, raiz) {
     mostrar(Infinity);
     caja.style.removeProperty('--columnas');
     caja.style.removeProperty('--recorte');
+    delete caja.dataset.mosaico;
     const ficha = $('.ficha', raiz);
     if (getComputedStyle(ficha).gridTemplateColumns.split(' ').length < 2) return;
     ficha.classList.add('midiendo');
     const resto = caja.offsetTop - foto.offsetTop + caja.offsetHeight - lista.offsetHeight;
     const libre = tablilla.offsetHeight - resto;
     if (minis.length === 1) caja.style.setProperty('--recorte', `${Math.max(220, libre - $('span', minis[0]).offsetHeight - 8)}px`);
-    else {
+    else if (minis.length === 3) {
+      // Con tres, una grande y dos pequeñas: al lado o debajo, según el alto que haya
+      const nota = (m) => { caja.dataset.mosaico = m; return Math.abs(libre - lista.offsetHeight); };
+      const lado = nota('lado');
+      if (lado < nota('arriba')) caja.dataset.mosaico = 'lado';
+    } else {
       const meta = Math.min(6, minis.length);
       let mejor;
       for (let c = 2; c <= 6; c += 1) {
