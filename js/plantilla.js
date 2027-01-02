@@ -37,6 +37,15 @@ if (!p) {
     </div>`;
   activarOpciones(p, $('#ficha'), $('#detalle-formato'), $('#descarga'), $('.foto img', $('#ficha')));
   activarGaleria(p, $('#ficha'));
+
+  // En teléfono, la descarga acompaña abajo mientras el botón de la tablilla no está a la vista
+  const fija = document.createElement('div');
+  fija.className = 'descarga-fija';
+  const copiar = () => { fija.innerHTML = `<p><strong>${esc(p.titulo)}</strong>${tamano(p)}, gratis</p>${$('#descarga').innerHTML}`; };
+  copiar();
+  $('#ficha').addEventListener('change', copiar);
+  document.body.append(fija);
+  new IntersectionObserver(([e]) => { fija.inert = e.isIntersecting; fija.classList.toggle('fuera', e.isIntersecting); }, { rootMargin: '0px 0px -40px' }).observe($('#descarga'));
   const otras = plantillas.filter((x) => x !== p).sort((a, b) => (b.categoria === p.categoria) - (a.categoria === p.categoria));
-  $('#lista').innerHTML = otras.slice(0, 3).map(tarjeta).join('');
+  $('#lista').innerHTML = otras.slice(0, 4).map(tarjeta).join('');
 }

@@ -413,6 +413,8 @@ input[type="checkbox"] { width: 1.1rem; height: 1.1rem; margin: 0 .35rem 0 0; ac
 #visor .tira button { display: block; width: 100%; padding: 2px; border: 2px solid transparent; border-radius: .3rem; background: none; cursor: pointer; }
 #visor .tira [aria-current] { border-color: #ab3f5f; }
 #visor.una .pasar, #visor.una .tira { display: none; }
+.descarga-fija { display: none; }
+@media (min-width: 40.01rem) { #relacionadas .tarjeta:nth-child(4) { display: none; } }
 .dentro-rapida .ver-dentro { margin: .6rem 0 0; }
 .ver-dentro a { display: inline-block; padding: .4rem 0; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 .ficha .papel > .estado { margin-bottom: .9rem; }
@@ -531,7 +533,20 @@ tbody img { flex: none; width: 4rem; border-radius: .4rem; }
   .galeria { padding-inline: 0; } .galeria .alto { padding-inline: 1rem; }
   .galeria ul { display: flex; padding: 0 1rem .4rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 1rem; }
   .ficha .galeria h2 { font-size: 1.3125rem; }
-  .galeria li { flex: none; width: 7.75rem; scroll-snap-align: start; } .galeria.apaisada li { width: 12rem; } .galeria.sola li { width: 100%; }
+  .galeria li { flex: none; width: 5.75rem; scroll-snap-align: start; } .galeria.apaisada li { width: 12rem; } .galeria.sola li { width: 100%; }
+  /* La ficha en una columna: menos aire arriba para llegar antes al título y a la descarga */
+  .pagina:has(> .ficha), #ficha.pagina { padding-top: 2.25rem; }
+  .ficha { gap: 2.75rem; padding-top: .75rem; } .ficha .foto { width: 88%; max-width: 34rem; margin-inline: auto; } .galeria { margin-top: 1.5rem; padding-block: .5rem 1rem; }
+  .galeria .alto { flex-wrap: nowrap; align-items: center; margin-bottom: .3rem; } .galeria .alto button { flex: none; font-size: .9375rem; }
+  .migas { flex-wrap: nowrap; margin-bottom: 1rem; } .migas a { padding-block: .35rem; } .migas [aria-current] { display: none; }
+  #detalle-formato { min-height: 0; margin-bottom: 1rem; }
+  .ficha .acciones { flex-wrap: nowrap; } .ficha #descarga { flex: 1; } .ficha #descarga .boton { display: block; padding-inline: .75rem; }
+  .ficha .acciones .guardar { flex: none; padding: .6rem; } .ficha .acciones .guardar span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .descarga-fija { position: fixed; z-index: 30; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom)); background: var(--papel); box-shadow: 0 -.2rem 1rem rgb(40 20 20 / .2); transition: transform .25s, visibility .25s; }
+  .descarga-fija.fuera { transform: translateY(110%); visibility: hidden; }
+  .descarga-fija p { min-width: 0; margin: 0; font-size: .8125rem; line-height: 1.35; } .descarga-fija strong { display: block; overflow: hidden; font-size: .9375rem; white-space: nowrap; text-overflow: ellipsis; }
+  .descarga-fija .boton { flex: none; padding-inline: 1.1rem; }
+  body:has(.descarga-fija) .pie-web { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
   #visor .escenario { padding-inline: .75rem; } #visor .pasar { top: auto; bottom: .75rem; opacity: .92; }
   .editor aside { position: static; }
   .filas-guardadas li { grid-template-columns: 5rem 1fr; }
@@ -576,10 +591,10 @@ tbody img { flex: none; width: 4rem; border-radius: .4rem; }
   #chips { flex-wrap: nowrap; margin-inline: -1.25rem; padding: .25rem 1.25rem; overflow-x: auto; scrollbar-width: none; } #chips label { flex: none; }
   .pie-web .fresa { bottom: calc(100% - 2.5rem); }
   .anuncio { font-size: .8125rem; padding-inline: .5rem; }
-  .fichas, .ig ul { grid-template-columns: 1fr; }
+  .fichas { grid-template-columns: 1fr; }
   .libro-abierto .libro { padding-left: 4.9rem; }
   .fichas dt { margin-left: -1rem; }
-  .ig ul { gap: .75rem; }
+  .ig ul { display: flex; gap: .75rem; padding: 0 1rem .5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1rem; } .ig li { flex: none; width: 78%; scroll-snap-align: start; }
   .etiqueta { border-radius: 2.5rem; }
   .etiqueta::before, .etiqueta::after { width: 3rem; height: 3rem; }
   .b-izq { display: none; } .b-der { top: 2.75rem; right: 1rem; z-index: 1; }
@@ -590,6 +605,24 @@ tbody img { flex: none; width: 4rem; border-radius: .4rem; }
   .lista-formatos .campo { grid-column: 1; }
   .estudio { height: auto; flex-wrap: wrap; gap: .25rem 1rem; padding-block: .6rem; }
   .estudio nav { flex-wrap: wrap; justify-content: flex-start; flex-basis: 100%; gap: .1rem 1rem; }
+}
+/* Teléfono: dos tarjetas por fila, con lo justo para elegir; lo demás se lee al abrirlas */
+@media (max-width: 40rem) {
+  .rejilla, .catalogo .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem .75rem; }
+  .tarjeta .pestana { padding: .3rem 1.4rem .2rem .75rem; font-size: .875rem; }
+  .tarjeta .cuerpo { padding: .6rem .6rem .7rem; } .tarjeta .cuerpo::before { right: .9rem; top: -.6rem; width: .95rem; height: 2.7rem; }
+  .tarjeta .cuerpo img { border-width: .3rem; }
+  .tarjeta h3 { margin: .7rem 0 .2rem; font-size: 1.0625rem; line-height: 1.15; overflow-wrap: break-word; }
+  .tarjeta .dato { margin: 0; font-size: .8125rem; } .tarjeta :is(.resumen, .en-formatos, .gratis) { display: none; }
+  .tarjeta .pie { gap: .25rem; padding-top: .6rem; }
+  .tarjeta .pie .boton, .tarjeta .pie .ver { display: flex; flex: 1; align-items: center; justify-content: center; min-width: 0; min-height: 2.75rem; padding: .3rem .4rem; font-size: .875rem; white-space: nowrap; }
+  .tarjeta .verbo { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .tarjeta a.boton[download]::before { content: ""; flex: none; width: 1rem; height: 1rem; margin-right: .35rem; background: currentColor; mask: url("../assets/img/bajar.svg") center / contain no-repeat; -webkit-mask: url("../assets/img/bajar.svg") center / contain no-repeat; }
+  .tarjeta .pie .guardar { flex: none; margin: 0 -.35rem 0 auto; }
+  #abrir-menu { min-height: 2.75rem; }
+  .seccion { padding-block: 3.5rem; } .ig .seccion { padding-block: 3.5rem 7rem; } .pagina { padding-block: 2.25rem 6.5rem; } #relacionadas { padding-bottom: 6.5rem; } #ficha { padding-bottom: 3rem; }
+  .banda { padding: 3.75rem 1.25rem 2rem; } .catalogo { gap: 1.25rem; }
+  .ig .boton { max-width: calc(100% - 1.5rem); padding-inline: .75rem; font-size: .9375rem; }
 }
 /* Tableta en vertical: el mismo reparto con letra más grande */
 @media (min-width: 40rem) and (max-width: 64rem) and (orientation: portrait) {

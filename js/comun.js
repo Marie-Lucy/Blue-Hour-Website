@@ -26,7 +26,7 @@ export function descarga(p, formato, clase = 'boton') {
     return /^https:\/\//.test(a) ? `<a class="${clase}" href="${esc(a)}" target="_blank" rel="noopener">Abrir en Notion</a>` : `<span class="${clase} pronto">Muy pronto</span>`;
   }
   const href = a instanceof Blob ? urlDe(a) : a;
-  return `<a class="${clase}" href="${esc(href)}" download="${esc(a.name || String(a).split('/').pop())}">Descargar ${FORMATOS[formato].nombre}</a>`;
+  return `<a class="${clase}" href="${esc(href)}" download="${esc(a.name || String(a).split('/').pop())}"><span class="verbo">Descargar</span> ${FORMATOS[formato].nombre}</a>`;
 }
 
 // Versiones para elegir. La primera siempre usa los archivos principales de la plantilla
@@ -66,8 +66,8 @@ export function tarjeta(p) {
     <div class="cuerpo">
       <img class="marco-${color(p.marco || 'blanco')}" src="${esc(fotoDe(p))}" width="1080" height="810" alt="" loading="lazy">
       <h3><a href="${enlace}">${esc(p.titulo)}</a></h3>
-      <p class="dato">${tamano(p)} en ${formatosDe(p)}</p>
-      <p>${esc(p.desc)}</p>
+      <p class="dato">${tamano(p)}<span class="en-formatos"> en ${formatosDe(p)}</span></p>
+      <p class="resumen">${esc(p.desc)}</p>
       <div class="pie"><span class="gratis">Gratis</span>${listo ? descarga(p, listo) : '<span class="ver" aria-hidden="true">Ver</span>'}${botonGuardar(p)}</div>
     </div>
   </li>`;
